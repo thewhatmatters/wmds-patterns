@@ -38,6 +38,11 @@ export interface HeroPhoneCenterProps {
    * stage. For a video use `video` instead: muted, looping, no controls.
    */
   media?: ReactNode;
+  /**
+   * Slot, optional: something decorative behind the device (an ASCII loop, a pattern), hidden from screen readers
+   * and faded at its edges like `media`. Used instead of `media` / `video`.
+   */
+  backdrop?: ReactNode;
   /** A looping background video (muted, no controls). Used instead of `media`. Held on its poster under reduced motion. */
   video?: { src: string; poster?: string };
   /**
@@ -255,6 +260,7 @@ export function HeroPhoneCenter({
   device = "phone",
   address,
   media,
+  backdrop,
   video,
   screen,
   app,
@@ -307,7 +313,11 @@ export function HeroPhoneCenter({
         ) : null}
 
         <div className={stageClasses} data-hero-stage="">
-          {video != null ? (
+          {backdrop != null ? (
+            <div className={mediaClasses} aria-hidden data-hero-media="" data-slot="backdrop" data-slot-optional="">
+              {backdrop}
+            </div>
+          ) : video != null ? (
             <HeroVideo src={video.src} poster={video.poster} />
           ) : media != null ? (
             <div className={mediaClasses} data-hero-media="" data-slot="media">
@@ -332,7 +342,7 @@ export function HeroPhoneCenter({
               </div>
             )}
             {device === "phone" ? (
-              <PhoneFrame id={frameId} empty={video == null && media == null && app == null && appVideo == null} />
+              <PhoneFrame id={frameId} empty={backdrop == null && video == null && media == null && app == null && appVideo == null} />
             ) : device === "auto" ? (
               <PhoneFrame id={frameId} empty={false} className="pointer-events-none relative z-10 block h-auto w-full overflow-visible md:hidden" />
             ) : null}
