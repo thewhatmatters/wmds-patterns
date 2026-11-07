@@ -2,10 +2,10 @@
  * Example content for Hero — Phone Center. Behind the phone: Mixkit's free clip "Brunette skincare model
  * smiles on white background" (Mixkit 9101, Mixkit License: free to use, no attribution), loaded from Mixkit.
  * In the phone: Motion Designer's see-through chat with Cami, an alpha video in two formats (HEVC first, for
- * Safari). The Browser and Auto variants put the same Mixkit clip on the device's own screen, with a still row of
- * client names. Replace both and the copy with the client's own. `ExampleMedia` is a still stand-in for when there's no media yet.
+ * Safari). The Browser and Auto variants put the same Mixkit clip on the device's own screen, with client names
+ * drifting past (a marquee). Replace both and the copy with the client's own. `ExampleMedia` is a still stand-in for when there's no media yet.
  */
-import { Button, SiteNav } from "@thewhatmatters/wmds";
+import { Button, Carousel, SiteNav } from "@thewhatmatters/wmds";
 import { HeroPhoneCenter, type HeroPhoneCenterProps } from "./HeroPhoneCenter";
 
 /** Stand-in media: soft light in the brand's tones. A real page passes an <img> or a looping <video>. */
@@ -90,14 +90,23 @@ export const meta = {
   ],
 };
 
-/** A still row of client names (six); it wraps to two lines on a phone. Swap in the client's logos. */
-const clientNames = ["Cinder & Sotol", "Barton", "Eastside", "Lone Star", "Pecan", "Mueller"];
+/**
+ * Client names drifting past, like Logos — Marquee (copy that pattern into your app and pass it with
+ * `spacing="none"` and `labelHidden`). Patterns can't import each other, so the example builds the same
+ * strip from WMDS Carousel: autoplay with its Pause shown only on keyboard focus, looped, faded at both edges.
+ * Eight names or more, so the loop never shows a gap. Swap in the client's marks.
+ */
+const clientNames = ["Cinder & Sotol", "Barton", "Eastside", "Lone Star", "Pecan", "Mueller", "Rainey", "Zilker", "Bouldin", "Holly St."];
 export const exampleLogos = (
-  <ul className="flex max-w-3xl flex-wrap justify-start gap-x-8 gap-y-2 text-muted type-large md:justify-center md:gap-x-12" aria-label="Clients">
-    {clientNames.map((name) => (
-      <li key={name}>{name}</li>
-    ))}
-  </ul>
+  <div className="w-full min-w-0 overflow-x-clip">
+    <Carousel aria-label="Clients" autoplay={{ speed: 32, pause: "on-focus" }} loop fade itemWidth={{ base: 40, md: 20, lg: 14 }} snap={false}>
+      {clientNames.map((name) => (
+        <Carousel.Item key={name}>
+          <p className="flex h-12 items-center justify-center whitespace-nowrap px-4 text-muted type-large">{name}</p>
+        </Carousel.Item>
+      ))}
+    </Carousel>
+  </div>
 );
 
 /** Where the gallery serves the example's files (`/` locally, `/wmds-patterns/` on GitHub Pages). */

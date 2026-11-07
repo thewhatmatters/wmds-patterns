@@ -271,8 +271,12 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect((heroOnly.match(/data-role="primary"/g) ?? []).length, `${folder}: primaries`).toBeLessThanOrEqual(1);
       for (const file of files.filter((name) => name.endsWith(".tsx"))) {
         const source = readFileSync(join(dir, file), "utf8");
-        // Hero R3: no auto-rotating slides or text.
-        expect(source, `${folder}/${file}: auto-rotation`).not.toMatch(/setInterval|aria-roledescription="carousel"|<Carousel\b/);
+        // Hero R3: no auto-rotating slides or text. A drifting client-logo strip (Logos — Marquee) isn't slide rotation,
+        // so a Carousel named "Clients" is allowed in a hero's logos slot (Randy, 2026-11-07: "Use Marquee").
+        const withoutClients = source.includes('<Carousel aria-label="Clients"')
+          ? source.replaceAll('<Carousel aria-label="Clients"', "").replaceAll("<Carousel.Item", "")
+          : source;
+        expect(withoutClients, `${folder}/${file}: auto-rotation`).not.toMatch(/setInterval|aria-roledescription="carousel"|<Carousel\b/);
         // Hero R9: content height plus Band padding; full-screen heights only for a hero over media (Stage with a backdrop).
         if (!/hero\/stage/.test(folder)) expect(source, `${folder}/${file}: full-screen hero`).not.toMatch(/\b(min-)?h-(screen|svh|dvh|lvh)\b|100s?vh/);
       }

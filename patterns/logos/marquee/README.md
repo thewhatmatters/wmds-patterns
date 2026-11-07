@@ -34,6 +34,8 @@ import { LogosMarquee } from "./LogosMarquee";
 | `labelPlacement` | `"inline"` (default) or `"above"` | The label beside the marks (first columns), or on its own line, centred, above them with the marks across the full width (Randy, 2026-11-05) |
 | `speed` | number, default `32` | Drift in px a second |
 | `tone` | `"default"` (default), `"inverse"`, `"field"` | The WMDS Band tone |
+| `spacing` | `"md" \| "lg" \| "none"`, default `md` | The Band's space above and below. `none` inside another section, e.g. Hero — Phone Center's `logos` slot |
+| `labelHidden` | boolean, default `false` | The label for screen readers only; the marks run the full width with nothing above them (Randy, 2026-11-07, WhatMatters hero) |
 
 ## Motion
 

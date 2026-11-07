@@ -48,7 +48,7 @@ import { HeroPhoneCenter } from "./HeroPhoneCenter";
 | `video` | `{ src, poster? }`, optional | A looping background video instead of `media`: muted, `playsInline`, no controls, hidden from screen readers. It holds on its poster under `prefers-reduced-motion`. No pause control, by Randy's call; a page that needs WCAG 2.2.2 (moving content over 5 seconds) should add one |
 | `screen` | slot, optional | A short caption on the phone's screen: about 40 characters, 3 lines at most, on a scrim so it reads over any picture. If it changes (a status), wrap it in `aria-live="polite"` |
 | `app` | slot, optional | A full app screen on the phone, edge to edge under the glass: a screenshot, a 9:19.5 screen recording (e.g. 1206 × 2622) or live UI. A recording that plays on its own for over 5 seconds needs a pause control in your page |
-| `logos` | slot, optional | A still row of client names or logos under the CTAs, aligned with the copy (start on phones, centred from md). Six names wrap to two lines at 390 |
+| `logos` | slot, optional | Client marks under the CTAs: put **Logos — Marquee** here (`spacing="none"`, `labelHidden`), or a still row. Aligned with the copy (start on phones, centred from md) |
 | `device` | `"phone" \| "browser" \| "auto"`, default `phone` | `browser`: a browser window (28px chrome bar, three dots, a centred address pill) with a 16:10 screen, up to 1000px wide, at the stage's top. `auto`: the browser from md up and the phone below. In both, the screen is the device's own (opaque); `media` / `video` become the backdrop behind it (for example, an ASCII loop), or stay empty |
 | `backdrop` | slot, optional | Decorative content behind the device (an ASCII loop later), hidden from screen readers, faded at its edges. Used instead of `media` / `video`; leave it empty for a plain page |
 | `address` | string, optional | The browser's address pill, e.g. `whatmatters.so/work`. Shown, not a link |
@@ -66,7 +66,7 @@ import { HeroPhoneCenter } from "./HeroPhoneCenter";
 
 The first item is the example the gallery's Copy prompt uses.
 
-- **Browser on desktop, phone on mobile (a studio reel):** `device="auto"`, `address="yoursite.com/work"`, the reel in `appVideo`, names in `logos`; leave `backdrop` empty, or put a quiet loop in it.
+- **Browser on desktop, phone on mobile (a studio reel):** `device="auto"`, `address="yoursite.com/work"`, the reel in `appVideo`, Logos — Marquee in `logos` (`spacing="none"`); leave `backdrop` empty, or put a quiet loop in it.
 - **App screen instead of a caption:** put a screenshot or a screen recording in `app` (it fills the screen edge to edge); keep `media` behind it or leave it empty.
 - **See-through app recording (like Lovi):** export the recording with an alpha channel so the media shows through the app's background: HEVC with alpha (`.mov`, Safari) and VP9 with alpha (`.webm`, Chrome, Firefox). List the HEVC source first, since Safari plays VP9 without its alpha:
   `<video autoPlay muted loop playsInline aria-hidden poster="…-poster.png"><source src="….mov" type='video/mp4; codecs="hvc1"' /><source src="….webm" type="video/webm" /></video>`
