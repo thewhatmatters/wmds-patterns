@@ -2,7 +2,8 @@
  * Example content for Hero — Phone Center. Behind the phone: Mixkit's free clip "Brunette skincare model
  * smiles on white background" (Mixkit 9101, Mixkit License: free to use, no attribution), loaded from Mixkit.
  * In the phone: Motion Designer's see-through chat with Cami, an alpha video in two formats (HEVC first, for
- * Safari). Replace both and the copy with the client's own. `ExampleMedia` is a still stand-in for when there's no media yet.
+ * Safari). The Browser and Auto variants put the same Mixkit clip on the device's own screen, with a still row of
+ * client names. Replace both and the copy with the client's own. `ExampleMedia` is a still stand-in for when there's no media yet.
  */
 import { Button, SiteNav } from "@thewhatmatters/wmds";
 import { HeroPhoneCenter, type HeroPhoneCenterProps } from "./HeroPhoneCenter";
@@ -82,13 +83,52 @@ export const meta = {
   purpose: "Centred pitch and CTAs over a wide photo or video, with an iPhone frame showing the app in the middle.",
   // The example's footage is shot on white, so it's shown in light only (see README → Light and dark).
   themes: ["light"],
+  variants: [
+    { id: "phone", label: "Phone" },
+    { id: "browser", label: "Browser" },
+    { id: "auto", label: "Auto (browser from md, phone below)" },
+  ],
 };
+
+/** A still row of client names (six); it wraps to two lines on a phone. Swap in the client's logos. */
+const clientNames = ["Cinder & Sotol", "Barton", "Eastside", "Lone Star", "Pecan", "Mueller"];
+export const exampleLogos = (
+  <ul className="flex max-w-3xl flex-wrap justify-start gap-x-8 gap-y-2 text-muted type-large md:justify-center md:gap-x-12" aria-label="Clients">
+    {clientNames.map((name) => (
+      <li key={name}>{name}</li>
+    ))}
+  </ul>
+);
 
 /** Where the gallery serves the example's files (`/` locally, `/wmds-patterns/` on GitHub Pages). */
 const base = import.meta.env.BASE_URL;
 
 /** The pattern filled with the example content. */
-export function HeroPhoneCenterExample(props: Partial<HeroPhoneCenterProps>) {
+export function HeroPhoneCenterExample({ variant = "phone", ...props }: Partial<HeroPhoneCenterProps> & { variant?: string }) {
+  if (variant === "browser" || variant === "auto") {
+    return (
+      <HeroPhoneCenter
+        nav={exampleNav}
+        device={variant}
+        address="whatmatters.so/work"
+        headline="Intelligent by design. Crafted by hand."
+        subhead="A design studio for brands at every stage."
+        actions={
+          <>
+            <Button role="primary" size="lg" render={<a href="#start" />}>
+              Start a project
+            </Button>
+            <Button role="outline" size="lg" render={<a href="#work" />}>
+              See our work
+            </Button>
+          </>
+        }
+        logos={exampleLogos}
+        appVideo={{ src: "https://assets.mixkit.co/videos/9101/9101-720.mp4", poster: "https://assets.mixkit.co/videos/9101/9101-thumb-720-0.jpg" }}
+        {...props}
+      />
+    );
+  }
   return (
     <HeroPhoneCenter
       edgeBlur

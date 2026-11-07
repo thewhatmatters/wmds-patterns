@@ -2,11 +2,16 @@
  * Hero — Phone Center (wmds-patterns, draft). Copy this file into your app and edit it freely.
  * A centred hero for an app: eyebrow, headline, subhead and a CTA row, then a wide photo or video that
  * fades out at its edges, with an iPhone frame over its centre. The media shows through the phone's
- * glass screen; an optional caption sits on the screen. Built only from @thewhatmatters/wmds parts.
+ * glass screen; an optional caption sits on the screen. With `device="browser"` (or `"auto"`: a browser from md up,
+ * the phone below) the device holds a screen of its own, like a site reel, over an optional backdrop.
+ * Built only from @thewhatmatters/wmds parts.
  * Your Tailwind must scan this file (it does if it sits in your app's source folders).
  */
 import { useEffect, useId, useRef, type ReactElement, type ReactNode } from "react";
 import { Badge, cn } from "@thewhatmatters/wmds";
+
+/** `phone`: the iPhone frame. `browser`: a browser window. `auto`: the browser from md up and the phone below md. */
+export type HeroDevice = "phone" | "browser" | "auto";
 
 export interface HeroPhoneCenterProps {
   /** Slot, optional: a nav above the hero. Leave it empty when the page already has a nav (the usual case). */
@@ -22,6 +27,12 @@ export interface HeroPhoneCenterProps {
   subhead?: ReactNode;
   /** Slot, optional: the CTA row (buttons, links, app-store badges). */
   actions?: ReactNode;
+  /** Slot, optional: a still row of client names or logos under the CTAs (it wraps on phones). */
+  logos?: ReactNode;
+  /** The device in the middle. Default `phone`. */
+  device?: HeroDevice;
+  /** The browser's address pill, e.g. `whatmatters.so/work` (browser and auto only). */
+  address?: string;
   /**
    * Slot: the picture behind the phone, usually a decorative `<img alt="">`; it's cropped to fill the
    * stage. For a video use `video` instead: muted, looping, no controls.
@@ -41,6 +52,11 @@ export interface HeroPhoneCenterProps {
    * muted and looping with no controls (Randy: no play/pause on patterns).
    */
   app?: ReactNode;
+  /**
+   * A looping video on the device's screen (muted, no controls, hidden from screen readers), held on its
+   * poster under reduced motion. Used instead of `app`. A browser screen is 16:10; a phone screen 9:19.5.
+   */
+  appVideo?: { src: string; poster?: string };
   /**
    * A progressive blur along the top of the viewport: content scrolling up under it blurs and fades
    * out, like Lovi's. Static CSS (no script, no animation). Use it once per page; skip it if the page's
@@ -87,6 +103,15 @@ const mediaClasses =
   "[&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover [&>svg]:size-full";
 /** The phone: centred, a little below the stage top, about 300px wide at desktop. */
 const phoneClasses = "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 lg:top-14";
+/** The browser: at the stage's top (logos→browser 64 at desktop), centred, up to 1000px wide (the stage's width below that), a line border, surface corners, a soft shadow. */
+const browserClasses =
+  "absolute top-0 left-1/2 w-[min(100%,62.5rem)] -translate-x-1/2 overflow-hidden rounded-[var(--radius-surface)] border border-border bg-surface shadow-soft-card";
+/** `auto`: the phone's size and place below md, the browser's from md up. */
+const autoClasses =
+  "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 md:w-[min(100%,62.5rem)] md:overflow-hidden md:rounded-[var(--radius-surface)] md:border md:border-border md:bg-surface md:top-0 md:shadow-soft-card";
+const deviceClasses: Record<HeroDevice, string> = { phone: phoneClasses, browser: browserClasses, auto: autoClasses };
+/** Logos: under the CTAs, aligned with the copy (start on phones, centred from md). CTAs→logos 40 / 48. */
+const logosClasses = "relative z-10 col-span-full mt-10 flex justify-start md:mt-12 md:justify-center";
 /**
  * The screen area inside the frame (matches the SVG's screen rect: 14/390 in, radius 55/362 × 55/816, a thin bezel like a real iPhone).
  * A scrim in the page's surface colour fades down from the top, so the caption stays readable over any
@@ -107,16 +132,45 @@ const appClasses =
   "absolute inset-x-[3.59%] top-[1.66%] bottom-[1.66%] overflow-hidden rounded-[15.2%/6.74%] " +
   "bg-[color-mix(in_srgb,var(--color-surface)_var(--hero-screen-tint,45%),transparent)] backdrop-blur-[3px] " +
   "[&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover";
+/**
+ * A screen of its own (browser and auto): opaque, filled with the page's surface nudged toward the text colour
+ * until the reel loads, so it reads as a screen. In the browser it's 16:10 under the chrome bar.
+ */
+const screenFill = "bg-[color-mix(in_srgb,var(--color-surface)_92%,var(--color-text-primary))] [&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover";
+const browserScreenClasses = `relative aspect-[16/10] overflow-hidden ${screenFill}`;
+const autoScreenClasses =
+  `absolute inset-x-[3.59%] top-[1.66%] bottom-[1.66%] overflow-hidden rounded-[15.2%/6.74%] md:relative md:inset-auto md:aspect-[16/10] md:rounded-none ${screenFill}`;
+/** The browser's chrome: a 28px bar with three dots and a centred address pill in the code face. */
+const chromeClasses = "relative flex h-7 items-center border-b border-border bg-surface px-3";
+const autoChromeClasses = "relative hidden h-7 items-center border-b border-border bg-surface px-3 md:flex";
+
+/** The browser's top bar. The dots are decoration; the address is shown, not a link. */
+function BrowserChrome({ address, auto }: { address?: string; auto: boolean }) {
+  return (
+    <div className={auto ? autoChromeClasses : chromeClasses} aria-hidden data-hero-chrome="">
+      <span className="flex gap-1.5">
+        <span className="size-2.5 rounded-full bg-error" />
+        <span className="size-2.5 rounded-full bg-warning" />
+        <span className="size-2.5 rounded-full bg-success" />
+      </span>
+      {address ? (
+        <span className="absolute left-1/2 max-w-[60%] -translate-x-1/2 truncate rounded-full bg-[color-mix(in_srgb,var(--color-surface)_92%,var(--color-text-primary))] px-3 py-0.5 font-mono type-caption text-muted">
+          {address}
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 /**
  * An iPhone outline: a thin (14 of 390) rounded bezel in the page's surface colour, a glass screen that lets the
  * media through with a faint sheen, the Dynamic Island, and the side buttons. Drawn at 390 × 844.
  */
-function PhoneFrame({ id, empty }: { id: string; empty: boolean }) {
+function PhoneFrame({ id, empty, className = "pointer-events-none relative z-10 block h-auto w-full overflow-visible" }: { id: string; empty: boolean; className?: string }) {
   const sheen = `${id}-sheen`;
   return (
     // Above the screen content (z-10), so the bezel, glass and Dynamic Island sit over the caption's scrim.
-    <svg viewBox="0 0 390 844" className="pointer-events-none relative z-10 block h-auto w-full overflow-visible" aria-hidden focusable="false">
+    <svg viewBox="0 0 390 844" className={className} aria-hidden focusable="false">
       <defs>
         <linearGradient id={sheen} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="white" stopOpacity="0.22" />
@@ -155,7 +209,7 @@ function PhoneFrame({ id, empty }: { id: string; empty: boolean }) {
  * A muted, looping background video with no controls (Randy, 2026-10-27: "no play button or pause
  * button"). It doesn't start on its own when the visitor prefers reduced motion; the poster stays.
  */
-function HeroVideo({ src, poster }: { src: string; poster?: string }) {
+function HeroVideo({ src, poster, className = mediaClasses, slot = "video" }: { src: string; poster?: string; className?: string; slot?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -165,7 +219,7 @@ function HeroVideo({ src, poster }: { src: string; poster?: string }) {
   }, [src]);
 
   return (
-    <div className={mediaClasses} data-hero-media="" data-slot="video" data-slot-optional="">
+    <div className={className} data-hero-media={slot === "video" ? "" : undefined} data-slot={slot} data-slot-optional="">
       <video ref={ref} src={src} poster={poster} muted loop playsInline preload="metadata" aria-hidden />
     </div>
   );
@@ -189,7 +243,25 @@ function EdgeBlur() {
   );
 }
 
-export function HeroPhoneCenter({ nav, eyebrow, eyebrowHref, eyebrowIcon, headline, subhead, actions, media, video, screen, app, edgeBlur = false, className }: HeroPhoneCenterProps) {
+export function HeroPhoneCenter({
+  nav,
+  eyebrow,
+  eyebrowHref,
+  eyebrowIcon,
+  headline,
+  subhead,
+  actions,
+  logos,
+  device = "phone",
+  address,
+  media,
+  video,
+  screen,
+  app,
+  appVideo,
+  edgeBlur = false,
+  className,
+}: HeroPhoneCenterProps) {
   const headingId = useId();
   const frameId = useId().replace(/:/g, "");
 
@@ -228,6 +300,12 @@ export function HeroPhoneCenter({ nav, eyebrow, eyebrowHref, eyebrowIcon, headli
           ) : null}
         </div>
 
+        {logos != null ? (
+          <div className={logosClasses} data-slot="logos" data-slot-optional="">
+            {logos}
+          </div>
+        ) : null}
+
         <div className={stageClasses} data-hero-stage="">
           {video != null ? (
             <HeroVideo src={video.src} poster={video.poster} />
@@ -236,13 +314,28 @@ export function HeroPhoneCenter({ nav, eyebrow, eyebrowHref, eyebrowIcon, headli
               {media}
             </div>
           ) : null}
-          <div className={phoneClasses}>
-            {app != null ? (
-              <div className={appClasses} data-hero-app="" data-slot="app" data-slot-optional="">
+          <div className={deviceClasses[device]} data-hero-device={device}>
+            {device !== "phone" ? <BrowserChrome address={address} auto={device === "auto"} /> : null}
+            {device === "phone" ? (
+              appVideo != null ? (
+                <HeroVideo src={appVideo.src} poster={appVideo.poster} className={appClasses} slot="app" />
+              ) : app != null ? (
+                <div className={appClasses} data-hero-app="" data-slot="app" data-slot-optional="">
+                  {app}
+                </div>
+              ) : null
+            ) : appVideo != null ? (
+              <HeroVideo src={appVideo.src} poster={appVideo.poster} className={device === "auto" ? autoScreenClasses : browserScreenClasses} slot="app" />
+            ) : (
+              <div className={device === "auto" ? autoScreenClasses : browserScreenClasses} data-hero-app="" data-slot="app" data-slot-optional="">
                 {app}
               </div>
+            )}
+            {device === "phone" ? (
+              <PhoneFrame id={frameId} empty={video == null && media == null && app == null && appVideo == null} />
+            ) : device === "auto" ? (
+              <PhoneFrame id={frameId} empty={false} className="pointer-events-none relative z-10 block h-auto w-full overflow-visible md:hidden" />
             ) : null}
-            <PhoneFrame id={frameId} empty={video == null && media == null && app == null} />
             {screen != null ? (
               <div className={screenClasses} data-hero-screen="" data-slot="screen" data-slot-optional="">
                 <div className={screenTextClasses}>{screen}</div>
