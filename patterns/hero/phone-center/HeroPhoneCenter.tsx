@@ -110,10 +110,10 @@ const mediaClasses =
 const phoneClasses = "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 lg:top-14";
 /** The browser: at the stage's top (logos→browser 64 at desktop), centred, up to 1000px wide (the stage's width below that), a line border, surface corners, a soft shadow. */
 const browserClasses =
-  "absolute top-0 left-1/2 w-[min(100%,62.5rem)] -translate-x-1/2 overflow-hidden rounded-[var(--radius-surface)] border border-border bg-surface shadow-soft-card";
+  "absolute top-0 left-1/2 w-[min(100%,62.5rem)] -translate-x-1/2 overflow-hidden rounded-[var(--radius-surface)] border border-border shadow-soft-card";
 /** `auto`: the phone's size and place below md, the browser's from md up. */
 const autoClasses =
-  "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 md:w-[min(100%,62.5rem)] md:overflow-hidden md:rounded-[var(--radius-surface)] md:border md:border-border md:bg-surface md:top-0 md:shadow-soft-card";
+  "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 md:w-[min(100%,62.5rem)] md:overflow-hidden md:rounded-[var(--radius-surface)] md:border md:border-border md:top-0 md:shadow-soft-card";
 const deviceClasses: Record<HeroDevice, string> = { phone: phoneClasses, browser: browserClasses, auto: autoClasses };
 /** Logos: under the CTAs, aligned with the copy (start on phones, centred from md). CTAs→logos 40 / 48. */
 const logosClasses = "relative z-10 col-span-full mt-10 flex justify-start md:mt-12 md:justify-center";
@@ -145,6 +145,16 @@ const screenFill = "bg-[color-mix(in_srgb,var(--color-surface)_92%,var(--color-t
 const browserScreenClasses = `relative aspect-[16/10] overflow-hidden ${screenFill}`;
 const autoScreenClasses =
   `absolute inset-x-[3.59%] top-[1.66%] bottom-[1.66%] overflow-hidden rounded-[15.2%/6.74%] md:relative md:inset-auto md:aspect-[16/10] md:rounded-none ${screenFill}`;
+/**
+ * With a backdrop (`media`, `video` or `backdrop`), the device's screen is frosted glass, like the phone's: the
+ * backdrop shows through, softened, and the featured content sits on it (Randy, 2026-11-09: the video plays behind the
+ * browser, the content we feature is inside it). `--hero-screen-tint` sets the frost (default 45%).
+ */
+const screenGlass =
+  "bg-[color-mix(in_srgb,var(--color-surface)_var(--hero-screen-tint,45%),transparent)] backdrop-blur-[3px] [&>img]:size-full [&>img]:object-contain [&>video]:size-full [&>video]:object-contain";
+const browserGlassClasses = `relative aspect-[16/10] overflow-hidden ${screenGlass}`;
+const autoGlassClasses =
+  `absolute inset-x-[3.59%] top-[1.66%] bottom-[1.66%] overflow-hidden rounded-[15.2%/6.74%] md:relative md:inset-auto md:aspect-[16/10] md:rounded-none ${screenGlass}`;
 /** The browser's chrome: a 28px bar with three dots and a centred address pill in the code face. */
 const chromeClasses = "relative flex h-7 items-center border-b border-border bg-surface px-3";
 const autoChromeClasses = "relative hidden h-7 items-center border-b border-border bg-surface px-3 md:flex";
@@ -270,6 +280,15 @@ export function HeroPhoneCenter({
 }: HeroPhoneCenterProps) {
   const headingId = useId();
   const frameId = useId().replace(/:/g, "");
+  const backdropped = backdrop != null || video != null || media != null;
+  const ownScreenClasses =
+    device === "auto"
+      ? backdropped
+        ? autoGlassClasses
+        : autoScreenClasses
+      : backdropped
+        ? browserGlassClasses
+        : browserScreenClasses;
 
   return (
     <div className={cn(rootClasses, className)} data-pattern="hero-phone-center">
@@ -335,9 +354,9 @@ export function HeroPhoneCenter({
                 </div>
               ) : null
             ) : appVideo != null ? (
-              <HeroVideo src={appVideo.src} poster={appVideo.poster} className={device === "auto" ? autoScreenClasses : browserScreenClasses} slot="app" />
+              <HeroVideo src={appVideo.src} poster={appVideo.poster} className={ownScreenClasses} slot="app" />
             ) : (
-              <div className={device === "auto" ? autoScreenClasses : browserScreenClasses} data-hero-app="" data-slot="app" data-slot-optional="">
+              <div className={ownScreenClasses} data-hero-app="" data-slot="app" data-slot-optional="">
                 {app}
               </div>
             )}

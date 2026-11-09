@@ -2,8 +2,8 @@
  * Example content for Hero — Phone Center. Behind the phone: Mixkit's free clip "Brunette skincare model
  * smiles on white background" (Mixkit 9101, Mixkit License: free to use, no attribution), loaded from Mixkit.
  * In the phone: Motion Designer's see-through chat with Cami, an alpha video in two formats (HEVC first, for
- * Safari). The Browser and Auto variants put the same Mixkit clip on the device's own screen, with client names
- * drifting past (a marquee). Replace both and the copy with the client's own. `ExampleMedia` is a still stand-in for when there's no media yet.
+ * Safari). The Browser and Auto variants keep the same clip behind the device and the same chat on its screen,
+ * with client names drifting past (a marquee). Replace both and the copy with the client's own. `ExampleMedia` is a still stand-in for when there's no media yet.
  */
 import { Button, Carousel, SiteNav } from "@thewhatmatters/wmds";
 import { HeroPhoneCenter, type HeroPhoneCenterProps } from "./HeroPhoneCenter";
@@ -133,7 +133,13 @@ export function HeroPhoneCenterExample({ variant = "phone", ...props }: Partial<
           </>
         }
         logos={exampleLogos}
-        appVideo={{ src: "https://assets.mixkit.co/videos/9101/9101-720.mp4", poster: "https://assets.mixkit.co/videos/9101/9101-thumb-720-0.jpg" }}
+        video={{ src: "https://assets.mixkit.co/videos/9101/9101-720.mp4", poster: "https://assets.mixkit.co/videos/9101/9101-thumb-720-0.jpg" }}
+        app={
+          <video autoPlay muted loop playsInline aria-hidden poster={`${base}examples/phone-center/cami-chat-poster.png`}>
+            <source src={`${base}examples/phone-center/cami-chat.mov`} type='video/mp4; codecs="hvc1"' />
+            <source src={`${base}examples/phone-center/cami-chat.webm`} type="video/webm" />
+          </video>
+        }
         {...props}
       />
     );
