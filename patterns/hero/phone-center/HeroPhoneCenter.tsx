@@ -106,6 +106,28 @@ const mediaClasses =
   "absolute inset-y-0 left-1/2 w-[min(100vw,72rem)] -translate-x-1/2 " +
   "[mask-image:radial-gradient(closest-side,black_45%,transparent)] " +
   "[&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover [&>svg]:size-full";
+/**
+ * Behind a browser the media is bigger than the window, so it shows past the chrome (Randy, 2026-11-10): it fills the
+ * stage, anchored to its top, and the browser sits lower, so the subject's head rises above the top bar. Its fade is a
+ * wide oval that stays solid up to the stage's top (the phone's round fade would hide exactly the part above the bar),
+ * with a short feather along the top edge.
+ */
+const browserMediaClasses =
+  "absolute inset-y-0 left-1/2 w-full -translate-x-1/2 " +
+  "[mask-image:radial-gradient(ellipse_46%_62%_at_50%_45%,black_70%,transparent),linear-gradient(to_bottom,transparent,black_1.5rem)] [mask-composite:intersect] " +
+  "[&>img]:size-full [&>img]:object-cover [&>img]:object-top [&>video]:size-full [&>video]:object-cover [&>video]:object-top [&>svg]:size-full";
+/** `auto`: the phone's round fade below md, the browser's bigger media from md up. */
+const autoMediaClasses =
+  "absolute inset-y-0 left-1/2 w-[min(100vw,72rem)] -translate-x-1/2 md:w-full " +
+  "[mask-image:radial-gradient(closest-side,black_45%,transparent)] " +
+  "md:[mask-image:radial-gradient(ellipse_46%_62%_at_50%_45%,black_70%,transparent),linear-gradient(to_bottom,transparent,black_1.5rem)] md:[mask-composite:intersect] " +
+  "[&>img]:size-full [&>img]:object-cover md:[&>img]:object-top [&>video]:size-full [&>video]:object-cover md:[&>video]:object-top [&>svg]:size-full";
+const deviceMediaClasses: Record<HeroDevice, string> = { phone: mediaClasses, browser: browserMediaClasses, auto: autoMediaClasses };
+/** With media behind a browser the stage is taller by the room left above the window (64 / 96). */
+const browserStageClasses =
+  "relative col-span-full mt-10 h-[calc(clamp(26rem,52vw,40rem)_+_4rem)] overflow-hidden [mask-image:linear-gradient(to_bottom,black_72%,transparent)] lg:mt-16 lg:h-[calc(clamp(26rem,52vw,40rem)_+_6rem)]";
+const autoStageClasses =
+  "relative col-span-full mt-10 h-[clamp(26rem,52vw,40rem)] overflow-hidden [mask-image:linear-gradient(to_bottom,black_72%,transparent)] md:h-[calc(clamp(26rem,52vw,40rem)_+_4rem)] lg:mt-16 lg:h-[calc(clamp(26rem,52vw,40rem)_+_6rem)]";
 /** The phone: centred, a little below the stage top, about 300px wide at desktop. */
 const phoneClasses = "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 lg:top-14";
 /** The browser: at the stage's top (logos→browser 64 at desktop), centred, up to 1000px wide (the stage's width below that), a line border, surface corners, a soft shadow. */
@@ -115,6 +137,12 @@ const browserClasses =
 const autoClasses =
   "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 md:w-[min(100%,62.5rem)] md:overflow-hidden md:rounded-[var(--radius-surface)] md:border md:border-border md:top-0 md:shadow-soft-card";
 const deviceClasses: Record<HeroDevice, string> = { phone: phoneClasses, browser: browserClasses, auto: autoClasses };
+/** Over media the browser sits 64 / 96 below the stage's top, so the media shows above its bar. */
+const browserOverMediaClasses =
+  "absolute top-16 left-1/2 w-[min(100%,62.5rem)] -translate-x-1/2 overflow-hidden rounded-[var(--radius-surface)] border border-border shadow-soft-card lg:top-24";
+const autoOverMediaClasses =
+  "absolute top-6 left-1/2 w-[clamp(15rem,24vw,20rem)] -translate-x-1/2 md:w-[min(100%,62.5rem)] md:overflow-hidden md:rounded-[var(--radius-surface)] md:border md:border-border md:top-16 md:shadow-soft-card lg:top-24";
+const deviceOverMediaClasses: Record<HeroDevice, string> = { phone: phoneClasses, browser: browserOverMediaClasses, auto: autoOverMediaClasses };
 /** Logos: under the CTAs, aligned with the copy (start on phones, centred from md). CTAs→logos 40 / 48. */
 const logosClasses = "relative z-10 col-span-full mt-10 flex justify-start md:mt-12 md:justify-center";
 /**
@@ -158,11 +186,17 @@ const autoGlassClasses =
 /** The browser's chrome: a 28px bar with three dots and a centred address pill in the code face. */
 const chromeClasses = "relative flex h-7 items-center border-b border-border bg-surface px-3";
 const autoChromeClasses = "relative hidden h-7 items-center border-b border-border bg-surface px-3 md:flex";
+/** Over media the bar is frosted like the phone's bezel (82% surface), so the media reads faintly through it. */
+const chromeGlassClasses =
+  "relative flex h-7 items-center border-b border-border bg-[color-mix(in_srgb,var(--color-surface)_82%,transparent)] px-3 backdrop-blur-md";
+const autoChromeGlassClasses =
+  "relative hidden h-7 items-center border-b border-border bg-[color-mix(in_srgb,var(--color-surface)_82%,transparent)] px-3 backdrop-blur-md md:flex";
 
 /** The browser's top bar. The dots are decoration; the address is shown, not a link. */
-function BrowserChrome({ address, auto }: { address?: string; auto: boolean }) {
+function BrowserChrome({ address, auto, glass }: { address?: string; auto: boolean; glass: boolean }) {
+  const classes = glass ? (auto ? autoChromeGlassClasses : chromeGlassClasses) : auto ? autoChromeClasses : chromeClasses;
   return (
-    <div className={auto ? autoChromeClasses : chromeClasses} aria-hidden data-hero-chrome="">
+    <div className={classes} aria-hidden data-hero-chrome="">
       <span className="flex gap-1.5">
         <span className="size-2.5 rounded-full bg-error" />
         <span className="size-2.5 rounded-full bg-warning" />
@@ -289,6 +323,8 @@ export function HeroPhoneCenter({
       : backdropped
         ? browserGlassClasses
         : browserScreenClasses;
+  const stageDeviceClasses = !backdropped || device === "phone" ? stageClasses : device === "auto" ? autoStageClasses : browserStageClasses;
+  const backdropClasses = deviceMediaClasses[device];
 
   return (
     <div className={cn(rootClasses, className)} data-pattern="hero-phone-center">
@@ -331,20 +367,20 @@ export function HeroPhoneCenter({
           </div>
         ) : null}
 
-        <div className={stageClasses} data-hero-stage="">
+        <div className={stageDeviceClasses} data-hero-stage="">
           {backdrop != null ? (
-            <div className={mediaClasses} aria-hidden data-hero-media="" data-slot="backdrop" data-slot-optional="">
+            <div className={backdropClasses} aria-hidden data-hero-media="" data-slot="backdrop" data-slot-optional="">
               {backdrop}
             </div>
           ) : video != null ? (
-            <HeroVideo src={video.src} poster={video.poster} />
+            <HeroVideo src={video.src} poster={video.poster} className={backdropClasses} />
           ) : media != null ? (
-            <div className={mediaClasses} data-hero-media="" data-slot="media">
+            <div className={backdropClasses} data-hero-media="" data-slot="media">
               {media}
             </div>
           ) : null}
-          <div className={deviceClasses[device]} data-hero-device={device}>
-            {device !== "phone" ? <BrowserChrome address={address} auto={device === "auto"} /> : null}
+          <div className={(backdropped ? deviceOverMediaClasses : deviceClasses)[device]} data-hero-device={device}>
+            {device !== "phone" ? <BrowserChrome address={address} auto={device === "auto"} glass={backdropped} /> : null}
             {device === "phone" ? (
               appVideo != null ? (
                 <HeroVideo src={appVideo.src} poster={appVideo.poster} className={appClasses} slot="app" />
