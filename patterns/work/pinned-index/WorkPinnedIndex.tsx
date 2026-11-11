@@ -59,11 +59,13 @@ const markerClasses = "pointer-events-none absolute left-0 hidden size-px lg:blo
 const stageClasses =
   "col-span-full grid grid-cols-subgrid gap-y-10 lg:sticky lg:top-0 lg:h-svh lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-y-8 lg:py-16";
 const headerClasses = "col-span-full lg:col-span-4";
-const headingClasses = "text-balance type-heading-1 text-fg";
+const headingClasses = "text-balance type-display-3 text-fg";
 /** The index: ruled rows of names, from lg only. */
 const indexClasses = "col-span-full hidden self-end border-t border-border lg:col-span-8 lg:col-start-5 lg:block";
-const indexRowClasses = "border-b border-border py-2 type-heading-3";
-const nameClasses = "relative inline-block whitespace-nowrap text-muted";
+const indexRowClasses = "border-b border-border py-2 type-heading-1";
+/** A name at rest: the text colour at 62%, which still passes AA on the band (4.9:1 light, 7.5:1 dark). */
+const nameClasses =
+  "relative inline-block whitespace-nowrap text-[color-mix(in_srgb,var(--color-text-primary)_62%,transparent)]";
 /** The ink copy of a name over the muted one, clipped from the right as it fills. Gone once its project has passed. */
 const nameFillClasses =
   "absolute inset-0 text-fg transition-opacity duration-200 data-[state=rest]:opacity-0 motion-reduce:transition-none";
@@ -76,7 +78,7 @@ const textClasses =
   "col-span-full flex flex-col items-start gap-2 lg:col-span-3 lg:justify-between lg:gap-6 lg:transition-opacity lg:duration-200 lg:group-data-[active=false]:invisible lg:group-data-[active=false]:opacity-0 motion-reduce:transition-none";
 const projectNameClasses = "text-balance type-heading-3 text-fg lg:sr-only";
 const servicesClasses = "type-eyebrow text-muted";
-const summaryClasses = "max-w-[36em] text-pretty text-fg";
+const summaryClasses = "max-w-[36em] text-pretty text-fg type-large";
 /**
  * The cover: 4:3 above its text below lg; from lg it fills the row beside the text. The current cover fades in on
  * top; the one before it stays underneath until the fade is done (the delay), so the page never shows through.
@@ -90,24 +92,25 @@ interface IndexNameProps {
   count: number;
   /** The section's scroll, 0–1. */
   progress: MotionValue<number>;
-  current: boolean;
   passed: boolean;
   reduce: boolean;
 }
 
 /** A name in the index: muted, with an ink copy on top that fills from the left as its project comes up. */
-function IndexName({ name, index, count, progress, current, passed, reduce }: IndexNameProps) {
+function IndexName({ name, index, count, progress, passed, reduce }: IndexNameProps) {
   // The fill runs over the last part of the project before this one, and is complete as this one takes over.
+  // Reduced motion: no fill, the name turns to ink in one step as its project takes over. (Same markup either
+  // way, so the server's HTML and the browser's agree.)
   const clipPath = useTransform(progress, (value) => {
-    const fill = index === 0 ? 1 : Math.min(1, Math.max(0, (value * count - (index - 1) - (1 - fillShare)) / fillShare));
+    const at = value * count;
+    const fill =
+      index === 0 ? 1 : reduce ? (at >= index ? 1 : 0) : Math.min(1, Math.max(0, (at - (index - 1) - (1 - fillShare)) / fillShare));
     return `inset(-10% ${((1 - fill) * 100).toFixed(2)}% -10% 0)`;
   });
-  // Reduced motion: no fill, the current name is simply in ink.
-  const shown = reduce ? current : !passed;
   return (
     <span className={nameClasses}>
       {name}
-      <motion.span aria-hidden="true" className={nameFillClasses} data-state={shown ? "ink" : "rest"} style={reduce ? undefined : { clipPath }}>
+      <motion.span aria-hidden="true" className={nameFillClasses} data-state={passed ? "rest" : "ink"} style={{ clipPath }}>
         {name}
       </motion.span>
     </span>
@@ -172,7 +175,6 @@ export function WorkPinnedIndex({
                       index={index}
                       count={count}
                       progress={scrollYProgress}
-                      current={index === active}
                       passed={index < active}
                       reduce={reduce}
                     />
