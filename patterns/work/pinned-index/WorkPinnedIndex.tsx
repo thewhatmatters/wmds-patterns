@@ -41,6 +41,8 @@ export interface WorkPinnedIndexProps {
   linkLabel?: string;
   /** Names the index of project names for screen readers. Default "Projects". */
   indexLabel?: string;
+  /** Starts each project's address on the page: "work" gives `#work-harbour-dental`. Default "work". */
+  anchorPrefix?: string;
   /** The WMDS Band tone. Default `default`. */
   tone?: BandTone;
   className?: string;
@@ -99,6 +101,15 @@ function goToProject(event: MouseEvent<HTMLAnchorElement>, id: string) {
   window.history.pushState(null, "", `#${id}`);
 }
 
+/** A project's address on the page, from its name: "Kiln & Co" → `work-kiln-co`. Its place in the list if the name has no Latin letters or digits. */
+function anchorFor(prefix: string, name: string, index: number) {
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${prefix}-${slug === "" ? index + 1 : slug}`;
+}
+
 interface IndexNameProps {
   name: string;
   index: number;
@@ -136,14 +147,15 @@ export function WorkPinnedIndex({
   projects,
   linkLabel = "View the project",
   indexLabel = "Projects",
+  anchorPrefix = "work",
   tone = "default",
   className,
 }: WorkPinnedIndexProps) {
   const headingId = useId();
-  const markerId = useId();
   const trackRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion() ?? false;
   const count = projects.length;
+  const anchors = projects.map((project, index) => anchorFor(anchorPrefix, project.name, index));
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
 
   // Which project: each gets the same share of the pinned scroll.
@@ -161,7 +173,7 @@ export function WorkPinnedIndex({
           {projects.map((project, index) => (
             <span
               key={project.name}
-              id={`${markerId}-${index}`}
+              id={anchors[index]}
               aria-hidden="true"
               className={markerClasses}
               style={{ top: `calc(${index} * ${scrollPerProject} + 2px)` }}
@@ -184,9 +196,9 @@ export function WorkPinnedIndex({
                 <li key={project.name} className={indexRowClasses}>
                   <TextLink
                     variant="quiet"
-                    href={`#${markerId}-${index}`}
+                    href={`#${anchors[index]}`}
                     aria-current={index === active ? "true" : undefined}
-                    onClick={(event: MouseEvent<HTMLAnchorElement>) => goToProject(event, `${markerId}-${index}`)}
+                    onClick={(event: MouseEvent<HTMLAnchorElement>) => goToProject(event, anchors[index])}
                   >
                     <IndexName
                       name={project.name}

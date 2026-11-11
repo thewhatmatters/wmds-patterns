@@ -41,13 +41,14 @@ import { WorkPinnedIndex } from "./WorkPinnedIndex";
 | `projects` | array | 3–6 projects, in the order shown: `name` (string, one to three words, one line), `services` (string, "Brand identity, website"), `summary` (one or two sentences), `cover` (slot: an `<img>`, a `<video>` or a composition, cropped to fill), optional `href` (the project's own page) |
 | `linkLabel` | string, default "View the project" | The text of each project's link; its accessible name adds the project's name |
 | `indexLabel` | string, default "Projects" | Names the index for screen readers |
+| `anchorPrefix` | string, default "work" | Starts each project's address on the page: `#work-harbour-dental` |
 | `tone` | WMDS `BandTone`, default `default` | The band's tone |
 
 ## Behaviour
 
 - **The pin (from 1024px):** the section is one screen tall (`100svh`) and sticks to the top while its track scrolls: one screen plus 60svh for each project. With five projects that is four screens of scroll; keep to 3–6 projects so it never feels like a trap.
 - **The index** is an ordered list of WMDS `TextLink`s, one per project. The current name is in ink and carries `aria-current`; names still to come sit at 62% of the text colour (4.9:1 on the band in light, 7:1 in dark), and names already passed go back to that rest colour.
-- **Each name links to its project's place in the scroll** (a real `href="#…"`), so the index works by keyboard, by click and from a shared link. Following one keeps focus on the name, so the next Tab carries on down the index and then to the shown project's link.
+- **Each name links to its project's place in the scroll** (a real `href`, made from its name: `#work-harbour-dental`), so the index works by keyboard, by click and from a shared link. Following one keeps focus on the name, so the next Tab carries on down the index and then to the shown project's link.
 - **One project shows at a time** from desktop. The others stay in the page for screen readers (each has its `h3`, visually hidden at this width because the index already shows the name) but are `visibility: hidden`, so their links can't take focus.
 - **Covers fill their frame** and are cropped (`object-cover` for an `<img>` or `<video>`); keep the subject near the middle. The frame takes whatever height the screen leaves under the index: about 16:10 at 1440 × 900, wider and shorter on a short laptop (643 × 294 at 1024 × 700).
 - **Names stay on one line.** Keep them to about 24 characters; the index is the pattern, and a wrapped name breaks its rhythm.
