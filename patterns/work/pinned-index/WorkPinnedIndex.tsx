@@ -3,7 +3,8 @@
  * Denormalized's work section). From lg the section pins for a screen: scrolling moves down the index, and the
  * current project's cover, services and one-line summary sit under it. The next name fills with ink, left to right,
  * as the current project's scroll runs out, so the index shows how far there is to go before the cover changes.
- * Each name is a link to its place in the scroll, so the index works by keyboard and can be linked to.
+ * Each name is a link to its place in the scroll, so the index works by keyboard and can be linked to. Following
+ * one keeps focus on the name, so the next Tab carries on down the index to the shown project's link.
  *
  * Below lg nothing pins: the index drops away and the projects are a plain list, each with its cover, name,
  * services and summary.
@@ -12,7 +13,7 @@
  * name's fill (useTransform to clip-path, no re-render). The cover fades in over the last one in 300ms. Under
  * prefers-reduced-motion the section still pins, but the name and cover change at once, with no fill and no fade.
  */
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { Band, TextLink, cn, type BandTone } from "@thewhatmatters/wmds";
 
@@ -80,11 +81,23 @@ const projectNameClasses = "text-balance type-heading-3 text-fg lg:sr-only";
 const servicesClasses = "type-eyebrow text-muted";
 const summaryClasses = "max-w-[36em] text-pretty text-fg type-large";
 /**
- * The cover: 4:3 above its text below lg; from lg it fills the row beside the text. The current cover fades in on
+ * The cover: above its text below lg (4:3 on phones, 16:9 on tablets); from lg it fills the row beside the text. The current cover fades in on
  * top; the one before it stays underneath until the fade is done (the delay), so the page never shows through.
  */
 const coverClasses =
-  "order-first col-span-full aspect-[4/3] overflow-hidden rounded-lg lg:order-none lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:aspect-auto lg:min-h-0 lg:transition-opacity lg:duration-300 lg:ease-out lg:group-data-[active=true]:z-10 lg:group-data-[active=false]:invisible lg:group-data-[active=false]:opacity-0 lg:group-data-[active=false]:transition-[opacity,visibility] lg:group-data-[active=false]:delay-300 lg:group-data-[active=false]:duration-0 motion-reduce:transition-none [&>*]:size-full [&>img]:object-cover [&>video]:object-cover";
+  "order-first col-span-full aspect-[4/3] overflow-hidden rounded-lg md:aspect-[16/9] lg:order-none lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:aspect-auto lg:min-h-0 lg:transition-opacity lg:duration-300 lg:ease-out lg:group-data-[active=true]:z-10 lg:group-data-[active=false]:invisible lg:group-data-[active=false]:opacity-0 lg:group-data-[active=false]:transition-[opacity,visibility] lg:group-data-[active=false]:delay-300 lg:group-data-[active=false]:duration-0 motion-reduce:transition-none [&>*]:size-full [&>img]:object-cover [&>video]:object-cover";
+
+/**
+ * Follow a name's link without dropping focus. Left to the browser, a jump to a place on the page blurs the link,
+ * and the next Tab starts again from the top of the index. Modified clicks (new tab, new window) are left alone.
+ */
+function goToProject(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  const marker = document.getElementById(id);
+  if (marker == null || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  marker.scrollIntoView();
+  window.history.pushState(null, "", `#${id}`);
+}
 
 interface IndexNameProps {
   name: string;
@@ -169,7 +182,12 @@ export function WorkPinnedIndex({
             <ol className={indexClasses} aria-label={indexLabel} data-slot="index">
               {projects.map((project, index) => (
                 <li key={project.name} className={indexRowClasses}>
-                  <TextLink variant="quiet" href={`#${markerId}-${index}`} aria-current={index === active ? "true" : undefined}>
+                  <TextLink
+                    variant="quiet"
+                    href={`#${markerId}-${index}`}
+                    aria-current={index === active ? "true" : undefined}
+                    onClick={(event: MouseEvent<HTMLAnchorElement>) => goToProject(event, `${markerId}-${index}`)}
+                  >
                     <IndexName
                       name={project.name}
                       index={index}
