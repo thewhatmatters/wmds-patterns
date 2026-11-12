@@ -60,7 +60,7 @@ const headingClasses = "text-balance type-heading-1 text-fg";
 const introClasses = "mt-4 max-w-[36em] text-pretty text-fg type-lead md:mt-6";
 /** One ruled band per group, on the page's own columns (subgrid). The first sits 40 / 64 under the header. */
 const groupClasses =
-  "col-span-full grid grid-cols-subgrid border-t border-border pb-10 first-of-type:mt-10 md:pb-16 md:first-of-type:mt-16";
+  "col-span-full grid grid-cols-subgrid border-t border-border pb-10 first-of-type:mt-10 md:first-of-type:mt-16";
 /**
  * The group's letter and name share the first question's 44px row. From md they stay in view while a long group
  * scrolls past (sticky inside the group's band). On desktop the letter takes the first column on its own.
@@ -70,8 +70,11 @@ const labelClasses =
 const letterClasses = "mr-3 font-mono text-xs uppercase tabular-nums text-muted lg:mr-0";
 const nameClasses = "type-heading-3 text-fg lg:col-span-3";
 const numberClasses = "font-mono text-xs tabular-nums text-muted";
-/** scroll-mt: a link to a question lands with its row clear of the top edge (and of a fixed page nav). */
-const questionClasses = "scroll-mt-24";
+/**
+ * The question in the answer's own size (17px), a step heavier, so it never reads smaller than its answer.
+ * scroll-mt: a link to a question lands with its row clear of the top edge (and of a fixed page nav).
+ */
+const questionClasses = "scroll-mt-24 font-medium text-fg type-large";
 /** The answer starts on the question's own edge (past the 24px number slot and its 10px gap). */
 const answerClasses = "flex max-w-[40em] flex-col gap-3 text-pretty pl-[2.125rem]";
 const contactClasses = "col-span-full grid grid-cols-subgrid border-t border-border pt-6 md:pt-8";
