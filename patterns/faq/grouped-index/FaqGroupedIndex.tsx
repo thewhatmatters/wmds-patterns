@@ -67,7 +67,7 @@ const groupClasses =
  */
 const labelClasses =
   "col-span-full flex h-11 items-center md:sticky md:top-4 md:col-span-3 md:self-start lg:col-span-4 lg:grid lg:grid-cols-subgrid";
-const letterClasses = "mr-3 font-mono text-xs uppercase tabular-nums text-muted lg:mr-0";
+const letterClasses = "mr-3 font-mono text-xs tabular-nums text-muted lg:mr-0";
 const nameClasses = "type-heading-3 text-fg lg:col-span-3";
 const numberClasses = "font-mono text-xs tabular-nums text-muted";
 /**
