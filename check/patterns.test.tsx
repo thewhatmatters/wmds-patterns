@@ -175,6 +175,16 @@ describe.each(folders)("patterns/%s", (folder) => {
       // T4: a honeypot, hidden from screen readers and the Tab order; no CAPTCHA.
       expect(html).toMatch(/aria-hidden="true"[^>]*data-intake-honeypot|data-intake-honeypot[^>]*aria-hidden="true"/);
       expect(html).not.toMatch(/captcha/i);
+    } else if (mod.meta.type === "Work") {
+      // A work section: one h2, no h1 and no nav; the projects are a list with an h3 each.
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
+      // The pinned index's names are an ordered list of links to places on the page.
+      if (/data-pattern="work-pinned-index"/.test(html)) expect(html).toMatch(/<ol[\s>][\s\S]*?<li[\s>][\s\S]*?<a [^>]*href="#[^"]+"/);
+      // A case sheet: each card's h3 holds the button that opens its case, named for the project.
+      if (/data-pattern="work-case-sheet"/.test(html)) expect(html).toMatch(/<h3[^>]*><button[^>]*aria-haspopup="dialog"[^>]*aria-label="[^"]+: [^"]+"/);
     } else if (mod.meta.type === "Services") {
       // A services section sits further down the page: one h2 that names it, no h1 and no nav.
       expect(html).toMatch(/<section[^>]*aria-labelledby=/);
