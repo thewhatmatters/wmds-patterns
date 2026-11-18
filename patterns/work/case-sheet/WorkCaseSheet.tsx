@@ -4,7 +4,7 @@
  * case-study sheet). The section is plain; the motion is the sheet itself and a short slide when you step from one
  * project to the next.
  */
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Band, Dialog, IconButton, TextLink, cn, type BandTone } from "@thewhatmatters/wmds";
 
@@ -188,14 +188,21 @@ export function WorkCaseSheet({
     }
   }, [address, projects]);
 
-  function onSheetKey(event: KeyboardEvent<HTMLDivElement>) {
-    // ← and → step through the cases, unless focus is somewhere that uses them.
-    if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
-    if (event.key === "ArrowRight") step(1);
-    else if (event.key === "ArrowLeft") step(-1);
-    else return;
-    event.preventDefault();
-  }
+  // ← and → step through the cases anywhere in the sheet (its header included), unless focus is somewhere that
+  // uses them.
+  useEffect(() => {
+    if (!open || count < 2) return;
+    function onKey(event: globalThis.KeyboardEvent) {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (!target?.closest("[role='dialog']") || target.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (event.key === "ArrowRight") step(1);
+      else if (event.key === "ArrowLeft") step(-1);
+      else return;
+      event.preventDefault();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [count, open, step]);
 
   const slide = reduce ? 0 : 32;
   const next = projects[(index + 1) % count];
@@ -258,8 +265,13 @@ export function WorkCaseSheet({
           size="full"
           title={project.name}
           headerStart={
-            <span className="type-eyebrow text-muted tabular-nums" aria-label={`Case ${index + 1} of ${count}`}>
-              {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+            <span className="type-eyebrow text-muted tabular-nums">
+              <span aria-hidden="true">
+                {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+              </span>
+              <span className="sr-only">
+                Case {index + 1} of {count}
+              </span>
             </span>
           }
           headerEnd={
@@ -272,15 +284,15 @@ export function WorkCaseSheet({
             ) : null
           }
         >
-          <div ref={body} onKeyDown={onSheetKey} data-slot="sheet" className="overflow-x-clip">
-            <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <div ref={body} data-slot="sheet" className="relative overflow-x-clip">
+            <AnimatePresence mode="popLayout" initial={false} custom={direction}>
               <motion.article
                 key={project.name}
                 aria-label={project.name}
                 className={sheetColumnClasses}
                 initial={{ opacity: 0, x: direction * slide }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: direction * -slide }}
+                exit={{ opacity: 0, x: direction * -slide, transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] } }}
                 transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
               >
                 <p className={statementClasses}>{project.statement}</p>
