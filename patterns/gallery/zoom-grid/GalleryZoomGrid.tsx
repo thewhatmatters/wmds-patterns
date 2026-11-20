@@ -39,10 +39,15 @@ const introClasses = "col-span-full mt-4 text-pretty text-fg type-lead md:mt-6 l
 const trackClasses = "relative m-0 h-[260svh] w-full motion-reduce:h-auto";
 const stageClasses =
   "sticky top-0 flex h-svh items-center justify-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:flex-col motion-reduce:gap-6 motion-reduce:px-[var(--grid-margin)] motion-reduce:pb-[calc(var(--leading-base)*2)]";
-/** The mosaic: three across, the page gutter between, as wide as the page's content (smaller on short screens). */
-const gridClasses =
-  "grid w-[min(calc(100vw-2*var(--grid-margin)),72rem,calc((100svh-6rem)*1.333))] origin-center grid-cols-3 gap-[var(--grid-gutter)] will-change-transform motion-reduce:w-full motion-reduce:max-w-[72rem] motion-reduce:will-change-auto";
-const tileClasses = "aspect-[4/3] overflow-hidden rounded-md bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)] [&>*]:size-full [&>img]:object-cover [&>video]:object-cover";
+/** The mosaic's resting size: three across, the page gutter between, as wide as the page's content (less on short screens). */
+const restingClasses = "grid w-[min(calc(100vw-2*var(--grid-margin)),72rem,calc((100svh-6rem)*1.333))] grid-cols-3 gap-[var(--grid-gutter)]";
+/**
+ * The mosaic itself. Once measured, it's laid out at its full, zoomed-in size and scaled down to rest, so the centre
+ * picture is drawn at screen resolution when it fills the screen (scaling a small layer up would blur it).
+ */
+const gridClasses = `${restingClasses} shrink-0 origin-center will-change-transform motion-reduce:w-full motion-reduce:max-w-[72rem] motion-reduce:will-change-auto`;
+const tileClasses =
+  "aspect-[4/3] overflow-hidden rounded-[var(--tile-radius,var(--radius-md))] bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)] [&>*]:size-full [&>img]:object-cover [&>video]:object-cover";
 /** The caption: a small surface card at the stage's foot, so its text never sits on the picture itself. */
 const captionClasses =
   "absolute bottom-[var(--grid-margin)] left-[var(--grid-margin)] max-w-[24rem] rounded-md bg-[var(--color-background-surface)] px-4 py-3 type-body text-fg shadow-soft-sm motion-reduce:static motion-reduce:max-w-[72rem] motion-reduce:self-start motion-reduce:bg-transparent motion-reduce:p-0 motion-reduce:text-muted motion-reduce:shadow-none";
@@ -51,31 +56,44 @@ export function GalleryZoomGrid({ eyebrow, heading, intro, pictures, caption, to
   const headingId = useId();
   const reduce = useReducedMotion();
   const track = useRef<HTMLDivElement>(null);
-  const centre = useRef<HTMLLIElement>(null);
-  /** How far the grid must grow for the centre tile to cover the stage. */
-  const [fill, setFill] = useState(3);
+  const resting = useRef<HTMLDivElement>(null);
+  /** The zoomed layout, once measured: the grid's resting width and gap, the corner radius, and how far it grows. */
+  const [zoom, setZoom] = useState<{ width: number; gap: number; radius: number; fill: number } | null>(null);
 
   useEffect(() => {
-    const tile = centre.current;
-    const stage = tile?.closest<HTMLElement>("[data-slot='stage']");
-    if (!tile || !stage) return;
+    const probe = resting.current;
+    const stage = probe?.closest<HTMLElement>("[data-slot='stage']");
+    if (!probe || !stage) return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const measure = () => {
-      // offsetWidth/Height ignore the transform, so this is the tile's own size at scale 1.
-      const width = tile.offsetWidth;
-      const height = tile.offsetHeight;
-      if (width && height) setFill(Math.max(stage.clientWidth / width, stage.clientHeight / height) * 1.02);
+      if (query.matches) return setZoom(null);
+      const width = probe.offsetWidth;
+      const style = getComputedStyle(probe);
+      const gap = parseFloat(style.columnGap) || 0;
+      const radius = parseFloat(getComputedStyle(probe.firstElementChild as Element).borderTopLeftRadius) || 0;
+      const tileWidth = (width - 2 * gap) / 3;
+      if (!tileWidth) return;
+      const fill = Math.max(stage.clientWidth / tileWidth, stage.clientHeight / (tileWidth * 0.75)) * 1.02;
+      setZoom({ width, gap, radius, fill });
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
-    return () => observer.disconnect();
+    query.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      query.removeEventListener("change", measure);
+    };
   }, []);
 
+  const fill = zoom?.fill ?? 1;
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
-  // The grow runs over the first 75% of the track; the rest holds the full picture with its caption.
-  const scale = useTransform(scrollYProgress, (p) => (reduce ? 1 : 1 + (fill - 1) * ease(Math.min(p / 0.75, 1))));
+  /** How big the mosaic looks, from 1 (resting) to `fill` (the centre covers the stage), over the first 75% of the track. */
+  const grown = useTransform(scrollYProgress, (p) => (reduce || !zoom ? 1 : 1 + (fill - 1) * ease(Math.min(p / 0.75, 1))));
+  // The grid is laid out `fill` times bigger, so its scale is the look divided by that.
+  const scale = useTransform(grown, (g) => g / fill);
   // Keep the centre tile's corners the same on screen as it grows, until it fills (then square).
-  const radius = useTransform(scale, (s) => (reduce ? "var(--radius-md)" : s >= fill * 0.98 ? "0px" : `calc(var(--radius-md) / ${s})`));
+  const radius = useTransform(grown, (g) => (!zoom ? undefined : g >= fill * 0.98 ? "0px" : `${(zoom.radius * fill) / g}px`));
   const captionOpacity = useTransform(scrollYProgress, (p) => (reduce ? 1 : Math.min(Math.max((p - 0.78) / 0.1, 0), 1)));
   const captionY = useTransform(captionOpacity, (o) => (reduce ? 0 : (1 - o) * 12));
 
@@ -108,11 +126,23 @@ export function GalleryZoomGrid({ eyebrow, heading, intro, pictures, caption, to
       */}
       <figure ref={track} className={trackClasses}>
           <div className={stageClasses} data-slot="stage">
-            <motion.ul className={gridClasses} style={{ scale }} data-slot="pictures">
+            {/* An invisible copy of the resting grid, for measuring. */}
+            <div ref={resting} className={cn(restingClasses, "pointer-events-none invisible absolute")} aria-hidden="true">
+              <span className={tileClasses} />
+            </div>
+            <motion.ul
+              className={gridClasses}
+              style={{
+                scale,
+                ...(zoom
+                  ? { width: zoom.width * fill, gap: zoom.gap * fill, ["--tile-radius" as string]: `${zoom.radius * fill}px` }
+                  : null),
+              }}
+              data-slot="pictures"
+            >
               {pictures.slice(0, 9).map((picture, i) => (
                 <motion.li
                   key={i}
-                  ref={i === 4 ? centre : undefined}
                   className={tileClasses}
                   style={i === 4 ? { borderRadius: radius } : undefined}
                   data-centre={i === 4 ? "" : undefined}
