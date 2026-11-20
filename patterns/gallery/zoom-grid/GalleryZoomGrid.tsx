@@ -36,7 +36,7 @@ const headerClasses = "col-span-full lg:col-span-6";
 /** The intro starts where the second half starts (column 7, Grid rule). */
 const introClasses = "col-span-full mt-4 text-pretty text-fg type-lead md:mt-6 lg:col-span-6 lg:col-start-7 lg:mt-0 lg:self-end";
 /** The scroll the zoom runs over: two screens of travel under the pinned stage. Without motion, just the grid. */
-const trackClasses = "relative h-[260svh] motion-reduce:h-auto";
+const trackClasses = "relative m-0 h-[260svh] w-full motion-reduce:h-auto";
 const stageClasses =
   "sticky top-0 flex h-svh items-center justify-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:flex-col motion-reduce:gap-6 motion-reduce:px-[var(--grid-margin)] motion-reduce:pb-[calc(var(--leading-base)*2)]";
 /** The mosaic: three across, the page gutter between, as wide as the page's content (smaller on short screens). */
@@ -99,9 +99,14 @@ export function GalleryZoomGrid({ eyebrow, heading, intro, pictures, caption, to
             {intro}
           </p>
         ) : null}
+      </Band>
 
-        {/* The track breaks out of the page grid to the full width of the band. */}
-        <figure ref={track} className={cn("col-span-full -mx-[var(--grid-margin)] mt-10 md:mt-16", trackClasses)}>
+      {/*
+        The track runs the full width of the screen under the header band. It sits outside the Band because a Band
+        keeps its children inside the page's max width (WMDS-GAP: no full-bleed child), so it takes the page's own
+        background; on a toned band, wrap the pattern in that tone yourself.
+      */}
+      <figure ref={track} className={trackClasses}>
           <div className={stageClasses} data-slot="stage">
             <motion.ul className={gridClasses} style={{ scale }} data-slot="pictures">
               {pictures.slice(0, 9).map((picture, i) => (
@@ -122,8 +127,7 @@ export function GalleryZoomGrid({ eyebrow, heading, intro, pictures, caption, to
               </motion.figcaption>
             ) : null}
           </div>
-        </figure>
-      </Band>
+      </figure>
     </div>
   );
 }
