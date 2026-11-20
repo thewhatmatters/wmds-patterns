@@ -42,8 +42,9 @@ import { GalleryZoomGrid } from "./GalleryZoomGrid";
 ## Behaviour
 
 - **The track** is 260svh tall: one screen to grow (the first 75%), then a short hold with the caption. The stage inside it sticks to the top of the screen.
-- **The grow** is one CSS transform on the grid (Motion `useScroll` → `useTransform`, no re-render), from 1 to whatever makes the centre tile cover the stage, measured on resize. A strong ease-in-out starts it gently and lands it softly. The centre tile's corners stay the same size on screen as it grows and square off when it fills.
-- **The grid** is as wide as the page's content, up to 72rem, and narrower on short screens so all three rows fit with room to spare.
+- **The grow** is one CSS transform on the grid (Motion `useScroll` → `useTransform`, no re-render). Once measured, the grid is laid out at its full zoomed-in size and scaled *down* to rest, so the centre picture is drawn at screen resolution when it lands (scaling a small layer up blurs it). The zoom is measured from an invisible copy of the resting grid on every resize. A strong ease-in-out starts it gently and lands it softly. The centre tile's corners stay the same size on screen as it grows and square off when it fills.
+- **The grid at rest:** from md, as wide as the page's content, up to 72rem, narrower on short screens so all three rows fit. On phones it runs past both screen edges (170vw), so the side pictures are cropped and the centre one starts at half the screen's width.
+- **Full width:** the track sits outside the header's Band, because a Band keeps its children inside the page's 80rem max width and the centre picture has to reach the screen's edges. It takes the page's background; for a toned section, wrap the pattern in that tone.
 - **The caption** sits in a small surface card in the stage's corner, so its text never lies on the picture (AA on any photo).
 - **Pictures are content:** they're a list inside a `figure`, each named by its `alt`; the caption is the figure's `figcaption`. Nothing in the section takes focus.
 - **Reduced motion:** the track collapses to the grid's height, nothing pins or scales, and the caption shows under the grid in muted text. The markup is the same; only CSS and the transforms change, so there's no hydration flip.
@@ -68,4 +69,5 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library. Tran
 
 Checked against WMDS 0.4.50 (`npm run check`). Uses `Band`.
 
+- **WMDS-GAP: no full-bleed child in a Band.** Band always holds its content in the page grid (80rem max). The zoom's track has to reach the screen's edges, so it sits outside the Band and can't take the band's tone. A `bleed` slot (or a full-width child option) on Band would fix it.
 - **WMDS-GAP: no media tile.** Each picture sits in a plain rounded box (WMDS radius, the text colour at 4% behind it while it loads). A WMDS media frame (ratio, crop, radius, loading fill) would serve this, the bento, the case sheet and the work patterns alike.
