@@ -4,11 +4,11 @@
  * Habitat's studio mosaic). Without motion it's a plain grid with the caption under it.
  *
  * Motion (motion.dev, `motion/react`, the WMDS peer): useScroll over the track drives one scale on the grid (a
- * transform, no re-render). The same markup is rendered on the server and the client; reduced motion is applied in
- * CSS (`motion-reduce:`) and inside the transforms, never by branching the markup.
+ * transform, no re-render). The same markup and styles are rendered on the server and the client; reduced motion is
+ * applied in CSS (`motion-reduce:`) and by never measuring the zoom, never by branching the markup.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { Band, cn, type BandTone } from "@thewhatmatters/wmds";
 
 export interface GalleryZoomGridProps {
@@ -55,11 +55,10 @@ const tileClasses =
   "aspect-[4/3] overflow-hidden rounded-[var(--tile-radius,var(--radius-md))] bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)] [&>*]:size-full [&>img]:object-cover [&>video]:object-cover";
 /** The caption: a small surface card at the stage's foot, so its text never sits on the picture itself. */
 const captionClasses =
-  "absolute bottom-[var(--grid-margin)] left-[var(--grid-margin)] max-w-[24rem] rounded-md bg-[var(--color-background-surface)] px-4 py-3 type-body text-fg shadow-soft-sm motion-reduce:static motion-reduce:max-w-[72rem] motion-reduce:self-start motion-reduce:bg-transparent motion-reduce:p-0 motion-reduce:text-muted motion-reduce:shadow-none";
+  "absolute bottom-[var(--grid-margin)] left-[var(--grid-margin)] max-w-[24rem] rounded-md bg-[var(--color-background-surface)] px-4 py-3 type-body text-fg shadow-soft-sm motion-reduce:static motion-reduce:max-w-[72rem] motion-reduce:self-start motion-reduce:bg-transparent motion-reduce:p-0 motion-reduce:text-muted motion-reduce:shadow-none motion-reduce:!opacity-100 motion-reduce:![transform:none]";
 
 export function GalleryZoomGrid({ eyebrow, heading, intro, pictures, caption, tone = "default", className }: GalleryZoomGridProps) {
   const headingId = useId();
-  const reduce = useReducedMotion();
   const track = useRef<HTMLDivElement>(null);
   const resting = useRef<HTMLDivElement>(null);
   /** The zoomed layout, once measured: the grid's resting width and gap, the corner radius, and how far it grows. */
@@ -94,13 +93,14 @@ export function GalleryZoomGrid({ eyebrow, heading, intro, pictures, caption, to
   const fill = zoom?.fill ?? 1;
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   /** How big the mosaic looks, from 1 (resting) to `fill` (the centre covers the stage), over the first 75% of the track. */
-  const grown = useTransform(scrollYProgress, (p) => (reduce || !zoom ? 1 : 1 + (fill - 1) * ease(Math.min(p / 0.75, 1))));
+  const grown = useTransform(scrollYProgress, (p) => (!zoom ? 1 : 1 + (fill - 1) * ease(Math.min(p / 0.75, 1))));
   // The grid is laid out `fill` times bigger, so its scale is the look divided by that.
   const scale = useTransform(grown, (g) => g / fill);
   // Keep the centre tile's corners the same on screen as it grows, until it fills (then square).
   const radius = useTransform(grown, (g) => (!zoom ? undefined : g >= fill * 0.98 ? "0px" : `${(zoom.radius * fill) / g}px`));
-  const captionOpacity = useTransform(scrollYProgress, (p) => (reduce ? 1 : Math.min(Math.max((p - 0.78) / 0.1, 0), 1)));
-  const captionY = useTransform(captionOpacity, (o) => (reduce ? 0 : (1 - o) * 12));
+  // With reduced motion the caption is simply shown (CSS overrides these; see captionClasses).
+  const captionOpacity = useTransform(scrollYProgress, (p) => Math.min(Math.max((p - 0.78) / 0.1, 0), 1));
+  const captionY = useTransform(captionOpacity, (o) => (1 - o) * 12);
 
   return (
     <div className={cn("relative w-full", className)} data-pattern="gallery-zoom-grid">
@@ -132,7 +132,7 @@ export function GalleryZoomGrid({ eyebrow, heading, intro, pictures, caption, to
       <figure ref={track} className={trackClasses}>
           <div className={stageClasses} data-slot="stage">
             {/* An invisible copy of the resting grid, for measuring. */}
-            <div ref={resting} className={cn(restingClasses, "pointer-events-none invisible absolute")} aria-hidden="true">
+            <div ref={resting} className={cn(restingClasses, "pointer-events-none invisible absolute motion-reduce:hidden")} aria-hidden="true">
               <span className={tileClasses} />
             </div>
             <motion.ul
