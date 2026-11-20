@@ -39,13 +39,18 @@ const introClasses = "col-span-full mt-4 text-pretty text-fg type-lead md:mt-6 l
 const trackClasses = "relative m-0 h-[260svh] w-full motion-reduce:h-auto";
 const stageClasses =
   "sticky top-0 flex h-svh items-center justify-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:flex-col motion-reduce:gap-6 motion-reduce:px-[var(--grid-margin)] motion-reduce:pb-[calc(var(--leading-base)*2)]";
-/** The mosaic's resting size: three across, the page gutter between, as wide as the page's content (less on short screens). */
-const restingClasses = "grid w-[min(calc(100vw-2*var(--grid-margin)),72rem,calc((100svh-6rem)*1.333))] grid-cols-3 gap-[var(--grid-gutter)]";
+/**
+ * The mosaic's resting size: three across with the page gutter between. From md, as wide as the page's content (less
+ * on short screens); on phones it runs past both edges, so the side pictures are cropped by the screen and the centre
+ * one starts at half its width.
+ */
+const restingClasses =
+  "grid w-[min(170vw,calc((100svh-6rem)*1.333))] grid-cols-3 gap-[var(--grid-gutter)] md:w-[min(calc(100vw-2*var(--grid-margin)),72rem,calc((100svh-6rem)*1.333))]";
 /**
  * The mosaic itself. Once measured, it's laid out at its full, zoomed-in size and scaled down to rest, so the centre
  * picture is drawn at screen resolution when it fills the screen (scaling a small layer up would blur it).
  */
-const gridClasses = `${restingClasses} shrink-0 origin-center will-change-transform motion-reduce:w-full motion-reduce:max-w-[72rem] motion-reduce:will-change-auto`;
+const gridClasses = `${restingClasses} shrink-0 origin-center will-change-transform motion-reduce:w-full motion-reduce:max-w-[72rem] motion-reduce:will-change-auto motion-reduce:md:w-full`;
 const tileClasses =
   "aspect-[4/3] overflow-hidden rounded-[var(--tile-radius,var(--radius-md))] bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)] [&>*]:size-full [&>img]:object-cover [&>video]:object-cover";
 /** The caption: a small surface card at the stage's foot, so its text never sits on the picture itself. */
