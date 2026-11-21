@@ -15,7 +15,12 @@ export const meta = {
 const c = (n: number) => `var(--color-chart-categorical-${n})`;
 /** A colour taken toward black, for the light going down. */
 const dim = (colour: string, by: number) => `color-mix(in srgb, ${colour}, black ${by}%)`;
-const glow = "color-mix(in srgb, var(--color-chart-categorical-3), white 35%)";
+/** A colour taken toward white, for the morning haze. */
+const pale = (colour: string, by: number) => `color-mix(in srgb, ${colour}, white ${by}%)`;
+/** Warm window light: the yellow, lifted. */
+const glow = pale(c(4), 45);
+/** The wall's daytime colour: a light terracotta. */
+const wallDay = pale(c(5), 55);
 
 /** The terrace, drawn the same each time; only the light changes. */
 function Terrace({ label, sky, sun, wall, awning, lit, dark }: { label: string; sky: string; sun: { x: number; y: number; fill: string }; wall: string; awning: string; lit: boolean; dark: number }) {
@@ -25,8 +30,8 @@ function Terrace({ label, sky, sun, wall, awning, lit, dark }: { label: string; 
       <circle cx={sun.x} cy={sun.y} r="70" fill={sun.fill} />
       {/* The building and its two windows. */}
       <rect x="0" y="300" width="800" height="700" fill={wall} />
-      <rect x="90" y="420" width="250" height="300" rx="8" fill={lit ? glow : dim(c(4), 20 + dark)} />
-      <rect x="460" y="420" width="250" height="300" rx="8" fill={lit ? glow : dim(c(4), 20 + dark)} />
+      <rect x="90" y="420" width="250" height="300" rx="8" fill={lit ? glow : dim(c(1), 35 + dark)} />
+      <rect x="460" y="420" width="250" height="300" rx="8" fill={lit ? glow : dim(c(1), 35 + dark)} />
       {/* The striped awning. */}
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
         <rect key={i} x={i * 100} y="330" width="100" height="70" fill={i % 2 ? awning : dim(awning, 25)} />
@@ -53,28 +58,28 @@ const moments: ShowcaseMoment[] = [
     label: "Morning",
     time: "08:00",
     note: "Coffee in the window seats, the street still quiet.",
-    picture: <Terrace label="The terrace in the morning: pale sky, the sun low on the left, tables empty" sky={dim(c(1), -10)} sun={{ x: 140, y: 200, fill: c(3) }} wall={c(4)} awning={c(5)} lit={false} dark={0} />,
+    picture: <Terrace label="The terrace in the morning: pale sky, the sun low on the left, tables empty" sky={pale(c(1), 55)} sun={{ x: 140, y: 200, fill: pale(c(4), 30) }} wall={wallDay} awning={c(5)} lit={false} dark={0} />,
   },
   {
     id: "midday",
     label: "Midday",
     time: "13:00",
     note: "Lunch under the awning, every table taken by one.",
-    picture: <Terrace label="The terrace at midday: bright sky, the sun high, the awning out" sky={c(1)} sun={{ x: 400, y: 110, fill: c(3) }} wall={c(4)} awning={c(5)} lit={false} dark={0} />,
+    picture: <Terrace label="The terrace at midday: bright sky, the sun high, the awning out" sky={pale(c(1), 25)} sun={{ x: 400, y: 110, fill: c(4) }} wall={wallDay} awning={c(5)} lit={false} dark={0} />,
   },
   {
     id: "evening",
     label: "Evening",
     time: "19:30",
     note: "The lights come on as the sun goes behind the roofs.",
-    picture: <Terrace label="The terrace in the evening: a dimming sky, the sun setting on the right, the lights coming on" sky={dim(c(5), 30)} sun={{ x: 660, y: 260, fill: c(3) }} wall={dim(c(4), 35)} awning={dim(c(5), 30)} lit dark={30} />,
+    picture: <Terrace label="The terrace in the evening: a dimming sky, the sun setting on the right, the lights coming on" sky={dim(c(5), 25)} sun={{ x: 660, y: 260, fill: c(4) }} wall={dim(wallDay, 40)} awning={dim(c(5), 30)} lit dark={30} />,
   },
   {
     id: "night",
     label: "Night",
     time: "22:00",
     note: "Wine and the last of the kitchen, under the string lights.",
-    picture: <Terrace label="The terrace at night: a dark sky, the windows and string lights glowing" sky={dim(c(1), 78)} sun={{ x: 640, y: 160, fill: dim(c(3), 20) }} wall={dim(c(4), 65)} awning={dim(c(5), 60)} lit dark={60} />,
+    picture: <Terrace label="The terrace at night: a dark sky, the windows and string lights glowing" sky={dim(c(1), 78)} sun={{ x: 640, y: 160, fill: pale(c(1), 80) }} wall={dim(wallDay, 70)} awning={dim(c(5), 60)} lit dark={60} />,
   },
 ];
 
