@@ -44,7 +44,7 @@ const headerClasses = "col-span-full md:text-center";
 const headingClasses = "max-w-[20ch] text-balance type-heading-1 text-fg md:mx-auto";
 const listClasses = "col-span-full mt-10 grid grid-cols-2 gap-[var(--grid-gutter)] md:mt-16 lg:grid-cols-4";
 /** The whole tile and its words are one link; the focus ring goes round the tile. */
-const linkClasses = "group/product block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-background-primary)]";
+const linkClasses = "group/product block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-background-body)]";
 const tileClasses = "relative isolate aspect-[4/5] overflow-hidden rounded-md bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)]";
 const pictureClasses = "absolute inset-[12%] z-10 flex items-center justify-center [&>img]:max-h-full [&>img]:max-w-full [&>img]:object-contain [&>svg]:max-h-full [&>svg]:max-w-full";
 const nameClasses = "mt-4 text-balance type-heading-3 text-fg";
@@ -52,11 +52,11 @@ const lineClasses = "mt-1 type-body text-muted";
 
 /** The tile's fill: the tint, softened toward the page so the product still stands out. Written out per tint. */
 const fills: Record<ProductsShapeHoverItem["tint"], string> = {
-  1: "color-mix(in srgb, var(--color-chart-categorical-1) 38%, var(--color-background-primary))",
-  2: "color-mix(in srgb, var(--color-chart-categorical-2) 38%, var(--color-background-primary))",
-  3: "color-mix(in srgb, var(--color-chart-categorical-3) 38%, var(--color-background-primary))",
-  4: "color-mix(in srgb, var(--color-chart-categorical-4) 38%, var(--color-background-primary))",
-  5: "color-mix(in srgb, var(--color-chart-categorical-5) 38%, var(--color-background-primary))",
+  1: "color-mix(in srgb, var(--color-chart-categorical-1) 38%, var(--color-background-body))",
+  2: "color-mix(in srgb, var(--color-chart-categorical-2) 38%, var(--color-background-body))",
+  3: "color-mix(in srgb, var(--color-chart-categorical-3) 38%, var(--color-background-body))",
+  4: "color-mix(in srgb, var(--color-chart-categorical-4) 38%, var(--color-background-body))",
+  5: "color-mix(in srgb, var(--color-chart-categorical-5) 38%, var(--color-background-body))",
 };
 const inks: Record<ProductsShapeHoverItem["tint"], string> = {
   1: "var(--color-chart-categorical-1)",

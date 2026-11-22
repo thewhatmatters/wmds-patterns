@@ -17,8 +17,8 @@ const c = (n: number) => `var(--color-chart-categorical-${n})`;
 function Jar({ label, colour, name }: { label: string; colour: string; name: string }) {
   return (
     <svg viewBox="0 0 200 260" role="img" aria-label={label} className="h-full w-auto">
-      <rect x="44" y="10" width="112" height="34" rx="8" fill="color-mix(in srgb, var(--color-text-primary) 55%, var(--color-background-primary))" />
-      <rect x="36" y="44" width="128" height="200" rx="22" fill="color-mix(in srgb, var(--color-text-primary) 8%, var(--color-background-primary))" />
+      <rect x="44" y="10" width="112" height="34" rx="8" fill="color-mix(in srgb, var(--color-text-primary) 55%, var(--color-background-body))" />
+      <rect x="36" y="44" width="128" height="200" rx="22" fill="color-mix(in srgb, var(--color-text-primary) 8%, var(--color-background-body))" />
       <rect x="36" y="96" width="128" height="110" fill={colour} />
       <text x="100" y="158" textAnchor="middle" fontSize="20" fontFamily="var(--font-family-heading, serif)" fill="white">
         {name}
