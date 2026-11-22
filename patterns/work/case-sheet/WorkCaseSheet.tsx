@@ -73,7 +73,7 @@ const gridClasses = "col-span-full mt-10 grid grid-cols-1 gap-x-[var(--grid-gutt
  * ring outside the cover's corners.
  */
 const cardClasses =
-  "group/case relative flex flex-col rounded-md has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-[var(--color-focus-ring)] has-[button:focus-visible]:ring-offset-4 has-[button:focus-visible]:ring-offset-[var(--color-background-primary)]";
+  "group/case relative flex flex-col rounded-md has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-[var(--color-focus-ring)] has-[button:focus-visible]:ring-offset-4 has-[button:focus-visible]:ring-offset-[var(--color-background-body)]";
 const cardButtonClasses = "cursor-pointer text-left outline-none after:absolute after:inset-0 after:content-['']";
 /** A 2% lift under the pointer, transform only; still with reduced motion. */
 const coverClasses =
