@@ -67,7 +67,7 @@ const places: LocationsPlace[] = [
 const contact: { label: string; value: ReactNode }[] = [
   { label: "Orders", value: <TextLink href="tel:+15125550142">(512) 555-0142</TextLink> },
   { label: "Email", value: <TextLink href="mailto:hello@odabakery.example">hello@odabakery.example</TextLink> },
-  { label: "Catering", value: "Office breakfasts and events for 10–200, with a week's notice." },
+  { label: "Catering", value: "Office breakfasts and events for 10 to 200 people, with a week's notice." },
 ];
 
 export default function Example() {
