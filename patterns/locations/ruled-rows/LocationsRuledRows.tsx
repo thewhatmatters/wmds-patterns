@@ -67,9 +67,9 @@ export interface LocationsRuledRowsProps {
 
 const headerClasses = "col-span-full lg:col-span-6";
 /** Contact rows start where the second half starts (column 7, Grid rule): label in mono, value beside it. */
-const contactClasses = "col-span-full mt-8 grid grid-cols-[8rem_1fr] gap-x-[var(--grid-gutter)] gap-y-3 md:mt-10 lg:col-span-6 lg:col-start-7 lg:mt-0";
+const contactClasses = "col-span-full mt-8 grid grid-cols-[6rem_minmax(0,1fr)] gap-x-[var(--grid-gutter)] md:grid-cols-[8rem_minmax(0,1fr)] gap-y-3 md:mt-10 lg:col-span-6 lg:col-start-7 lg:mt-0";
 const contactLabelClasses = "type-eyebrow text-muted pt-1";
-const contactValueClasses = "type-body text-fg";
+const contactValueClasses = "min-w-0 break-words type-body text-fg";
 /** The rows share the page columns (subgrid), ruled on top, 48px apart. */
 const listClasses = "col-span-full mt-12 grid grid-cols-subgrid md:mt-16";
 const rowClasses = "col-span-full grid grid-cols-subgrid gap-y-6 border-t border-border py-8 md:py-10";
@@ -97,7 +97,7 @@ const toMinutes = (time: string) => {
   return h * 60 + (m || 0);
 };
 
-/** "Open now · until 5:30pm" or "Closed · opens 9am" (or "Closed today"), for a location's hours. */
+/** "Open now · until 5:30pm", "Closed · opens 9am" or "Closed · opens Tue 8am", for a location's hours. */
 export function openLine(hours: LocationsHours[], timeZone: string) {
   const { day, minutes } = nowIn(timeZone);
   const label = (time: string) => {
@@ -112,7 +112,14 @@ export function openLine(hours: LocationsHours[], timeZone: string) {
   if (current) return { open: true, text: `Open now · until ${label(current.closes)}` };
   const later = today.filter((span) => minutes < toMinutes(span.opens)).sort((a, b) => toMinutes(a.opens) - toMinutes(b.opens))[0];
   if (later) return { open: false, text: `Closed · opens ${label(later.opens)}` };
-  return { open: false, text: "Closed now" };
+  // Look ahead through the week for the next opening.
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  for (let ahead = 1; ahead <= 7; ahead++) {
+    const next = (day + ahead) % 7;
+    const first = hours.filter((span) => span.days.includes(next)).sort((a, b) => toMinutes(a.opens) - toMinutes(b.opens))[0];
+    if (first) return { open: false, text: `Closed · opens ${ahead === 1 ? "tomorrow" : names[next]} ${label(first.opens)}` };
+  }
+  return { open: false, text: "Closed" };
 }
 
 function OpenStatus({ place }: { place: LocationsPlace }) {
