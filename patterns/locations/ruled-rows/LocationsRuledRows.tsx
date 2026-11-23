@@ -81,7 +81,7 @@ const linesClasses = "flex flex-col gap-1 type-body";
 const statusClasses = "flex items-center gap-2 type-body text-fg min-h-6";
 const mediaClasses = "col-span-full flex flex-col gap-4 lg:col-span-6";
 const pictureClasses = "aspect-[16/9] w-full overflow-hidden rounded-md bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)] [&>*]:size-full [&>img]:object-cover";
-const aboutClasses = "max-w-[40rem] text-pretty type-body text-muted";
+const aboutClasses = "max-w-[40rem] text-pretty type-large text-muted";
 const offersClasses = "grid gap-x-[var(--grid-gutter)] gap-y-2 border-t border-border pt-4 type-body text-muted md:grid-cols-2";
 
 /** Minutes since midnight and day of week, right now, in a time zone. */
