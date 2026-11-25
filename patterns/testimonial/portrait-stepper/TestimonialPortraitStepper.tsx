@@ -20,7 +20,7 @@ export interface TestimonialPortraitStory {
   name: string;
   /** Their role and company: "Owner, Harbour Dental". */
   role: string;
-  /** Slot: their portrait (an `<img>` with `alt`), cropped 4:5. */
+  /** Slot: their portrait (an `<img>` with `alt`), cropped 4:5 (4:3 on phones; keep the face in the middle). */
   portrait: ReactNode;
 }
 
@@ -43,7 +43,7 @@ const headerClasses = "col-span-full flex flex-col items-start gap-6 md:items-ce
 const stageClasses = "col-span-full mt-10 grid grid-cols-subgrid gap-y-8 md:mt-16";
 const wordsClasses = "col-span-full flex flex-col lg:col-span-6 lg:row-start-1";
 const portraitFrameClasses =
-  "relative col-span-full row-start-1 aspect-[4/5] w-full max-w-[28rem] overflow-hidden rounded-md bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)] md:col-span-4 md:col-start-3 lg:col-span-5 lg:col-start-8 lg:max-w-none [&_img]:size-full [&_img]:object-cover [&_svg]:size-full";
+  "relative col-span-full row-start-1 aspect-[4/3] w-full md:aspect-[4/5] max-w-[28rem] overflow-hidden rounded-md bg-[color-mix(in_srgb,var(--color-text-primary)_4%,transparent)] md:col-span-4 md:col-start-3 lg:col-span-5 lg:col-start-8 lg:max-w-none [&_img]:size-full [&_img]:object-cover [&_svg]:size-full";
 const headlineClasses = "text-balance type-heading-1 text-fg";
 const quoteClasses = "mt-6 max-w-[34rem] text-pretty type-large text-muted";
 const bylineClasses = "mt-6 flex flex-col type-body";
@@ -127,7 +127,10 @@ export function TestimonialPortraitStepper({ heading, action, stories, tone = "d
 
             {count > 1 ? (
               <div className={controlsClasses}>
-                <p className="flex items-center gap-2" aria-label={`Story ${index + 1} of ${count}`}>
+                <p className="flex items-center gap-2">
+                  <span className="sr-only">
+                    Story {index + 1} of {count}
+                  </span>
                   {stories.map((item, i) => (
                     <span key={item.name} className={cn(markClasses, i === index ? markOnClasses : markOffClasses)} aria-hidden="true" />
                   ))}
