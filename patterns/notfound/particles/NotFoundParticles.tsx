@@ -43,7 +43,7 @@ const actionsClasses = "mt-8 flex flex-wrap items-center justify-center gap-3";
 const linksClasses = "mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 type-body";
 
 /** Dots: about this many rows of dots in the numerals, and a cap so a huge screen stays cheap. */
-const ROWS = 52;
+const ROWS = 90;
 const MAX_DOTS = 16000;
 
 interface Dots {
@@ -88,8 +88,8 @@ function sample(label: HTMLElement, width: number, height: number, step: number)
   const hx = new Float32Array(count);
   const hy = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    hx[i] = homes[i * 2] + (Math.random() - 0.5) * step * 0.5;
-    hy[i] = homes[i * 2 + 1] + (Math.random() - 0.5) * step * 0.5;
+    hx[i] = homes[i * 2] + (Math.random() - 0.5) * step * 0.3;
+    hy[i] = homes[i * 2 + 1] + (Math.random() - 0.5) * step * 0.3;
   }
   return { hx, hy, x: new Float32Array(hx), y: new Float32Array(hy), vx: new Float32Array(count), vy: new Float32Array(count), count };
 }
@@ -123,7 +123,7 @@ export function NotFoundParticles({ heading, message, actions, links, code = "40
       ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx!.clearRect(0, 0, width, height);
       ctx!.fillStyle = ink;
-      const size = Math.max(1.4, stepOf(height) * 0.42);
+      const size = Math.max(1.4, stepOf(height) * 0.5);
       ctx!.beginPath();
       for (let i = 0; i < dots.count; i++) ctx!.rect(dots.x[i], dots.y[i], size, size);
       ctx!.fill();
