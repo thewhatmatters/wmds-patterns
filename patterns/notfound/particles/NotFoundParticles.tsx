@@ -31,20 +31,19 @@ export interface NotFoundParticlesProps {
 
 /* Every class is written out in full (never interpolated) so Tailwind sees it. */
 
-const stackClasses = "col-span-full flex flex-col items-center text-center";
+const stackClasses = "col-span-full flex flex-col items-center py-8 text-center md:py-16";
 /** The numerals' box: the text sets its size, the canvas lies over it. */
 const numeralsBoxClasses = "relative isolate w-full select-none";
 const numeralsClasses =
-  "block text-center type-display-hero text-fg transition-opacity duration-300 motion-reduce:transition-none data-[ready=true]:opacity-0";
+  "block text-center font-[family-name:var(--font-family-heading)] text-[length:clamp(7rem,32vw,24rem)] leading-[0.9] font-semibold tracking-tight text-fg transition-opacity duration-300 motion-reduce:transition-none data-[ready=true]:opacity-0";
 const canvasClasses = "absolute inset-0 size-full touch-pan-y";
 const headingClasses = "mt-8 max-w-[24ch] text-balance type-heading-1 text-fg md:mt-12";
 const messageClasses = "mt-4 max-w-[34rem] text-pretty type-large text-muted";
 const actionsClasses = "mt-8 flex flex-wrap items-center justify-center gap-3";
 const linksClasses = "mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 type-body";
 
-/** Dots: spacing between sample points, and a cap so a huge screen stays cheap. */
-const STEP_DESKTOP = 4;
-const STEP_PHONE = 3;
+/** Dots: about this many rows of dots in the numerals, and a cap so a huge screen stays cheap. */
+const ROWS = 52;
 const MAX_DOTS = 16000;
 
 interface Dots {
@@ -58,6 +57,11 @@ interface Dots {
 }
 
 /** Sample the box's text into dot home positions (in CSS pixels). */
+/** Spacing between dots for a numerals box this tall. */
+function stepOf(height: number) {
+  return Math.max(3, Math.round(height / ROWS));
+}
+
 function sample(label: HTMLElement, width: number, height: number, step: number): Dots | null {
   const probe = document.createElement("canvas");
   probe.width = width;
@@ -84,8 +88,8 @@ function sample(label: HTMLElement, width: number, height: number, step: number)
   const hx = new Float32Array(count);
   const hy = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    hx[i] = homes[i * 2];
-    hy[i] = homes[i * 2 + 1];
+    hx[i] = homes[i * 2] + (Math.random() - 0.5) * step * 0.5;
+    hy[i] = homes[i * 2 + 1] + (Math.random() - 0.5) * step * 0.5;
   }
   return { hx, hy, x: new Float32Array(hx), y: new Float32Array(hy), vx: new Float32Array(count), vy: new Float32Array(count), count };
 }
@@ -119,7 +123,7 @@ export function NotFoundParticles({ heading, message, actions, links, code = "40
       ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx!.clearRect(0, 0, width, height);
       ctx!.fillStyle = ink;
-      const size = width < 600 ? 1.6 : 2;
+      const size = Math.max(1.4, stepOf(height) * 0.42);
       ctx!.beginPath();
       for (let i = 0; i < dots.count; i++) ctx!.rect(dots.x[i], dots.y[i], size, size);
       ctx!.fill();
@@ -174,7 +178,7 @@ export function NotFoundParticles({ heading, message, actions, links, code = "40
       canvas!.width = Math.round(width * ratio);
       canvas!.height = Math.round(height * ratio);
       ink = getComputedStyle(label!).color;
-      dots = sample(label!, width, height, width < 600 ? STEP_PHONE : STEP_DESKTOP);
+      dots = sample(label!, width, height, stepOf(height));
       if (!dots) return;
       if (!still && gather) {
         // Start scattered, so the numerals gather when the page opens.
