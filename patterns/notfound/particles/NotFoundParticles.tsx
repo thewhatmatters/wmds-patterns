@@ -134,8 +134,8 @@ export function NotFoundParticles({ heading, message, actions, links, code = "40
       if (!dots) return;
       const dt = Math.min(2, (now - last) / 16.67 || 1);
       last = now;
-      const radius = Math.max(70, height * 0.32);
-      const push = impulse > 0 ? 7 : 1.6;
+      const radius = Math.max(80, height * 0.4);
+      const push = impulse > 0 ? 9 : 4.5;
       let moving = false;
       for (let i = 0; i < dots.count; i++) {
         let fx = (dots.hx[i] - dots.x[i]) * 0.045;
