@@ -35,7 +35,7 @@ const stackClasses = "col-span-full flex flex-col items-center py-8 text-center 
 /** The numerals' box: the text sets its size, the canvas lies over it. */
 const numeralsBoxClasses = "relative isolate w-full select-none";
 const numeralsClasses =
-  "block text-center font-[family-name:var(--font-family-heading)] text-[length:clamp(7rem,32vw,24rem)] leading-[0.9] font-semibold tracking-tight text-fg transition-opacity duration-300 motion-reduce:transition-none data-[ready=true]:opacity-0";
+  "block text-center font-[family-name:var(--font-family-heading)] text-[length:clamp(8rem,42vw,24rem)] leading-[0.9] font-semibold tracking-tight text-fg transition-opacity duration-300 motion-reduce:transition-none data-[ready=true]:opacity-0";
 const canvasClasses = "absolute inset-0 size-full touch-pan-y";
 const headingClasses = "mt-8 max-w-[24ch] text-balance type-heading-1 text-fg md:mt-12";
 const messageClasses = "mt-4 max-w-[34rem] text-pretty type-large text-muted";
