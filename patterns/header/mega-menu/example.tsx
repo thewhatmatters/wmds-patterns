@@ -12,6 +12,21 @@ export const meta = {
   purpose: "The site header where one or two items open a mega menu of link columns and a featured card, with a full-height menu on phones and a compact bar on scroll.",
 };
 
+/** A flat stand-in for the post's picture, in WMDS chart colours (use a real image with `alt`). */
+function FeaturedPicture() {
+  return (
+    <div className="aspect-[16/9] w-full overflow-hidden rounded-md [&_svg]:size-full">
+      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A checklist beside a small web page">
+        <rect width="320" height="180" fill="color-mix(in srgb, var(--color-chart-categorical-1), black 45%)" />
+        <rect x="40" y="36" width="110" height="108" rx="8" fill="color-mix(in srgb, var(--color-chart-categorical-1), white 55%)" />
+        <rect x="170" y="36" width="110" height="20" rx="6" fill="var(--color-chart-categorical-5)" />
+        <rect x="170" y="68" width="110" height="20" rx="6" fill="var(--color-chart-categorical-3)" />
+        <rect x="170" y="100" width="110" height="20" rx="6" fill="var(--color-chart-categorical-4)" />
+      </svg>
+    </div>
+  );
+}
+
 export function HeaderMegaMenuExample(props: Partial<HeaderMegaMenuProps>) {
   return (
     <>
@@ -57,7 +72,7 @@ export function HeaderMegaMenuExample(props: Partial<HeaderMegaMenuProps>) {
             ],
             featured: {
               label: "Latest",
-              media: <SiteNav.MenuMedia label="A design system that checks itself" variant="featured" />,
+              media: <FeaturedPicture />,
               title: "A design system that checks itself",
               description: "How a page can tell you when it drifts from the rules.",
               href: "#journal-latest",
