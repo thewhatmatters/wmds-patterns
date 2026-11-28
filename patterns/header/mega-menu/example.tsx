@@ -45,9 +45,12 @@ export function HeaderMegaMenuExample(props: Partial<HeaderMegaMenuProps>) {
             sections: [
               {
                 label: "Read",
+                span: 2,
+                grid: true,
                 pages: [
                   { label: "Journal", href: "#journal" },
                   { label: "Guides", href: "#guides" },
+                  { label: "Case studies", href: "#case-studies" },
                   { label: "Newsletter", href: "#newsletter" },
                 ],
               },

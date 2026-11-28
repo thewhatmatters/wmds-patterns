@@ -26,6 +26,8 @@ export interface HeaderMegaMenuSection {
   span?: 1 | 2 | 3;
   /** The column's links, up to about six. */
   pages: HeaderMegaMenuPage[];
+  /** Lay the links in two columns (WMDS `SiteNav.MenuLinkGrid`): for a column of `span` 2 or more. */
+  grid?: boolean;
 }
 
 export interface HeaderMegaMenuFeatured {
@@ -64,6 +66,14 @@ export interface HeaderMegaMenuProps {
 /** A caption over a menu's links in the phone menu, aligned with the rows' text. */
 const mobileCaptionClasses = "px-4 pt-6 pb-1 type-eyebrow text-muted";
 
+function links(section: HeaderMegaMenuSection) {
+  return section.pages.map((page) => (
+    <SiteNav.MenuLink key={page.href} href={page.href} icon={page.icon}>
+      {page.label}
+    </SiteNav.MenuLink>
+  ));
+}
+
 export function HeaderMegaMenu({ brand, items, action, menuAction, secondary, placement = "fixed", className }: HeaderMegaMenuProps) {
   return (
     <div data-pattern="header-mega-menu" className={className}>
@@ -78,11 +88,7 @@ export function HeaderMegaMenu({ brand, items, action, menuAction, secondary, pl
                 <SiteNav.Menu key={item.label} label={item.label}>
                   {item.sections.map((section) => (
                     <SiteNav.MenuSection key={section.label} label={section.label} span={section.span}>
-                      {section.pages.map((page) => (
-                        <SiteNav.MenuLink key={page.href} href={page.href} icon={page.icon}>
-                          {page.label}
-                        </SiteNav.MenuLink>
-                      ))}
+                      {section.grid ? <SiteNav.MenuLinkGrid>{links(section)}</SiteNav.MenuLinkGrid> : links(section)}
                     </SiteNav.MenuSection>
                   ))}
                   {item.featured ? (
