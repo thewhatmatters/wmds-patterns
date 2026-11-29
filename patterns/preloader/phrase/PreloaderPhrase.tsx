@@ -65,11 +65,6 @@ export function PreloaderPhrase({ phrases, label = "Loading", phraseMs = 1100, m
       setVisible(false);
       return;
     }
-    try {
-      sessionStorage.setItem(storageKey, "1");
-    } catch {
-      /* private mode: it just shows again next time */
-    }
     setStarted(true);
 
     const root = document.documentElement;
@@ -94,6 +89,12 @@ export function PreloaderPhrase({ phrases, label = "Loading", phraseMs = 1100, m
       setPercent(Math.floor(shown));
       if (timed >= 100 && (loaded.current || elapsed > total + maxMs)) {
         setPercent(100);
+        // Marked seen only when it has finished (React's dev double-run of this effect would otherwise skip it).
+        try {
+          sessionStorage.setItem(storageKey, "1");
+        } catch {
+          /* private mode: it just shows again next time */
+        }
         setVisible(false);
         return;
       }
