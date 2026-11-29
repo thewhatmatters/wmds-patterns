@@ -174,6 +174,12 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<figure[\s>][\s\S]*<blockquote[\s>][\s\S]*<figcaption[\s>]/);
+    } else if (mod.meta.type === "Preloader") {
+      // A preloader wraps the page: the page's one h1 stays in the HTML under the screen, no nav of its own, and the
+      // screen is a status region that the page behind (inert) never competes with.
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/data-preloader[^>]*role="status"|role="status"[^>]*data-preloader/);
     } else if (mod.meta.type === "Contact") {
       // A contact page holds the page's one h1 and its form (Contact and booking forms T1–T5, T9).
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
