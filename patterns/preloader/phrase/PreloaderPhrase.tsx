@@ -33,7 +33,7 @@ export interface PreloaderPhraseProps {
 
 const screenClasses = "fixed inset-0 z-50 bg-[var(--color-background-body)] text-fg";
 const rowClasses = "grid-page absolute inset-x-0 top-1/2 -translate-y-1/2";
-const phraseRowClasses = "col-span-full flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2";
+const phraseRowClasses = "col-span-full flex flex-wrap items-baseline gap-x-6 gap-y-2 md:justify-between";
 const partClasses = "type-heading-2 text-fg";
 const footClasses = "grid-page absolute inset-x-0 bottom-8 md:bottom-12";
 const labelClasses = "col-span-full flex items-baseline gap-3 type-eyebrow text-muted";
