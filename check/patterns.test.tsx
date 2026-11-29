@@ -246,6 +246,14 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>]<a [^>]*href="[^"]+"[\s\S]*?<h3[\s>]/);
+    } else if (mod.meta.type === "Showcase") {
+      // A showcase section: one h2, no h1 and no nav; its control is labelled, and what it changes is read out
+      // (a polite live region), with only the picture on screen exposed to screen readers.
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/aria-live="polite"/);
+      expect(html).toMatch(/role="radiogroup"[^>]*aria-label="[^"]+"|aria-label="[^"]+"[^>]*role="radiogroup"/);
     } else if (mod.meta.type === "Services") {
       // A services section sits further down the page: one h2 that names it, no h1 and no nav.
       expect(html).toMatch(/<section[^>]*aria-labelledby=/);
