@@ -1,9 +1,9 @@
 # Hero — Phone Center
 
-status: approved
+status: draft
 
 Structure from lovi.care's hero (Randy's reference, 2026-10-26); nothing copied but the idea.
-Randy approved it in the gallery on 2026-10-27.
+Randy approved it in the gallery on 2026-10-27. The `device` option (browser / auto) and `logos` are a draft, from Product Designer's WhatMatters hero (2026-11-07).
 **File:** `HeroPhoneCenter.tsx` (copy it). **Example:** `example.tsx`: Mixkit's free clip 9101 (Mixkit License) behind the phone, and in it Motion Designer's see-through chat with Cami (`gallery/public/examples/phone-center/`, an alpha video in HEVC and VP9); shown in light only (see Light and dark).
 
 A hero for an app or a mobile-first service, centred from tablet up (left-aligned on phones, Hero R7): an eyebrow pill, a headline, a subhead and a CTA row, then a wide photo or video that fades into the page, with an iPhone frame over its centre. The media shows through the phone's glass screen, and a caption can sit on the screen. The whole stage fades out at its foot, like a fold.
@@ -48,6 +48,11 @@ import { HeroPhoneCenter } from "./HeroPhoneCenter";
 | `video` | `{ src, poster? }`, optional | A looping background video instead of `media`: muted, `playsInline`, no controls, hidden from screen readers. It holds on its poster under `prefers-reduced-motion`. No pause control, by Randy's call; a page that needs WCAG 2.2.2 (moving content over 5 seconds) should add one |
 | `screen` | slot, optional | A short caption on the phone's screen: about 40 characters, 3 lines at most, on a scrim so it reads over any picture. If it changes (a status), wrap it in `aria-live="polite"` |
 | `app` | slot, optional | A full app screen on the phone, edge to edge under the glass: a screenshot, a 9:19.5 screen recording (e.g. 1206 × 2622) or live UI. A recording that plays on its own for over 5 seconds needs a pause control in your page |
+| `logos` | slot, optional | Client marks under the CTAs: put **Logos — Marquee** here (`spacing="none"`, `labelHidden`), or a still row. Aligned with the copy (start on phones, centred from md) |
+| `device` | `"phone" \| "browser" \| "auto"`, default `phone` | `browser`: a browser window (28px chrome bar, three dots, a centred address pill) with a 16:10 screen, up to 1000px wide, at the stage's top. `auto`: the browser from md up and the phone below. In both, `media` / `video` / `backdrop` play behind the device, as with the phone, and the screen holds the featured content (`app` or `appVideo`) on frosted glass so the backdrop shows through. Behind a browser the media is bigger than the window: it fills the stage and the browser sits 64 / 96px lower, so the media shows above the chrome bar, which is frosted too (Randy, 2026-11-10). With no backdrop the screen is opaque and the browser sits at the stage's top |
+| `backdrop` | slot, optional | Decorative content behind the device (an ASCII loop later), hidden from screen readers, faded at its edges. Used instead of `media` / `video`; leave it empty for a plain page |
+| `address` | string, optional | The browser's address pill, e.g. `whatmatters.so/work`. Shown, not a link |
+| `appVideo` | `{ src, poster? }`, optional | A looping video on the device's screen instead of `app`: muted, no controls, hidden from screen readers, held on its poster under reduced motion. 16:10 for the browser, 9:19.5 for the phone (`auto` crops one clip to both) |
 | `edgeBlur` | boolean, default `false` | A progressive blur along the top of the viewport: content scrolling up under it blurs and fades out (like Lovi). Static CSS, no script. Once per page; skip it if the page's sticky nav already covers the top |
 
 ## Knobs
@@ -61,6 +66,7 @@ import { HeroPhoneCenter } from "./HeroPhoneCenter";
 
 The first item is the example the gallery's Copy prompt uses.
 
+- **Browser on desktop, phone on mobile (a studio reel):** `device="auto"`, `address="yoursite.com/work"`, the reel in `appVideo`, Logos — Marquee in `logos` (`spacing="none"`); leave `backdrop` empty, or put a quiet loop in it.
 - **App screen instead of a caption:** put a screenshot or a screen recording in `app` (it fills the screen edge to edge); keep `media` behind it or leave it empty.
 - **See-through app recording (like Lovi):** export the recording with an alpha channel so the media shows through the app's background: HEVC with alpha (`.mov`, Safari) and VP9 with alpha (`.webm`, Chrome, Firefox). List the HEVC source first, since Safari plays VP9 without its alpha:
   `<video autoPlay muted loop playsInline aria-hidden poster="…-poster.png"><source src="….mov" type='video/mp4; codecs="hvc1"' /><source src="….webm" type="video/webm" /></video>`
