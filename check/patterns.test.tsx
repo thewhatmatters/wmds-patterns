@@ -239,6 +239,13 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*?<h3[\s>][\s\S]*?<address[\s>]/);
       if (/data-slot="places"[\s\S]*Directions/.test(html)) expect(html).toMatch(/href="tel:/);
+    } else if (mod.meta.type === "Products") {
+      // A products section: one h2, no h1 and no nav; the products are a list, each an h3 inside one link that goes
+      // to the product.
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>]<a [^>]*href="[^"]+"[\s\S]*?<h3[\s>]/);
     } else if (mod.meta.type === "Services") {
       // A services section sits further down the page: one h2 that names it, no h1 and no nav.
       expect(html).toMatch(/<section[^>]*aria-labelledby=/);
