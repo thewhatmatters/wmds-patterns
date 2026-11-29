@@ -166,6 +166,19 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/role="tablist"/);
       expect(html).toMatch(/role="tabpanel"/);
+    } else if (mod.meta.type === "FAQ") {
+      // An FAQ section: one h2, an h3 per group, no h1 and no nav. Every question is a button that says whether its
+      // answer is open, has its own address (an id), and its answer is in the page's HTML even while closed.
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).toMatch(/<h3[\s>]/);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      const questions = html.match(/<button[^>]*aria-expanded="(?:true|false)"[^>]*aria-controls="[^"]+"/g) ?? [];
+      expect(questions.length, `${folder}: questions`).toBeGreaterThan(1);
+      for (const [, panel] of html.matchAll(/aria-controls="([^"]+)"/g)) expect(html).toContain(`id="${panel}"`);
+      const addresses = [...html.matchAll(/<span id="([a-z0-9-]+)"/g)].map((match) => match[1]);
+      expect(addresses).toHaveLength(questions.length);
+      expect(new Set(addresses).size, `${folder}: duplicate question addresses`).toBe(addresses.length);
     } else if (mod.meta.type === "Pricing") {
       // A pricing section: one h2, an h3 per package, no h1 and no nav; every package has an action that goes
       // somewhere, and the comparison (when present) is a real table with row headers.
