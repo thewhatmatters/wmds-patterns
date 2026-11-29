@@ -205,6 +205,12 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/data-preloader[^>]*role="status"|role="status"[^>]*data-preloader/);
+    } else if (mod.meta.type === "Timeline") {
+      // A timeline section: one h2 that names it, no h1 and no nav; the entries are an ordered list, each with an h3.
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/<ol[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
     } else if (mod.meta.type === "Contact") {
       // A contact page holds the page's one h1 and its form (Contact and booking forms T1–T5, T9).
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
