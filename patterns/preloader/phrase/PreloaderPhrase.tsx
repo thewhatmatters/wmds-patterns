@@ -80,6 +80,7 @@ export function PreloaderPhrase({ phrases, label = "Loading", phraseMs = 1100, m
     const total = phrases.length * phraseMs;
     const start = performance.now();
     let frame = 0;
+    let timer = 0;
     function tick(now: number) {
       const elapsed = now - start;
       setPhrase(Math.min(phrases.length - 1, Math.floor(elapsed / phraseMs)));
@@ -95,7 +96,8 @@ export function PreloaderPhrase({ phrases, label = "Loading", phraseMs = 1100, m
         } catch {
           /* private mode: it just shows again next time */
         }
-        setVisible(false);
+        // Let the 100% be read for a beat before the screen lifts.
+        timer = window.setTimeout(() => setVisible(false), 250);
         return;
       }
       frame = requestAnimationFrame(tick);
@@ -103,6 +105,7 @@ export function PreloaderPhrase({ phrases, label = "Loading", phraseMs = 1100, m
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       window.removeEventListener("load", onLoad);
       root.style.overflow = overflow;
     };
