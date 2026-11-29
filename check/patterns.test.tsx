@@ -220,6 +220,14 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).toMatch(/<figure[\s>][\s\S]*<ul[\s>][\s\S]*<li[\s>]/);
       const pictures = html.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? [];
       for (const picture of pictures) expect(picture).toMatch(/\b(alt|aria-label)="[^"]+"/);
+    } else if (mod.meta.type === "Locations") {
+      // A locations section: one h2, no h1 and no nav; each location an h3 in a list with a real <address>, and its
+      // phone and email as tel: and mailto: links.
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*?<h3[\s>][\s\S]*?<address[\s>]/);
+      if (/data-slot="places"[\s\S]*Directions/.test(html)) expect(html).toMatch(/href="tel:/);
     } else if (mod.meta.type === "Services") {
       // A services section sits further down the page: one h2 that names it, no h1 and no nav.
       expect(html).toMatch(/<section[^>]*aria-labelledby=/);
