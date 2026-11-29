@@ -194,6 +194,11 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<figure[\s>][\s\S]*<blockquote[\s>][\s\S]*<figcaption[\s>]/);
+    } else if (mod.meta.type === "Not found") {
+      // A not-found page holds the page's one h1 (what happened), no nav, and a link back home.
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/data-slot="actions"[\s\S]*?<a [^>]*href="[^"]+"/);
     } else if (mod.meta.type === "Contact") {
       // A contact page holds the page's one h1 and its form (Contact and booking forms T1–T5, T9).
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
@@ -434,7 +439,7 @@ describe.each(folders)("patterns/%s", (folder) => {
     }
     // H8: a heading is centred on phones (a bare `text-center`, not `md:text-center`) only in patterns
     // measured to stay within 2 lines at 390 (2026-10-28). Others left-align below md.
-    const centredOnPhones = ["footer/over-image", "testimonial/tilted-cards", "stats/pinned-counter"]; // stats: the centred text is the figure, not the h2 (left-aligned)
+    const centredOnPhones = ["footer/over-image", "testimonial/tilted-cards", "stats/pinned-counter", "notfound/particles"]; // stats: the centred text is the figure, not the h2 (left-aligned)
     if (/<h[12][\s>]/.test(html) && !centredOnPhones.includes(folder)) {
       expect(html, `${folder}: heading centred on phones`).not.toMatch(/class="[^"]*(?<![:\w-])text-center\b/);
     }
