@@ -1,6 +1,6 @@
 # Showcase — Day to Night
 
-status: draft
+status: approved
 
 After Latente's lamp page (details.so, https://www.details.so/inspo/latentelight-fdbca3), where a time dial beside the piece relights it from day to evening and a large clock reads the hour. Nothing copied but the structure: one place seen at different times, a control to choose the time, and the hour set large.
 **File:** `ShowcaseDayNight.tsx` (copy it). **Example:** `example.tsx`, a made-up café terrace whose four pictures are flat SVG compositions from WMDS colours (licence-free; use real photos taken from the same spot).

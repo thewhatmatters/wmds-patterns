@@ -1,6 +1,6 @@
 # Testimonial — Portrait Stepper
 
-status: draft
+status: approved
 
 After Titan's "Why our clients choose Titan" (details.so, https://www.details.so/inspo/titan-4e28f7). Nothing copied but the structure: one client at a time, a short headline quote over the longer story and a byline, beside a large portrait, with marks and arrows to step through. Titan's runs on a timer; this one never moves on its own.
 **File:** `TestimonialPortraitStepper.tsx` (copy it). **Example:** `example.tsx`, three made-up home-services clients; the portraits are flat SVG figures in WMDS chart colours (licence-free; use real photos of each client).

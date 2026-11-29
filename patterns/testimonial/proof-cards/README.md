@@ -1,6 +1,6 @@
 # Testimonial — Proof Cards
 
-status: draft
+status: approved
 
 After Antimetal's testimonials (details.so, https://www.details.so/inspo/antimetal-aca29b). Nothing copied but the structure: a quote card whose right-hand panel shows the result behind the words, a figure and a small chart of how it got there, or a film of the client.
 **File:** `TestimonialProofCards.tsx` (copy it). **Example:** `example.tsx`, whose people, quotes and numbers are made up; the picture is a flat SVG composition in WMDS chart colours (licence-free; use a real photo or film of the client).

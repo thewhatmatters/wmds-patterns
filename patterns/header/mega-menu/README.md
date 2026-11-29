@@ -1,6 +1,6 @@
 # Header — Mega Menu
 
-status: draft
+status: approved
 
 After Abatable's header (details.so, https://www.details.so/inspo/abatable-db6003): "Solutions" opens a panel under the bar with columns of links, and "Resources" adds a featured card beside its links. Only the structure is taken. WMDS `SiteNav` already carries the mega menu (`SiteNav.Menu`, `MenuSection`, `MenuLink`, `MenuLinkGrid`, `Featured`); this pattern is the shape an agent copies to wire it: the items as data, the phone menu built from the same data, the hover timing set to the Header rule.
 **File:** `HeaderMegaMenu.tsx` (copy it). **Example:** `example.tsx`, a web studio's header over a placeholder page tall enough to scroll.

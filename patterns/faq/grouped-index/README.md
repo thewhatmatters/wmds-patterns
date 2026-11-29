@@ -1,6 +1,6 @@
 # FAQ — Grouped Index
 
-status: draft
+status: approved
 
 After SAFDS's FAQ page (details.so, https://www.details.so/inspo/safds-26eab7). Nothing copied but the structure: questions sorted into lettered groups and set as a ruled index on the page grid, the group's letter and name on the left, its numbered questions on the right.
 **File:** `FaqGroupedIndex.tsx` (copy it). **Example:** `example.tsx`, a made-up studio's thirteen questions in three groups.

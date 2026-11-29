@@ -1,6 +1,6 @@
 # Not Found — Particles
 
-status: draft
+status: approved
 
 After Infracorp's 404 (details.so, https://www.details.so/inspo/infracorp-c06328, live at infracorp.global): the big "404" is a cloud of fine dots that the pointer pushes aside. Only the idea is taken; it is rebuilt as a plain 2D canvas in our own type, with real words, one way home and a few useful pages under it.
 **File:** `NotFoundParticles.tsx` (copy it). **Example:** `example.tsx`, the 404 of a made-up painting crew's site.

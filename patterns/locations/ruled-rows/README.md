@@ -1,6 +1,6 @@
 # Locations — Ruled Rows
 
-status: draft
+status: approved
 
 After ESR Bespoke's "Visit us" (details.so, https://www.details.so/inspo/esrbespoke-03dcd3). Nothing copied but the structure: business-wide contact rows beside the heading, then one ruled row per location with its name, its address and lines in mono, and a picture with a sentence and what it offers.
 **File:** `LocationsRuledRows.tsx` (copy it). **Example:** `example.tsx`, a made-up bakery with two Austin shops; the pictures are flat SVG shopfronts in WMDS chart colours (licence-free; use real photos of each place).

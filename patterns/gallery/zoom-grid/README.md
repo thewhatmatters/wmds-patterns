@@ -1,6 +1,6 @@
 # Gallery — Zoom Grid
 
-status: draft
+status: approved
 
 After Agency Habitat's studio mosaic (details.so, https://www.details.so/inspo/agencyhabitat-d9432f). Nothing copied but the structure: a mosaic of the studio's pictures under a heading, which pins as you scroll and grows from its centre until one picture fills the screen.
 **File:** `GalleryZoomGrid.tsx` (copy it). **Example:** `example.tsx`, whose pictures are flat SVG compositions in WMDS chart colours (licence-free; use real photos of the team, the room and the work).

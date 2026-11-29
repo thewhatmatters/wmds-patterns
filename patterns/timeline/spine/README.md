@@ -1,6 +1,6 @@
 # Timeline — Spine
 
-status: draft
+status: approved
 
 After the timeline on Eladio Dieste's site (details.so, https://www.details.so/inspo/eladiodieste-09b85c): a company's story as dated entries along one vertical line, the year nearest the middle of the screen lit while the rest rest. Only the structure and feel are taken: the line, the lit year and the picture beside it; the words, pictures and layout details are ours.
 **File:** `TimelineSpine.tsx` (copy it). **Example:** `example.tsx`, the story of a made-up painting crew; the pictures are flat SVG scenes in WMDS chart colours (licence-free; use real photos of the work).

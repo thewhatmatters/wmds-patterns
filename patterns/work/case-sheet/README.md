@@ -1,6 +1,6 @@
 # Work — Case Sheet
 
-status: draft
+status: approved
 
 After Anders Drage's case-study sheet (details.so, https://www.details.so/inspo/andersdrage-b63d98). Nothing copied but the structure: a project opens over the page as a full-window sheet that leads with one centred sentence about the outcome, then the facts, the pictures and a way on to the next project.
 **File:** `WorkCaseSheet.tsx` (copy it). **Example:** `example.tsx`, whose clients and results are made up and whose pictures are flat SVG compositions in WMDS chart colours (licence-free; swap in real work).

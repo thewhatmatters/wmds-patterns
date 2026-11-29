@@ -1,6 +1,6 @@
 # Preloader — Phrase
 
-status: draft
+status: approved
 
 After Santalarch's opening screen (details.so, https://www.details.so/inspo/santalarch-3bb4bd): a short sentence that arrives a few words at a time across one line, a small "Loading 51%" label, then the screen lifts away to the page. Only the idea is taken; the words, the type and the timing are ours.
 **File:** `PreloaderPhrase.tsx` (copy it). **Example:** `example.tsx`, a web studio's first screen under the opening, with a "Replay the opening" button (example only).

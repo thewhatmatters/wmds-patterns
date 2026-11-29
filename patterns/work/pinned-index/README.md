@@ -1,6 +1,6 @@
 # Work — Pinned Index
 
-status: draft
+status: approved
 
 After Denormalized's work section (details.so, https://www.details.so/inspo/denormalized-e87fc4). Nothing copied but the structure: a short ruled index of project names over one large cover, pinned while the scroll moves down the index.
 **File:** `WorkPinnedIndex.tsx` (copy it). **Example:** `example.tsx`, whose clients are made up and whose covers are flat SVG compositions in WMDS chart colours (licence-free; swap in real work).

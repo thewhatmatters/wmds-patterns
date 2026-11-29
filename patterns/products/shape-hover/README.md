@@ -1,6 +1,6 @@
 # Products — Shape Hover
 
-status: draft
+status: approved
 
 After Agrumea Farm's "other products" row (details.so, https://www.details.so/inspo/agrumeafarm-9ac7ac; Agrumea Farm is also on the Inspiration board). Nothing copied but the structure and the feel: products on quiet tiles, and pointing at one fills its tile with the product's colour while flat, cut-paper shapes burst out from behind it. That's house-taste visual style 4 (flat cut-paper shapes), made in SVG with Motion.
 **File:** `ProductsShapeHover.tsx` (copy it). **Example:** `example.tsx`, a made-up farm shop's four preserves, drawn as flat SVG jars (licence-free; use cut-out product photos).

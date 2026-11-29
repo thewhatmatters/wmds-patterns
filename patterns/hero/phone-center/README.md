@@ -1,9 +1,9 @@
 # Hero — Phone Center
 
-status: draft
+status: approved
 
 Structure from lovi.care's hero (Randy's reference, 2026-10-26); nothing copied but the idea.
-Randy approved it in the gallery on 2026-10-27. The `device` option (browser / auto) and `logos` are a draft, from Product Designer's WhatMatters hero (2026-11-07).
+Randy approved it in the gallery on 2026-10-27. The `device` option (browser / auto) and `logos` come from Product Designer's WhatMatters hero (2026-11-07); Randy approved them on 2026-11-29.
 **File:** `HeroPhoneCenter.tsx` (copy it). **Example:** `example.tsx`: Mixkit's free clip 9101 (Mixkit License) behind the phone, and in it Motion Designer's see-through chat with Cami (`gallery/public/examples/phone-center/`, an alpha video in HEVC and VP9); shown in light only (see Light and dark).
 
 A hero for an app or a mobile-first service, centred from tablet up (left-aligned on phones, Hero R7): an eyebrow pill, a headline, a subhead and a CTA row, then a wide photo or video that fades into the page, with an iPhone frame over its centre. The media shows through the phone's glass screen, and a caption can sit on the screen. The whole stage fades out at its foot, like a fold.

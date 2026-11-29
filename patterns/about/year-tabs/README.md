@@ -1,6 +1,6 @@
 # About — Year Tabs
 
-status: draft
+status: approved
 
 After Ario's history section (details.so, https://www.details.so/inspo/ario-7de2db). Nothing copied but the structure: a row of years across the top; choosing one shows that year large beside what happened, with a picture.
 **File:** `AboutYearTabs.tsx` (copy it). **Example:** `example.tsx`, a small studio's story in five years (made up), three with cut-paper SVG scenes standing in for real photos.
