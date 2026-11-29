@@ -159,6 +159,13 @@ describe.each(folders)("patterns/%s", (folder) => {
           expect(tag).toMatch(/\binert\b/);
         }
       }
+    } else if (mod.meta.type === "About") {
+      // An about section: one h2, no h1 and no nav; the year row is a WMDS tab list with a labelled tab panel.
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/role="tablist"/);
+      expect(html).toMatch(/role="tabpanel"/);
     } else if (mod.meta.type === "Pricing") {
       // A pricing section: one h2, an h3 per package, no h1 and no nav; every package has an action that goes
       // somewhere, and the comparison (when present) is a real table with row headers.
