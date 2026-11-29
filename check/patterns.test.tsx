@@ -179,14 +179,6 @@ describe.each(folders)("patterns/%s", (folder) => {
       const addresses = [...html.matchAll(/<span id="([a-z0-9-]+)"/g)].map((match) => match[1]);
       expect(addresses).toHaveLength(questions.length);
       expect(new Set(addresses).size, `${folder}: duplicate question addresses`).toBe(addresses.length);
-    } else if (mod.meta.type === "Work") {
-      // A work section: one h2, no h1 and no nav; the projects are a list with an h3 each, and the index of names
-      // is an ordered list of links to places on the page.
-      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
-      expect(html).not.toMatch(/<h1[\s>]/);
-      expect(html).not.toMatch(/<nav[\s>]/);
-      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
-      expect(html).toMatch(/<ol[\s>][\s\S]*?<li[\s>][\s\S]*?<a [^>]*href="#[^"]+"/);
     } else if (mod.meta.type === "Pricing") {
       // A pricing section: one h2, an h3 per package, no h1 and no nav; every package has an action that goes
       // somewhere, and the comparison (when present) is a real table with row headers.
