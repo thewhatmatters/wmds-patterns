@@ -211,6 +211,15 @@ describe.each(folders)("patterns/%s", (folder) => {
       // T4: a honeypot, hidden from screen readers and the Tab order; no CAPTCHA.
       expect(html).toMatch(/aria-hidden="true"[^>]*data-intake-honeypot|data-intake-honeypot[^>]*aria-hidden="true"/);
       expect(html).not.toMatch(/captcha/i);
+    } else if (mod.meta.type === "Gallery") {
+      // A gallery section: one h2, no h1 and no nav; the pictures are a list inside a figure, and every picture is
+      // named (alt text or an aria-label on a drawn one).
+      expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
+      expect(html).not.toMatch(/<h1[\s>]/);
+      expect(html).not.toMatch(/<nav[\s>]/);
+      expect(html).toMatch(/<figure[\s>][\s\S]*<ul[\s>][\s\S]*<li[\s>]/);
+      const pictures = html.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? [];
+      for (const picture of pictures) expect(picture).toMatch(/\b(alt|aria-label)="[^"]+"/);
     } else if (mod.meta.type === "Services") {
       // A services section sits further down the page: one h2 that names it, no h1 and no nav.
       expect(html).toMatch(/<section[^>]*aria-labelledby=/);
