@@ -250,7 +250,7 @@ export default function Example(props: Partial<FeaturesLiveStageProps>) {
       description: "Every colour pair is checked for contrast in light and dark. Press one to try it on the page.",
       focus: { x: 0.5, y: 0.5, scale: 1.08 },
       controls: (
-        <SegmentedControl aria-label="Colour for the bakery's page" value={colour} onValueChange={(value) => setColour(value as Colour)} layout="stretch" className="w-full">
+        <SegmentedControl aria-label="Colour for the bakery's page" value={colour} onValueChange={(value) => setColour(value as Colour)} size="lg" layout="stretch" className="w-full">
           {colours.map((item) => (
             <SegmentedControl.Item key={item.id} value={item.id} start={<Swatch colour={item.id} />}>
               {item.label}
