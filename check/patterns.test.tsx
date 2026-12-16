@@ -144,11 +144,16 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
     } else if (mod.meta.type === "Features") {
-      // A features section: one h2, an h3 per feature, no h1 and no nav; the features are a list. A feature's visual
-      // is a picture (hidden from assistive tech and out of the tab order; the words carry the meaning) unless the
-      // cell says it can be used (data-interactive), in which case it is neither.
+      // A features section: one h2, an h3 per feature, no h1 and no nav; the features are a list (numbered, an ol, when
+      // the order matters, as in Live Stage). A feature's visual is a picture (hidden from assistive tech and out of the
+      // tab order; the words carry the meaning) unless the cell says it can be used (data-interactive), in which case it
+      // is neither. A live stage is always a picture: hidden and inert.
       expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
-      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
+      expect(html).toMatch(/<[uo]l[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
+      for (const [tag] of html.matchAll(/<div[^>]*data-slot="stage"[^>]*>/g)) {
+        expect(tag).toMatch(/aria-hidden="true"/);
+        expect(tag).toMatch(/\binert\b/);
+      }
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       for (const [tag] of html.matchAll(/<div[^>]*data-slot="visual"[^>]*>/g)) {
