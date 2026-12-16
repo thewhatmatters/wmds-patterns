@@ -165,6 +165,19 @@ function goTo(id: string, reduce: boolean, event?: MouseEvent<HTMLAnchorElement>
   window.history.replaceState(null, "", `#${id}`);
 }
 
+/**
+ * The stage's ground: a WMDS Card in the inverse tone (the brand's deep surface, in light and dark alike), so the
+ * work sits on a ground with presence, as a product does on a dark stage. Its contents re-skin to the inverse
+ * tone; a stage that draws a light page sets `data-theme="light"` on it (the example does).
+ */
+function StageGround({ children }: { children: ReactNode }) {
+  return (
+    <Card tone="inverse" padding="bare" className="size-full">
+      <div className={frameClasses}>{children}</div>
+    </Card>
+  );
+}
+
 /** The camera: scales and shifts the stage's contents. `focus` values are motion values so they can follow the scroll. */
 function Camera({ scale, x, y, children }: { scale: MotionValue<number>; x: MotionValue<string>; y: MotionValue<string>; children: ReactNode }) {
   return (
@@ -214,13 +227,11 @@ function StackedStage({ index, focus, stage, reduce }: StackedStageProps) {
 
   return (
     <div ref={ref} className={stackedStageClasses} aria-hidden="true" inert data-slot="stage">
-      <Card variant="muted" padding="bare" className="size-full">
-        <div className={frameClasses}>
-          <Camera scale={scale} x={x} y={y}>
-            {stage({ index: shown, position })}
-          </Camera>
-        </div>
-      </Card>
+      <StageGround>
+        <Camera scale={scale} x={x} y={y}>
+          {stage({ index: shown, position })}
+        </Camera>
+      </StageGround>
     </div>
   );
 }
@@ -371,13 +382,11 @@ export function FeaturesLiveStage({
           ))}
           <div className={screenClasses}>
             <div className={stageColumnClasses} aria-hidden="true" inert data-slot="stage">
-              <Card variant="muted" padding="bare" className="size-full">
-                <div className={frameClasses}>
-                  <Camera scale={cameraScale} x={cameraX} y={cameraY}>
-                    {stage({ index: active, position })}
-                  </Camera>
-                </div>
-              </Card>
+              <StageGround>
+                <Camera scale={cameraScale} x={cameraX} y={cameraY}>
+                  {stage({ index: active, position })}
+                </Camera>
+              </StageGround>
             </div>
 
             <div className={listColumnClasses}>
