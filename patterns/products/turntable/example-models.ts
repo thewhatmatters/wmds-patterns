@@ -241,7 +241,7 @@ interface SlabOptions {
 }
 
 function slab(options: SlabOptions): BufferGeometry {
-  const { halfWidth, halfDepth, thickness, squareness: p, bend, plies = 7, grainAlong = "z", around = 160 } = options;
+  const { halfWidth, halfDepth, thickness, squareness: p, bend, plies = 5, grainAlong = "z", around = 128 } = options;
   const r = thickness / 2;
   // The outline of the flat top (inset by the edge radius), sampled round the shape.
   const outline: Vector2[] = [];
@@ -265,9 +265,9 @@ function slab(options: SlabOptions): BufferGeometry {
 
   // The profile from the top centre to the bottom centre: [s (fraction of the inset outline), φ on the edge].
   const steps: { s: number; phi: number }[] = [];
-  const topSteps = 14;
+  const topSteps = 10;
   for (let k = 1; k <= topSteps; k++) steps.push({ s: Math.pow(k / topSteps, 0.7), phi: 0 });
-  const edgeSteps = 28;
+  const edgeSteps = 22;
   for (let k = 1; k < edgeSteps; k++) steps.push({ s: 1, phi: (k / edgeSteps) * Math.PI });
   for (let k = topSteps; k >= 1; k--) steps.push({ s: Math.pow(k / topSteps, 0.7), phi: Math.PI });
 

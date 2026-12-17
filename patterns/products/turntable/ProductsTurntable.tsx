@@ -4,7 +4,7 @@
  * finish and actions sit along the panel's foot (after Noho's products section; the finish swatches after Everyday).
  *
  * three.js draws, Motion moves. The turn and tilt are Motion values: a drag sets them, a release hands the speed to
- * Motion's inertia (a spring that settles), the arrow keys and the two turn buttons spring them by steps. three only
+ * a spring that carries it on and settles, the arrow keys and the two turn buttons spring them by steps. three only
  * renders a frame when one of them changes, when a finish fades or when the panel resizes; nothing runs while the
  * product sits still or is off screen. three (`three`, MIT) is imported dynamically when the section comes near the
  * screen, so it is never in the page's first bundle.
@@ -89,7 +89,7 @@ export interface ProductsTurntableProps {
 
 const HEADER = "col-span-full lg:col-span-6";
 const HEADING = "text-balance type-heading-1 text-fg";
-const INTRO = "col-span-full mt-4 max-w-[40em] text-pretty type-lead text-muted lg:col-span-5 lg:col-start-8 lg:mt-0 lg:self-end";
+const INTRO = "col-span-full mt-4 max-w-[40em] text-pretty type-lead text-fg lg:col-span-5 lg:col-start-8 lg:mt-0 lg:self-end";
 const LIST = "col-span-full mt-10 grid grid-cols-1 gap-[var(--grid-gutter)] md:mt-16";
 const LIST_COLS: Record<number, string> = { 1: "", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" };
 /** A panel: from lg as tall as the screen allows (never past 56rem), the stage over its foot. */
@@ -240,8 +240,8 @@ async function createStage(
     }
   });
   const height = maxY - minY;
-  const half = (Math.max(reach, height / 2) * 1.12) / zoom;
-  const target = new Vector3(0, height * 0.45, 0);
+  const half = (Math.max(reach, height / 2) * 1.16) / zoom;
+  const target = new Vector3(0, height * 0.47, 0);
   const distance = half / Math.tan((FOV * Math.PI) / 360) + reach * 0.6;
 
   /* Soft studio light: an environment of a grey room with round softboxes, blurred, plus one gentle key light. */
@@ -741,6 +741,8 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
 
   /* Dragging: sideways turns freely, up and down tilts within the range; release glides to rest. */
   const drag = useRef<{ id: number; x: number; y: number; turn: number; tilt: number; width: number; mouse: boolean } | null>(null);
+  /** Recent (time, turn) samples, for the release speed: measured from the pointer, not from frame timing. */
+  const samples = useRef<[number, number][]>([]);
   const placeBadge = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse") return;
     const box = event.currentTarget.getBoundingClientRect();
@@ -766,6 +768,7 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
       mouse: event.pointerType !== "touch",
     };
     event.currentTarget.setPointerCapture(event.pointerId);
+    samples.current = [[performance.now(), turn.get()]];
     setDragging(true);
   };
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -773,7 +776,10 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
     const d = drag.current;
     if (!d || d.id !== event.pointerId) return;
     // A drag across the whole stage turns the product a little over half way round.
-    turn.set(d.turn + ((event.clientX - d.x) / Math.max(d.width, 1)) * 200);
+    const next = d.turn + ((event.clientX - d.x) / Math.max(d.width, 1)) * 200;
+    turn.set(next);
+    const now = performance.now();
+    samples.current = [...samples.current.slice(-4), [now, next]];
     // Touch keeps vertical movement for scrolling the page; a mouse or pen tilts.
     if (d.mouse) tilt.set(Math.min(TILT_MAX, Math.max(TILT_MIN, d.tilt - (event.clientY - d.y) * 0.12)));
   };
@@ -783,9 +789,16 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
     drag.current = null;
     setDragging(false);
     if (reduceRef.current) return;
-    // Hand the release speed to an inertia spring, so it glides to rest; the tilt eases back.
-    const velocity = turn.getVelocity();
-    motionRef.current.push(animate(turn, turn.get(), { type: "inertia", velocity, power: 0.32, timeConstant: 420, restDelta: 0.01 }));
+    // Hand the release speed to a spring, so it glides to rest; the tilt eases back.
+    // Speed over the last few moves; none if the pointer had already stopped before letting go.
+    const now = performance.now();
+    const recent = samples.current;
+    samples.current = [];
+    const [t0, a0] = recent[0] ?? [now, turn.get()];
+    const [t1] = recent[recent.length - 1] ?? [now];
+    const velocity = recent.length > 1 && now - t1 < 80 ? ((turn.get() - a0) / Math.max(now - t0, 16)) * 1000 : 0;
+    // Carry on as far as that speed would take it (about a third of a second's worth), then settle on a spring.
+    motionRef.current.push(animate(turn, turn.get() + velocity * 0.35, { type: "spring", velocity, stiffness: 70, damping: 20, restDelta: 0.01 }));
     motionRef.current.push(animate(tilt, restTilt.current, { type: "spring", stiffness: 90, damping: 18 }));
   };
 
@@ -815,6 +828,7 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
           draggable={false}
         />
         <div ref={hostRef} className={LAYER} />
+        {/* WMDS-GAP: no 3D viewer or rotary slider. The drag surface is the slider (role, value text, keys). */}
         <div
           ref={surfaceRef}
           className={SURFACE}
@@ -843,8 +857,8 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
         {ready ? (
           // The same turn with a single press (WCAG 2.5.7): 44px WMDS IconButtons.
           <div ref={buttonsRef} className={TURN_BUTTONS} data-slot="turn">
-            <IconButton size="md" role="secondary" aria-label={`Turn the ${product.name} left`} icon={<TurnGlyph flip />} onClick={() => turnBy(-45)} />
-            <IconButton size="md" role="secondary" aria-label={`Turn the ${product.name} right`} icon={<TurnGlyph />} onClick={() => turnBy(45)} />
+            <IconButton size="md" role="outline" aria-label={`Turn the ${product.name} left`} icon={<TurnGlyph flip />} onClick={() => turnBy(-45)} />
+            <IconButton size="md" role="outline" aria-label={`Turn the ${product.name} right`} icon={<TurnGlyph />} onClick={() => turnBy(45)} />
           </div>
         ) : null}
       </div>
@@ -854,12 +868,13 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
           <p id={finishId_} className={FINISH_LABEL}>
             {finishLabel}: <span className="text-fg">{finish.name}</span>
           </p>
-          {/* Native radios: arrow keys move the choice; the chosen swatch widens and is ringed, and its name is written above. */}
+          {/* WMDS-GAP: no swatch radio (RadioGroup draws circles with text labels). Native radios here: arrow keys move
+              the choice; the chosen swatch widens and is ringed, and its name is written above. */}
           <div role="radiogroup" aria-labelledby={finishId_} className="-ml-2.5 mt-1 flex items-center">
             {product.finishes.map((f) => {
               const on = f.id === finish.id;
               return (
-                <label key={f.id} className="group/swatch relative flex h-11 cursor-pointer items-center px-1.5">
+                <label key={f.id} className="group/swatch relative flex h-11 min-w-11 cursor-pointer items-center justify-center px-2.5">
                   <input
                     type="radio"
                     name={`${id}-finish`}
