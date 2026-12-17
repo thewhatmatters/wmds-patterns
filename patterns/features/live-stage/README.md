@@ -1,6 +1,6 @@
 # Features — Live Stage
 
-status: draft
+status: approved
 
 After Premotio's pinned features section (details.so, https://details.so/inspo/premotio-aff776). Nothing copied but the structure: one large pinned stage beside a short numbered list of features, where each feature changes the same piece of work in the stage and the camera moves in to the change.
 **File:** `FeaturesLiveStage.tsx` (copy it). **Example:** `example.tsx`, a made-up website service for local shops building one made-up bakery's homepage. Every part of the page is a WMDS component or token, and the bread is a flat cut-paper SVG in WMDS chart colours, so nothing in it needs a licence. The page is drawn in the light palette whatever the site's theme (it is a picture of someone's website).
