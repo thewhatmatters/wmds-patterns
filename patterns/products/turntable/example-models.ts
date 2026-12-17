@@ -66,8 +66,8 @@ function grainTexture(): CanvasTexture {
   // Growth rings: many fine, nearly straight lines along the board, drifting slowly up and down, some in soft bands.
   for (let i = 0; i < 150; i++) {
     const y0 = rand() * h;
-    const amp = 1.5 + rand() * 5;
-    const freq = ((rand() < 0.7 ? 1 : 2) * Math.PI * 2) / w;
+    const amp = 0.6 + rand() * 2.2;
+    const freq = (Math.PI * 2) / w;
     const phase = rand() * Math.PI * 2;
     const band = rand() < 0.25;
     const tone = band ? 205 + Math.floor(rand() * 20) : 150 + Math.floor(rand() * 60);
@@ -128,10 +128,12 @@ interface SweepOptions {
   segments?: number;
   /** Grain runs along the tube: metres per texture repeat. */
   grainScale?: number;
+  /** Cut the tube flat where it meets the floor (feet). */
+  floorCut?: boolean;
 }
 
 function sweep(points: Vector3[], options: SweepOptions): BufferGeometry {
-  const { radius, aspect = 1, squareness = 2, up = new Vector3(0, 1, 0), fillet = 0.003, radial = 32, segments = 48, grainScale = 0.6 } = options;
+  const { radius, aspect = 1, squareness = 2, up = new Vector3(0, 1, 0), fillet = 0.003, radial = 32, segments = 48, grainScale = 0.6, floorCut = false } = options;
   const curve = new CatmullRomCurve3(points, false, "centripetal");
   const length = curve.getLength();
   const p = squareness;
@@ -180,7 +182,9 @@ function sweep(points: Vector3[], options: SweepOptions): BufferGeometry {
     lift.crossVectors(tangent, side).normalize();
     const R = radius(ring.t);
     const inner = Math.max(R - fillet, R * 0.4);
-    const sectionR = ring.pole ? 0 : inner + (R - inner) * ring.shrink;
+    // Below the floor a foot keeps its full section (no rounded end), so the floor cut is a clean ellipse.
+    const buried = floorCut && centre.y < 0;
+    const sectionR = buried ? R : ring.pole ? 0 : inner + (R - inner) * ring.shrink;
     for (let i = 0; i <= radial; i++) {
       const a = (i / radial) * Math.PI * 2;
       const c = Math.cos(a);
@@ -195,8 +199,10 @@ function sweep(points: Vector3[], options: SweepOptions): BufferGeometry {
       nrm.set(0, 0, 0).addScaledVector(side, gx).addScaledVector(lift, gy);
       if (nrm.lengthSq() < 1e-9) nrm.copy(side);
       nrm.normalize();
-      const tilt = ring.normalTilt;
+      const tilt = buried ? 0 : ring.normalTilt;
       nrm.multiplyScalar(Math.sqrt(Math.max(0, 1 - tilt * tilt))).addScaledVector(tangent, tilt).normalize();
+      // Cut flat at the floor: a point below it slides along the tube to y = 0, so it stays on the tube's wall.
+      if (floorCut && pos.y < 0 && Math.abs(tangent.y) > 0.2) pos.addScaledVector(tangent, -pos.y / tangent.y);
       positions.push(pos.x, pos.y, pos.z);
       normals.push(nrm.x, nrm.y, nrm.z);
       uvs.push((ring.t * length) / grainScale, (i / radial) * 0.12 + 0.37 * (points.length % 3));
@@ -206,7 +212,7 @@ function sweep(points: Vector3[], options: SweepOptions): BufferGeometry {
       for (let i = 0; i < radial; i++) {
         const a = (r - 1) * stride + i;
         const b = r * stride + i;
-        indices.push(a, b, a + 1, b, b + 1, a + 1);
+        indices.push(a, a + 1, b, b, a + 1, b + 1);
       }
     }
   });
@@ -275,12 +281,26 @@ function slab(options: SlabOptions): BufferGeometry {
   const uvs: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
+  // Grain runs along the bend at real scale: u is the distance over the bent surface (so the rolled front edge
+  // doesn't stretch it), v the distance across.
+  const along = (x: number, z: number) => {
+    const steps = 24;
+    let d = 0;
+    for (let k = 0; k < steps; k++) {
+      const a = (k / steps) * (grainAlong === "z" ? z : x);
+      const b = ((k + 1) / steps) * (grainAlong === "z" ? z : x);
+      const ya = grainAlong === "z" ? bend(x, a) : bend(a, z);
+      const yb = grainAlong === "z" ? bend(x, b) : bend(b, z);
+      d += Math.sign(b - a) * Math.hypot(b - a, yb - ya);
+    }
+    return d;
+  };
   const push = (x: number, z: number, h: number, shade: number) => {
     const y = h + bend(x, z);
     positions.push(x, y, z);
-    const u = grainAlong === "z" ? z : x;
+    const u = along(x, z);
     const v = grainAlong === "z" ? x : z;
-    uvs.push(u / 0.55 + 0.21, v / 0.55 + 0.33);
+    uvs.push(u / 0.6 + 0.21, v / 0.6 + 0.33);
     colors.push(shade, shade, shade);
   };
   // Top pole.
@@ -292,7 +312,7 @@ function slab(options: SlabOptions): BufferGeometry {
       const offset = r * Math.sin(step.phi);
       const h = r * Math.cos(step.phi);
       // Plies: light veneers with thin darker glue lines, only on the rounded edge.
-      const onEdge = step.s === 1;
+      const onEdge = step.phi > 0 && step.phi < Math.PI;
       const layer = 0.5 + 0.5 * Math.cos((step.phi / Math.PI) * plies * Math.PI * 2);
       const shade = onEdge ? 1 - 0.16 * Math.pow(layer, 6) : 1;
       push(o.x * step.s + n.x * offset, o.y * step.s + n.y * offset, h, shade);
@@ -335,10 +355,20 @@ function turned(profile: [number, number][], segments = 128): BufferGeometry {
   return geometry;
 }
 
-/** Feet are cut flat to the floor: legs run a little below y = 0, and whatever is under it is pressed onto it. */
+/**
+ * Feet are cut flat to the floor: legs run a little below y = 0 and are cut there by the sweep (`floorCut`); the
+ * triangles left lying on the floor are dropped (they face the floor, which the camera never goes under).
+ */
 function flatFoot(geometry: BufferGeometry): BufferGeometry {
   const pos = geometry.getAttribute("position");
-  for (let i = 0; i < pos.count; i++) if (pos.getY(i) < 0) pos.setY(i, 0);
+  const index = geometry.getIndex()!;
+  const kept: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+    if (pos.getY(a) <= 0 && pos.getY(b) <= 0 && pos.getY(c) <= 0) continue;
+    kept.push(a, b, c);
+  }
+  geometry.setIndex(kept);
   return geometry;
 }
 
@@ -382,7 +412,8 @@ export function buildChair(): Object3D {
 
   // Seat: narrower at the back, dished in the middle, the front edge rolling down, the back edge lifting a touch.
   const seatGeometry = slab({
-    halfWidth: (z) => 0.226 + (z / 0.21) * 0.012,
+    // Full width at the front, narrowing between the back legs so it clears them (legs' inner faces at x = ±0.17).
+    halfWidth: (z) => 0.232 - 0.075 * smooth(-0.02, -0.2, z),
     halfDepth: 0.215,
     thickness: t,
     squareness: 4.2,
@@ -401,9 +432,9 @@ export function buildChair(): Object3D {
   // Legs. Front: straight, splayed a little forward and out, tapering to the floor.
   const legs: Vector3[][] = [];
   for (const sx of [-1, 1]) {
-    const front = [new Vector3(sx * 0.192, seatTop - 0.03, 0.15), new Vector3(sx * 0.2, 0.22, 0.163), new Vector3(sx * 0.209, -0.012, 0.177)];
+    const front = [new Vector3(sx * 0.192, seatTop - t - 0.007, 0.15), new Vector3(sx * 0.2, 0.22, 0.163), new Vector3(sx * 0.209, -0.012, 0.177)];
     legs.push(front);
-    chair.add(part("frame", flatFoot(sweep(front, { radius: (u) => 0.0155 - 0.005 * u, fillet: 0.004 })), frame));
+    chair.add(part("frame", flatFoot(sweep(front, { radius: (u) => 0.0155 - 0.005 * u, fillet: 0.004, floorCut: true })), frame));
     // Rear: from the floor up past the seat, then raking back to carry the back.
     const rear = [
       new Vector3(sx * 0.2005, -0.012, -0.206),
@@ -424,6 +455,7 @@ export function buildChair(): Object3D {
           },
           fillet: 0.004,
           segments: 96,
+          floorCut: true,
         })),
         frame,
       ),
@@ -432,9 +464,10 @@ export function buildChair(): Object3D {
   const [frontL, rearL, frontR, rearR] = legs;
 
   // Rails under the seat: rounded-rectangle sections, their ends sunk into the legs.
-  const railY = seatTop - t - 0.024;
+  // Ends stop square inside the legs (no rounded end), and the rail's top stays under the leg tops.
+  const railY = seatTop - t - 0.025;
   const rail = (a: Vector3, b: Vector3) =>
-    chair.add(part("frame", sweep([a, b], { radius: () => 0.011, aspect: 2, squareness: 4.5, fillet: 0.003, up: new Vector3(0, 1, 0), radial: 40, segments: 8 }), frame));
+    chair.add(part("frame", sweep([a, b], { radius: () => 0.0095, aspect: 1.5, squareness: 4.5, fillet: 0, up: new Vector3(0, 1, 0), radial: 40, segments: 8 }), frame));
   const at = (leg: Vector3[], y: number) => atHeight(leg[0].y > leg[leg.length - 1].y ? [...leg].reverse() : leg, y);
   rail(at(frontL, railY), at(frontR, railY));
   rail(at(rearL, railY), at(rearR, railY));
@@ -442,8 +475,13 @@ export function buildChair(): Object3D {
   rail(at(frontR, railY), at(rearR, railY));
 
   // Stretchers: round, slimmer, low on the sides and a little higher at the back.
-  const stretcher = (a: Vector3, b: Vector3) =>
-    chair.add(part("frame", sweep([a, b], { radius: () => 0.0085, fillet: 0.002, segments: 8 }), frame));
+  // Each end stops 4 mm short of the leg's axis with a flat end, so nothing shows on the far side of the leg.
+  const stretcher = (a: Vector3, b: Vector3) => {
+    const dir = new Vector3().subVectors(b, a).normalize();
+    const from = a.clone().addScaledVector(dir, 0.004);
+    const to = b.clone().addScaledVector(dir, -0.004);
+    chair.add(part("frame", sweep([from, to], { radius: () => 0.0085, fillet: 0, segments: 8 }), frame));
+  };
   stretcher(at(frontL, 0.165), at(rearL, 0.165));
   stretcher(at(frontR, 0.165), at(rearR, 0.165));
   stretcher(at(rearL, 0.21), at(rearR, 0.21));
@@ -536,7 +574,7 @@ export function buildStool(): Object3D {
     const foot = dir.clone().multiplyScalar(footR + 0.002).setY(-0.012);
     const mid = tip.clone().lerp(foot, 0.5);
     legTops.push(tip);
-    stool.add(part("frame", flatFoot(sweep([foot, mid, tip], { radius: (u) => 0.0125 + 0.0045 * u, fillet: 0.004, segments: 40 })), legMat));
+    stool.add(part("frame", flatFoot(sweep([foot, mid, tip], { radius: (u) => 0.0125 + 0.0045 * u, fillet: 0.004, segments: 40, floorCut: true })), legMat));
     // End grain on top, flush with the dished surface, with a thin pale ash wedge across it.
     const surface = topAt(topR) + 0.0004;
     const disc = part("endgrain", new CircleGeometry(0.0168, 40), endGrain);
@@ -552,8 +590,10 @@ export function buildStool(): Object3D {
     w.scale.set(0.0165, 0.0013, 1);
     stool.add(w);
   });
-  // Footring through the legs.
-  const ringRadius = topR + (footR - topR) * (1 - ringY / (top - 0.01));
+  // The ring sits against the outside of the legs (touching, not through them).
+  const legAxis = topR + (footR - topR) * (1 - ringY / (top - 0.01));
+  const legRadiusAtRing = 0.0125 + 0.0045 * (ringY / (top - 0.01));
+  const ringRadius = legAxis + legRadiusAtRing + 0.0075 - 0.0015;
   const ring = part("ring", new TorusGeometry(ringRadius, 0.0075, 24, 160), ringMat);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = ringY;

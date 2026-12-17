@@ -42,7 +42,7 @@ export interface ProductsTurntableFinish {
   poster: string;
   /** Optional: the price in this finish, when it differs from the product's. */
   price?: ReactNode;
-  /** The model's parts in this finish, by mesh name: `{ shell: { color: "#d8a03a" }, frame: { … } }`. */
+  /** The model's parts in this finish, by mesh (or material) name: `{ shell: { color: "#d8a03a" }, frame: { … } }`. */
   parts: Record<string, ProductsTurntablePart>;
 }
 
@@ -93,7 +93,7 @@ const INTRO = "col-span-full mt-4 max-w-[40em] text-pretty type-lead text-fg lg:
 const LIST = "col-span-full mt-10 grid grid-cols-1 gap-[var(--grid-gutter)] md:mt-16";
 const LIST_COLS: Record<number, string> = { 1: "", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" };
 /** A panel: from lg as tall as the screen allows (never past 56rem), the stage over its foot. */
-const PANEL = "relative isolate flex flex-col overflow-clip rounded-[var(--radius-surface)] lg:h-[min(calc(100svh_-_4rem),56rem)] lg:min-h-[36rem]";
+const PANEL = "relative isolate flex flex-col overflow-clip rounded-[var(--radius-surface)] lg:h-[min(calc(100svh_-_8rem),50rem)] lg:min-h-[32rem]";
 const GROUNDS: Record<NonNullable<ProductsTurntableItem["ground"]>, string> = {
   neutral: "bg-[color-mix(in_srgb,var(--color-text-primary)_9%,var(--color-background-body))]",
   1: "bg-[color-mix(in_srgb,var(--color-chart-categorical-1)_30%,var(--color-background-body))]",
@@ -102,16 +102,18 @@ const GROUNDS: Record<NonNullable<ProductsTurntableItem["ground"]>, string> = {
   4: "bg-[color-mix(in_srgb,var(--color-chart-categorical-4)_34%,var(--color-background-body))]",
   5: "bg-[color-mix(in_srgb,var(--color-chart-categorical-5)_26%,var(--color-background-body))]",
 };
-/** The stage: square on phones, 4:3 on tablets, the panel's height above the foot from lg. */
-const STAGE = "relative aspect-square w-full md:aspect-[4/3] lg:aspect-auto lg:min-h-0 lg:flex-1";
+/** The stage: the product's frame (square on phones, 4:3 on tablets, the panel's height above the foot from lg), then a
+ * row of its own for the turn buttons, so they never sit on the product. */
+const STAGE = "flex w-full flex-col lg:min-h-0 lg:flex-1";
+const FRAME = "relative aspect-square w-full md:aspect-[4/3] lg:aspect-auto lg:min-h-0 lg:flex-1";
+const CONTROLS = "flex h-14 items-center justify-end gap-3 px-4 md:px-6";
 const LAYER = "absolute inset-0 size-full";
 /** The drag surface: page scroll stays vertical on touch (pan-y), so a finger on the product never traps the page. */
 const SURFACE =
   "absolute inset-0 z-10 touch-pan-y select-none rounded-[var(--radius-surface)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus-ring)] data-[ready]:cursor-grab data-[dragging]:cursor-grabbing";
-const TURN_BUTTONS = "absolute right-4 bottom-4 z-20 flex gap-2 md:right-6 md:bottom-6";
-/** The foot: the finish choice, then name and price on one line with the actions. */
-const FOOT = "flex flex-col gap-5 px-6 pt-2 pb-6 md:px-8 md:pb-8";
-const FOOT_LINE = "flex flex-wrap items-end justify-between gap-x-6 gap-y-4";
+const TURN_BUTTONS = "flex gap-2";
+/** The foot: name and price, the finish choice and the actions on one line where they fit (from lg), wrapping below. */
+const FOOT = "flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-6 pt-1 pb-6 md:px-8 md:pb-8 lg:px-6 lg:pb-6 xl:px-8";
 const NAME = "type-label text-muted";
 const PRICE = "mt-1 type-heading-3 text-fg tabular-nums";
 const FINISH_LABEL = "type-label text-muted";
@@ -135,9 +137,9 @@ function turnText(deg: number) {
 
 /** Camera: vertical field of view (degrees), and the tilt range: never below the floor, never upside down. */
 const FOV = 26;
-const TILT_REST = 12;
-const TILT_MIN = 3;
-const TILT_MAX = 38;
+const TILT_REST = 20;
+const TILT_MIN = 4;
+const TILT_MAX = 55;
 
 interface Stage {
   setFinish: (parts: Record<string, ProductsTurntablePart>, duration: number) => void;
@@ -171,6 +173,7 @@ async function createStage(
     DataTexture,
     PMREMGenerator,
     DirectionalLight,
+    HemisphereLight,
     Color,
     Vector3,
     BackSide,
@@ -240,12 +243,14 @@ async function createStage(
     }
   });
   const height = maxY - minY;
-  const half = (Math.max(reach, height / 2) * 1.16) / zoom;
-  const target = new Vector3(0, height * 0.47, 0);
+  const half = (Math.max(reach, height / 2) * 1.2) / zoom;
+  const target = new Vector3(0, height * 0.5, 0);
   const distance = half / Math.tan((FOV * Math.PI) / 360) + reach * 0.6;
 
   /* Soft studio light: an environment of a grey room with round softboxes, blurred, plus one gentle key light. */
-  const pmrem = new PMREMGenerator(renderer);
+  let pmrem = new PMREMGenerator(renderer);
+  // After a lost context the old GPU objects are gone: drop them rather than delete them (WebKit warns on delete).
+  let restoring = false;
   let environment: ReturnType<typeof pmrem.fromScene> | null = null;
   const buildEnvironment = () => {
     const room = new Scene();
@@ -270,7 +275,7 @@ async function createStage(
     softbox(-5, 6, 5, 2.6, 4.5);
     softbox(6.5, 3, 3.5, 2.2, 2.2);
     softbox(0, 5, -7, 2.4, 2.6);
-    environment?.dispose();
+    if (!restoring) environment?.dispose();
     environment = pmrem.fromScene(room, 0.045);
     scene.environment = environment.texture;
     room.traverse((node) => {
@@ -282,12 +287,12 @@ async function createStage(
     box.dispose();
   };
   buildEnvironment();
-  scene.environmentIntensity = 0.8;
+  scene.environmentIntensity = 0.55;
   // The key light, up and to the front left, casts a soft shadow on the product itself and back-right across the floor.
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = VSMShadowMap;
-  const key = new DirectionalLight(0xffffff, 1.1);
-  key.position.set(-1.2, 4.2, 1.7).normalize().multiplyScalar(height * 4);
+  const key = new DirectionalLight(0xffffff, 1.7);
+  key.position.set(-2, 3.2, 2.2).normalize().multiplyScalar(height * 4);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.radius = 10;
@@ -297,6 +302,16 @@ async function createStage(
   Object.assign(key.shadow.camera, { left: -box, right: box, top: box, bottom: -box, near: 0.01, far: height * 8 });
   key.shadow.camera.updateProjectionMatrix();
   scene.add(key);
+  // A low fill from the front right keeps each finish's own hue in shade, a rim from behind gives every round leg a
+  // lit edge against the ground, and a faint sky-and-floor light lifts the undersides. None casts a shadow.
+  const fill = new DirectionalLight(0xffffff, 0.55);
+  fill.position.set(2.6, 1.1, 1.6);
+  scene.add(fill);
+  const rim = new DirectionalLight(0xffffff, 1.0);
+  rim.position.set(1.2, 2.2, -3);
+  scene.add(rim);
+  const bounce = new HemisphereLight(0xffffff, 0xd8d2c8, 0.45);
+  scene.add(bounce);
   model.traverse((node) => {
     node.castShadow = true;
     node.receiveShadow = true;
@@ -398,8 +413,10 @@ async function createStage(
     for (const s of shadows) {
       turntable.remove(s);
       const material = s.material as InstanceType<typeof MeshBasicMaterial>;
-      material.alphaMap?.dispose();
-      material.dispose();
+      if (!restoring) {
+        material.alphaMap?.dispose();
+        material.dispose();
+      }
     }
     shadows.length = 0;
     const layers: [number, number, number][] = [
@@ -420,25 +437,31 @@ async function createStage(
   };
   layShadows();
 
-  /* Finishes: tween each named part's material toward the finish. Materials are found by mesh name. */
-  type Standard = { color: InstanceType<typeof Color>; roughness?: number; metalness?: number };
-  const byPart = new Map<string, Set<Standard>>();
+  /*
+   * Finishes: tween each named part's materials toward the finish. A part is every mesh with that name, or that name
+   * plus three's "_1", "_2" (GLTFLoader makes repeated names unique that way), or whose material has that name.
+   */
+  type Standard = { color: InstanceType<typeof Color>; roughness?: number; metalness?: number; name: string };
+  const surfaces: { mesh: string; material: Standard }[] = [];
   model.traverse((node) => {
     const mesh = node as InstanceType<typeof Mesh>;
-    if (!mesh.isMesh || !mesh.name) return;
+    if (!mesh.isMesh) return;
     const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const material of list) {
-      if (!("color" in material)) continue;
-      if (!byPart.has(mesh.name)) byPart.set(mesh.name, new Set());
-      byPart.get(mesh.name)!.add(material as unknown as Standard);
-    }
+    for (const material of list) if ("color" in material) surfaces.push({ mesh: mesh.name, material: material as unknown as Standard });
   });
+  const partOf = (name: string) => {
+    const found = new Set<Standard>();
+    for (const { mesh, material } of surfaces) {
+      if (mesh === name || (mesh.startsWith(`${name}_`) && /^\d+$/.test(mesh.slice(name.length + 1))) || material.name === name) found.add(material);
+    }
+    return found;
+  };
   let fade: AnimationPlaybackControls | null = null;
   const setFinish = (parts: Record<string, ProductsTurntablePart>, duration: number) => {
     fade?.stop();
     const tweens: { m: Standard; from: [InstanceType<typeof Color>, number | undefined, number | undefined]; to: [InstanceType<typeof Color>, number | undefined, number | undefined] }[] = [];
     for (const [name, look] of Object.entries(parts)) {
-      for (const m of byPart.get(name) ?? []) {
+      for (const m of partOf(name)) {
         tweens.push({
           m,
           from: [m.color.clone(), m.roughness, m.metalness],
@@ -510,8 +533,11 @@ async function createStage(
   };
   const onRestored = () => {
     lost = false;
+    restoring = true;
+    pmrem = new PMREMGenerator(renderer);
     buildEnvironment();
     layShadows();
+    restoring = false;
     first = true;
     canvas.classList.add("opacity-0");
     requestRender();
@@ -818,52 +844,69 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
   return (
     <li className={cn(PANEL, GROUNDS[product.ground ?? "neutral"])} data-slot="product">
       <div ref={stageRef} className={STAGE} data-slot="stage">
-        {/* The poster: the same view, same size and place as the 3D frame, so the swap doesn't move anything. */}
-        <img
-          src={finish.poster}
-          alt={ready ? "" : `${product.name} in ${finish.name}. ${product.description}`}
-          aria-hidden={ready ? true : undefined}
-          className={cn(LAYER, "object-contain transition-opacity duration-200", ready ? "opacity-0" : "opacity-100")}
-          decoding="async"
-          draggable={false}
-        />
-        <div ref={hostRef} className={LAYER} />
-        {/* WMDS-GAP: no 3D viewer or rotary slider. The drag surface is the slider (role, value text, keys). */}
-        <div
-          ref={surfaceRef}
-          className={SURFACE}
-          data-ready={ready ? "" : undefined}
-          data-dragging={dragging ? "" : undefined}
-          // Only a working 3D view is a control; the poster is a picture.
-          role={ready ? "slider" : undefined}
-          tabIndex={ready ? 0 : undefined}
-          aria-label={ready ? `${product.name}, ${finish.name}: turn to see every side` : undefined}
-          aria-describedby={ready ? hintId : undefined}
-          aria-valuemin={ready ? 0 : undefined}
-          aria-valuemax={ready ? 359 : undefined}
-          aria-orientation={ready ? "horizontal" : undefined}
-          onKeyDown={ready ? onKeyDown : undefined}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onPointerEnter={placeBadge}
-          onPointerLeave={() => setBadge(false)}
-        />
-        <p id={hintId} className="sr-only">
-          {`${product.description}. Drag, or use the left and right arrow keys to turn it, up and down to tilt, Home to reset.`}
-        </p>
-        {ready ? <DragBadge x={badgeX} y={badgeY} shown={badge} /> : null}
-        {ready ? (
-          // The same turn with a single press (WCAG 2.5.7): 44px WMDS IconButtons.
-          <div ref={buttonsRef} className={TURN_BUTTONS} data-slot="turn">
-            <IconButton size="md" role="outline" aria-label={`Turn the ${product.name} left`} icon={<TurnGlyph flip />} onClick={() => turnBy(-45)} />
-            <IconButton size="md" role="outline" aria-label={`Turn the ${product.name} right`} icon={<TurnGlyph />} onClick={() => turnBy(45)} />
-          </div>
-        ) : null}
+        <div className={FRAME} data-slot="frame">
+          {/* The poster: the same view, same size and place as the 3D frame, so the swap doesn't move anything. */}
+          <img
+            src={finish.poster}
+            alt={ready ? "" : `${product.name} in ${finish.name}. ${product.description}`}
+            aria-hidden={ready ? true : undefined}
+            className={cn(LAYER, "object-contain transition-opacity duration-200", ready ? "opacity-0" : "opacity-100")}
+            decoding="async"
+            draggable={false}
+          />
+          <div ref={hostRef} className={LAYER} />
+          {/* WMDS-GAP: no 3D viewer or rotary slider. The drag surface is the slider (role, value text, keys). */}
+          <div
+            ref={surfaceRef}
+            className={SURFACE}
+            data-ready={ready ? "" : undefined}
+            data-dragging={dragging ? "" : undefined}
+            // Only a working 3D view is a control; the poster is a picture.
+            role={ready ? "slider" : undefined}
+            tabIndex={ready ? 0 : undefined}
+            aria-label={ready ? `${product.name}, ${finish.name}: turn to see every side` : undefined}
+            aria-describedby={ready ? hintId : undefined}
+            aria-valuemin={ready ? 0 : undefined}
+            aria-valuemax={ready ? 359 : undefined}
+            aria-orientation={ready ? "horizontal" : undefined}
+            onKeyDown={ready ? onKeyDown : undefined}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onPointerEnter={placeBadge}
+            onPointerLeave={() => setBadge(false)}
+          />
+          <p id={hintId} className="sr-only">
+            {`${product.description}. Drag, or use the left and right arrow keys to turn it, up and down to tilt, Home to reset.`}
+          </p>
+          {ready ? <DragBadge x={badgeX} y={badgeY} shown={badge} /> : null}
+        </div>
+        <div className={CONTROLS} data-slot="controls">
+          {ready ? (
+            <>
+              <p className="type-label text-muted" aria-hidden="true">
+                Drag to turn
+              </p>
+              {/* The same turn with a single press (WCAG 2.5.7): 44px WMDS IconButtons, in their own row. */}
+              <div ref={buttonsRef} className={TURN_BUTTONS} data-slot="turn">
+                <IconButton size="md" role="outline" aria-label={`Turn the ${product.name} left`} icon={<TurnGlyph flip />} onClick={() => turnBy(-45)} />
+                <IconButton size="md" role="outline" aria-label={`Turn the ${product.name} right`} icon={<TurnGlyph />} onClick={() => turnBy(45)} />
+              </div>
+            </>
+          ) : null}
+        </div>
       </div>
 
       <div className={FOOT} data-slot="foot">
+        <div className="min-w-0">
+          <h3 id={nameId} className={NAME} data-slot="name">
+            {product.name}
+          </h3>
+          <p className={PRICE} data-slot="price">
+            {finish.price ?? product.price}
+          </p>
+        </div>
         <div data-slot="finishes">
           <p id={finishId_} className={FINISH_LABEL}>
             {finishLabel}: <span className="text-fg">{finish.name}</span>
@@ -899,18 +942,8 @@ function Panel({ product, finishLabel }: { product: ProductsTurntableItem; finis
           </div>
         </div>
 
-        <div className={FOOT_LINE}>
-          <div className="min-w-0">
-            <h3 id={nameId} className={NAME} data-slot="name">
-              {product.name}
-            </h3>
-            <p className={PRICE} data-slot="price">
-              {finish.price ?? product.price}
-            </p>
-          </div>
-          <div className={ACTIONS} data-slot="actions">
-            {product.actions}
-          </div>
+        <div className={ACTIONS} data-slot="actions">
+          {product.actions}
         </div>
         <p className="sr-only" aria-live="polite">
           {announcement}

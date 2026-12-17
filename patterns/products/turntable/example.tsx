@@ -56,14 +56,14 @@ const stool: ProductsTurntableItem = {
   finishes: [
     {
       id: "smoked-brass",
-      name: "Smoked oak, brass ring",
+      name: "Smoked oak, brass",
       swatch: `linear-gradient(135deg, ${smoked} 55%, ${brass} 55%)`,
       poster: poster("perch-smoked"),
       parts: { seat: { color: smoked, roughness: 0.5 }, frame: { color: smoked, roughness: 0.5 }, endgrain: { color: "#583b29" }, ring: { color: brass, roughness: 0.3, metalness: 1 } },
     },
     {
       id: "ash-steel",
-      name: "Natural ash, black steel",
+      name: "Natural ash, steel",
       swatch: `linear-gradient(135deg, ${ash} 55%, ${steel} 55%)`,
       price: "$260",
       poster: poster("perch-ash"),
@@ -71,7 +71,7 @@ const stool: ProductsTurntableItem = {
     },
     {
       id: "ink-brass",
-      name: "Ink-black ash, brass ring",
+      name: "Ink-black, brass",
       swatch: `linear-gradient(135deg, ${ink} 55%, ${brass} 55%)`,
       poster: poster("perch-ink"),
       parts: { seat: { color: ink, roughness: 0.48 }, frame: { color: ink, roughness: 0.48 }, endgrain: { color: "#2a2724" }, ring: { color: brass, roughness: 0.3, metalness: 1 } },
