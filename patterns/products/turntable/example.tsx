@@ -19,7 +19,7 @@ const poster = (name: string) => `${base}examples/turntable/${name}.webp`;
 
 /* Wood colours multiply a greyscale grain, so they read a little darker on the model than in the swatch. */
 const ochre = "#dfa62a";
-const ash = "#e6cfa6";
+const ash = "#efcf9c";
 const smoked = "#6e4b33";
 const ink = "#34312d";
 const brass = "#c9a063";
