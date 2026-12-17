@@ -1,6 +1,6 @@
 # Products — Turntable
 
-status: draft
+status: approved
 
 After Noho's products section (details.so, https://details.so/inspo/noho-5e2536): two products side by side, each standing in its own tall panel on a quiet ground; drag one and it turns in real 3D, let go and it glides to rest; swatches recolour the real object; name, price and actions along the panel's foot. The swatches follow Everyday (https://details.so/inspo/everyday-b5d131): the chosen one widens and the finish is named in words. Nothing copied but the structure and the feel: no code, models, pictures or copy.
 **File:** `ProductsTurntable.tsx` (copy it). **Example:** `example.tsx`, a made-up two-person furniture workshop (Underhill) with a bent-ply dining chair and a turned counter stool. Both are built in code (`example-models.ts`), so there's no download and no licence question; the posters in `gallery/public/examples/turntable/` are renders of those models.
