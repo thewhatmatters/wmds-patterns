@@ -33,12 +33,17 @@ describe.each(folders)("patterns/%s", (folder) => {
   });
 
   it("imports only @thewhatmatters/wmds, React, Motion and its own files", () => {
-    for (const file of files.filter((name) => name.endsWith(".tsx"))) {
+    for (const file of files.filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
-      for (const [, from] of source.matchAll(/from "([^"]+)"/g)) {
+      // three (MIT) only where the 3D is the product (Products — Turntable, 2026-12-16), and only as types or behind a
+      // dynamic import, so it is never in a page's first bundle.
+      const threeAllowed = folder === "products/turntable";
+      for (const [statement, from] of source.matchAll(/^import\s[^;]*?from "([^"]+)"/gm)) {
+        if (from === "three" && threeAllowed && (/^import type\s/.test(statement) || file.startsWith("example-"))) continue;
         // Motion (motion.dev) is a WMDS peer, so patterns may use it for motion (Randy, 2026-10-29).
         expect(from, `${folder}/${file}`).toMatch(/^(@thewhatmatters\/wmds|react|motion\/react$|\.\/)/);
       }
+      if (!threeAllowed) expect(source, `${folder}/${file}: three`).not.toMatch(/import\("three"\)/);
     }
   });
 
@@ -251,7 +256,19 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
-      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>]<a [^>]*href="[^"]+"[\s\S]*?<h3[\s>]/);
+      if (/data-pattern="products-turntable"/.test(html)) {
+        // A turntable: each product a list item with its h3, a labelled group of native radios for its finishes, an
+        // action that goes somewhere, and a poster with alt text in the server render (no WebGL control before load).
+        expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*?<h3[\s>]/);
+        expect(html).toMatch(/role="radiogroup"[^>]*aria-labelledby="[^"]+"/);
+        expect(html).toMatch(/<input[^>]*type="radio"/);
+        expect(html).toMatch(/data-slot="actions"[\s\S]*?<a [^>]*href="[^"]+"/);
+        expect(html).toMatch(/<img[^>]*alt="[^"]+"/);
+        expect(html).not.toMatch(/role="slider"/);
+        expect(html).toMatch(/aria-live="polite"/);
+      } else {
+        expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>]<a [^>]*href="[^"]+"[\s\S]*?<h3[\s>]/);
+      }
     } else if (mod.meta.type === "Showcase") {
       // A showcase section: one h2, no h1 and no nav; its control is labelled, and what it changes is read out
       // (a polite live region), with only the picture on screen exposed to screen readers.
