@@ -1,6 +1,6 @@
 ---
 name: wmds-patterns
-description: Page patterns built on WMDS (@thewhatmatters/wmds) to copy and adapt. Use whenever building or editing a landing page, marketing site, hero, footer, content box, feature section or any web page section with WMDS. Read the index, open only the pattern that fits, copy its code into the app and adapt it to the request.
+description: Page patterns built on WMDS (@thewhatmatters/wmds) to copy and adapt. Use whenever building or editing a landing page, marketing site, hero, footer, content box, feature section or any web page section with WMDS. Also use when building UI and asking what to use for a job (a date picker, combobox, toast, data table, carousel, command menu, chart, drag and drop, forms and validation, animation): picker.md answers WMDS component first, then pattern, then a WMDS gap, then a new library. Read the index, open only the pattern that fits, copy its code into the app and adapt it to the request.
 ---
 
 # WMDS patterns
@@ -15,6 +15,15 @@ A pattern is a **starting point**: a page section composed from WMDS parts, in t
 4. The app needs `@thewhatmatters/wmds` and its styles (`import "@thewhatmatters/wmds/styles.css"`), and its Tailwind must scan the copied file.
 5. Fill the slots. Leave optional slots empty rather than inventing content. **Never add a second nav:** if the page has a nav, leave the pattern's `nav` slot empty.
 6. Brand differences go through WMDS knobs (brand.css), not per-component class overrides.
+
+## What do I use for X?
+
+For any UI job (a date picker, a combobox, a toast, a data table, a chart, drag and drop, forms, animation), look it up in [`picker.md`](picker.md), in this order:
+
+1. a WMDS component that does the job;
+2. a pattern here that does the job;
+3. otherwise it's a WMDS gap: tell Randy and name the library WMDS already uses for that job; don't hand-build a one-off in the app;
+4. a new library only as a last resort, with the reason, and Randy's yes.
 
 ## Index
 
