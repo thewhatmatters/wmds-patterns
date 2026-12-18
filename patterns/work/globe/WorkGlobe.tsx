@@ -724,6 +724,8 @@ export function WorkGlobe({
   const hoveredRef = useRef(hovered);
   hoveredRef.current = hovered;
   const draggingRef = useRef(false);
+  /** The arrival settle runs once, not again after a lost context comes back. */
+  const settled = useRef(false);
 
   /* Each frame: move every marker to its place and hide those behind the globe or below the stage's foot. */
   const place = useCallback((globe: Globe) => {
@@ -781,7 +783,8 @@ export function WorkGlobe({
             if (cancelled) return;
             setStatus("ready");
             // One short settle on arrival: the globe comes to rest from a few degrees east. None with reduced motion.
-            if (!reduceRef.current) {
+            if (!reduceRef.current && !settled.current) {
+              settled.current = true;
               turn.set(view.lng + 14);
               moves.current.push(animate(turn, view.lng, { type: "spring", duration: 1.1, bounce: 0 }));
             }
