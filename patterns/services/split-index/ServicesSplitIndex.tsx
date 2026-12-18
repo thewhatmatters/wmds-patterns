@@ -136,7 +136,7 @@ export function ServicesSplitIndex({
           </div>
 
           <div className={listCellClasses}>
-            <Accordion variant="plain" flush>
+            <Accordion variant="plain" flush headingLevel={3}>
               {services.map((service, index) => (
                 <Accordion.Item
                   key={index}

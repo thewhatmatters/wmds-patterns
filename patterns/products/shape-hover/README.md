@@ -66,7 +66,7 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library. Tran
 
 ## WMDS
 
-Checked against WMDS 0.4.50 (`npm run check`). Uses `Band`, `TextLink` (example).
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`, `TextLink` (example).
 
 - **WMDS-GAP: no media tile.** The tile is a plain rounded box (WMDS radius, the text colour at 4%); a WMDS media frame (ratio, crop or contain, radius, loading fill) would serve this and four other patterns.
 - **WMDS-GAP: no tint fill token.** The soft fill is `color-mix` of a chart colour into the page colour, written out per tint; a WMDS `--color-chart-categorical-N-muted` set (light and dark) would replace it and match Badge and Card tints.

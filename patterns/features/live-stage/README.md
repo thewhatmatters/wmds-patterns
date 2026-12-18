@@ -94,7 +94,7 @@ Desktop: heading on columns 1–7, intro on 9–12; stage on columns 1–7, list
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.54** (npm): `Band`, `Card`, `TextLink`; the example adds `Button`, `PriceList`, `SegmentedControl` and the WMDS colour pairs (`data-theme="soft"` Oat, `data-tone="field"` Slate, `data-theme="dark"` Rye). Navy (`data-tone="inverse"`) was dropped from the swatches because it is the stage's own ground, so the window's edge would vanish against it. The check's Features rule now accepts a numbered list (`ol`) and requires a `data-slot="stage"` to be hidden and inert.
+Built on **@thewhatmatters/wmds 0.4.54** (npm): `Band`, `Card`, `TextLink`; the example adds `Button`, `PriceList`, `SegmentedControl` and the WMDS colour pairs (`data-theme="soft"` Oat, `data-tone="field"` Slate, `data-theme="dark"` Rye). Navy (`data-tone="inverse"`) was dropped from the swatches because it is the stage's own ground, so the window's edge would vanish against it. The check's Features rule now accepts a numbered list (`ol`) and requires a `data-slot="stage"` to be hidden and inert. Checked against WMDS 0.6.2 (`npm run check`).
 
 Measured text contrast in the example's page, per colour, the same in light and dark because the page is drawn in the light palette (lowest pairing first): Oat 6.5:1 (muted labels); Slate 8.9:1; Rye 5.1:1 (the button), 8.2:1 muted labels. The window's edge is the `border-emphasized` hairline and the light browser bar, clear on the navy ground at every swatch.
 

@@ -69,6 +69,7 @@ Full width; section padding 48 / 64 top and bottom (phone / tablet and up); eyeb
 ## WMDS
 
 - Built on **@thewhatmatters/wmds 0.4.28** (npm): `InlinePill` and `useInlinePillsPopIn` were added to WMDS for this pattern (Randy, 2026-10-27). No gap left.
+- Checked against WMDS 0.6.2 (`npm run check`).
 
 **Alignment (Headings H8):** left-aligned on phones, where the centred sentence would run past 2 lines; centred from tablet up (2 lines). The CTA row follows it.
 

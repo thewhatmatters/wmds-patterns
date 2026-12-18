@@ -67,7 +67,7 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library. Tran
 
 ## WMDS
 
-Checked against WMDS 0.4.50 (`npm run check`). Uses `Band`.
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`.
 
 - **WMDS-GAP: no full-bleed child in a Band.** Band always holds its content in the page grid (80rem max). The zoom's track has to reach the screen's edges, so it sits outside the Band and can't take the band's tone. A `bleed` slot (or a full-width child option) on Band would fix it.
 - **WMDS-GAP: no media tile.** Each picture sits in a plain rounded box (WMDS radius, the text colour at 4% behind it while it loads). A WMDS media frame (ratio, crop, radius, loading fill) would serve this, the bento, the case sheet and the work patterns alike.

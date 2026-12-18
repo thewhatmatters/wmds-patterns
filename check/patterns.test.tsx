@@ -22,6 +22,27 @@ const folders = readdirSync(patternsDir).flatMap((type) =>
   readdirSync(join(patternsDir, type)).map((variant) => `${type}/${variant}`),
 );
 
+const voidTags = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+
+/** The opening tag of each h1 / h2 that is centred on phones: a bare `text-center` on it or on an ancestor. */
+function centredHeadings(html: string): string[] {
+  const bare = /class="[^"]*(?<![:\w-])text-center\b/;
+  const stack: { tag: string; centred: boolean }[] = [];
+  const found: string[] = [];
+  for (const match of html.matchAll(/<(\/?)([a-z][a-z0-9-]*)\b[^>]*?(\/?)>/g)) {
+    const [whole, closing, tag, selfClosing] = match;
+    if (closing) {
+      const at = stack.map((open) => open.tag).lastIndexOf(tag);
+      if (at !== -1) stack.length = at;
+      continue;
+    }
+    const centred = bare.test(whole) || (stack.at(-1)?.centred ?? false);
+    if ((tag === "h1" || tag === "h2") && centred) found.push(whole);
+    if (!selfClosing && !voidTags.has(tag)) stack.push({ tag, centred });
+  }
+  return found;
+}
+
 describe.each(folders)("patterns/%s", (folder) => {
   const dir = join(patternsDir, folder);
   const files = readdirSync(dir);
@@ -499,8 +520,10 @@ describe.each(folders)("patterns/%s", (folder) => {
     // H8: a heading is centred on phones (a bare `text-center`, not `md:text-center`) only in patterns
     // measured to stay within 2 lines at 390 (2026-10-28). Others left-align below md.
     const centredOnPhones = ["footer/over-image", "testimonial/tilted-cards", "stats/pinned-counter", "notfound/particles"]; // stats: the centred text is the figure, not the h2 (left-aligned)
+    // Only the heading's own classes and its ancestors' count: those are what centre it. WMDS components inside the
+    // section may carry `text-center` themselves (Chip does from WMDS 0.6.0) without centring any heading.
     if (/<h[12][\s>]/.test(html) && !centredOnPhones.includes(folder)) {
-      expect(html, `${folder}: heading centred on phones`).not.toMatch(/class="[^"]*(?<![:\w-])text-center\b/);
+      expect(centredHeadings(html), `${folder}: heading centred on phones`).toEqual([]);
     }
   });
 });

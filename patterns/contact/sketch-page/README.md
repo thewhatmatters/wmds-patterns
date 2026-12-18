@@ -50,5 +50,5 @@ import { ContactSketchPage } from "./ContactSketchPage";
 
 ## Notes
 
-- Checked against **@thewhatmatters/wmds 0.4.35** (`IntakeHoneypot` shipped there).
+- Checked against **@thewhatmatters/wmds 0.6.2** (`IntakeHoneypot` shipped in 0.4.35).
 - Uses WMDS base colours only. The failure message is a plain `role="alert"` block until WMDS has an inline alert (gap #51).

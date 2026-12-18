@@ -78,7 +78,7 @@ Full width; Band `md` spacing (48 top and bottom); header → first group 64 / 8
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`, `Accordion`; the example adds `Button` and `TextLink`. No Motion, no new library.
+Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`, `Accordion`; the example adds `Button` and `TextLink`. No Motion, no new library. Checked against WMDS 0.6.2 (`npm run check`); each question is an `h4` under its group's `h3` (Accordion `headingLevel`, new in 0.4.55), so screen readers can move between questions by heading.
 
 - **Check change:** `npm run check` has a rule for the new FAQ type (one h2, an h3 per group, no h1, no nav; every question a button with `aria-expanded` and its answer in the HTML; one unique address per question).
 - **WMDS-GAP: an Accordion label can't wrap.** `Accordion.Item` sets its label on one line in a fixed 44px row and cuts the rest with an ellipsis. At 390 a question has about 290px, roughly 34 characters at this size; a longer one loses its end, which an FAQ can't afford. The example's questions are written to fit down to 320. Fixed on the WMDS branch `lead-engineer/accordion-label-wrap` (not released): plain labels wrap, the row grows, and the number and chevron stay on the first line. Until it ships, keep questions short and check them at 390.
