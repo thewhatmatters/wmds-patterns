@@ -113,7 +113,7 @@ const INTRO = "mt-4 max-w-[34em] text-pretty type-lead text-fg";
  * the 3D globe land in the same place.
  */
 const STAGE =
-  "relative col-span-full mt-8 border-b border-[var(--color-border-emphasized)] h-[min(26rem,calc(100svh_-_14rem))] min-h-[18rem] [container-type:size] md:h-[30rem] lg:row-start-1 lg:mt-0 lg:h-[min(calc(100svh_-_4rem),50rem)] lg:min-h-[38rem]";
+  "relative col-span-full mt-8 border-b border-[var(--color-border-emphasized)] h-[min(22rem,calc(100svh_-_14rem))] min-h-[16rem] [container-type:size] md:h-[30rem] lg:row-start-1 lg:mt-0 lg:h-[min(calc(100svh_-_4rem),50rem)] lg:min-h-[38rem]";
 /** The moving part of the stage: the globe and its markers shift toward the start together while a sheet is open. */
 const SHIFT = "absolute inset-0";
 /**
@@ -121,7 +121,7 @@ const SHIFT = "absolute inset-0";
  * its top a little down the stage, so the foot crops it near the middle. 3D and poster both read this box.
  */
 const SPHERE =
-  "pointer-events-none absolute top-[max(5.5rem,30cqh)] left-1/2 aspect-square w-[min(150cqw,175cqh)] -translate-x-1/2 md:top-[22cqh] md:w-[min(120cqw,190cqh)] lg:top-[30cqh] lg:left-[58%] lg:w-[min(84cqw,150cqh)]";
+  "pointer-events-none absolute top-[8cqh] left-1/2 aspect-square w-[min(150cqw,175cqh)] -translate-x-1/2 md:top-[22cqh] md:w-[min(120cqw,190cqh)] lg:top-[30cqh] lg:left-[58%] lg:w-[min(84cqw,150cqh)]";
 const LAYER = "absolute inset-0 size-full";
 /** The drag surface: page scroll stays vertical on touch (pan-y), so a finger on the globe never traps the page. */
 const SURFACE = "absolute inset-0 touch-pan-y select-none data-[ready]:cursor-grab data-[dragging]:cursor-grabbing";
@@ -748,8 +748,14 @@ export function WorkGlobe({
         const h = callout.offsetHeight;
         // Beside the marker on the end side, or the start side when there's no room; never over the marker.
         const right = p.x + 28 + w < width - 8;
-        const x = right ? p.x + 28 : p.x - 28 - w;
-        const y = Math.min(Math.max(8, p.y - h / 2), height - h - 8);
+        const left = p.x - 28 - w > 8;
+        let x = right ? p.x + 28 : p.x - 28 - w;
+        let y = Math.min(Math.max(8, p.y - h / 2), height - h - 8);
+        if (!right && !left) {
+          // Too narrow for either side (phones): above the marker, or below it near the top, kept inside the stage.
+          x = Math.min(Math.max(8, p.x - w / 2), width - w - 8);
+          y = p.y - 28 - h > 8 ? p.y - 28 - h : p.y + 28;
+        }
         callout.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         callout.style.opacity = "1";
       }
@@ -868,6 +874,12 @@ export function WorkGlobe({
     turnTo(p);
     history.replaceState(history.state, "", address(p));
     const stage = stageRef.current;
+    // Opened from the list below, the globe may be out of view: bring its foot to the bottom of the window first, so
+    // the turn happens where it can be seen (at once: the sheet's scroll lock would stop a smooth scroll).
+    if (stage && from === "row" && engine.current) {
+      const box = stage.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) stage.scrollIntoView({ block: "end", behavior: "instant" });
+    }
     const layout = engine.current?.layout();
     if (stage && layout && window.matchMedia("(min-width: 64rem)").matches) {
       // The sheet is 32rem wide from md: centre the globe in what's left of the window.
@@ -1106,8 +1118,8 @@ export function WorkGlobe({
                 Drag to turn
               </p>
               {/* The same turn with a single press (WCAG 2.5.7): 44px WMDS IconButtons. */}
-              <IconButton size="md" role="outline" aria-label="Turn the globe west" icon={<TurnGlyph flip />} onClick={() => turnBy(30)} />
-              <IconButton size="md" role="outline" aria-label="Turn the globe east" icon={<TurnGlyph />} onClick={() => turnBy(-30)} />
+              <IconButton size="md" role="outline" aria-label="Turn the globe left" icon={<TurnGlyph flip />} onClick={() => turnBy(30)} />
+              <IconButton size="md" role="outline" aria-label="Turn the globe right" icon={<TurnGlyph />} onClick={() => turnBy(-30)} />
             </div>
           ) : null}
           <p className="sr-only" aria-live="polite">
@@ -1155,14 +1167,6 @@ export function WorkGlobe({
           side="end"
           size="lg"
           title={project?.title}
-          headerStart={
-            project ? (
-              <span className="flex items-center gap-3">
-                <Badge size="sm">{categoryLabel(project.category)}</Badge>
-                <span className="type-label text-muted tabular-nums">{project.year}</span>
-              </span>
-            ) : null
-          }
           headerActions={
             shown.length > 1 && prev && next ? (
               // 36px buttons; on phones each has an invisible 44px hit area, 8px apart so they don't overlap (Links K6).
@@ -1175,7 +1179,11 @@ export function WorkGlobe({
         >
           {project ? (
             <article key={project.id} aria-label={project.title} className="flex flex-col gap-8 pb-4" data-slot="sheet">
-              <p className="type-body text-muted">{project.place}</p>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <Badge size="sm">{categoryLabel(project.category)}</Badge>
+                <span className="type-label text-muted tabular-nums">{project.year}</span>
+                <span className="type-label text-muted">{project.place}</span>
+              </p>
               <div className="-mt-4 aspect-[4/3] w-full overflow-hidden rounded-md [&>*]:size-full [&>img]:object-cover">{project.picture}</div>
               {project.facts?.length ? (
                 <DescriptionList layout="stacked">

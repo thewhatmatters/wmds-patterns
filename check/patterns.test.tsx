@@ -292,6 +292,15 @@ describe.each(folders)("patterns/%s", (folder) => {
       if (/data-pattern="work-pinned-index"/.test(html)) expect(html).toMatch(/<ol[\s>][\s\S]*?<li[\s>][\s\S]*?<a [^>]*href="#[^"]+"/);
       // A case sheet: each card's h3 holds the button that opens its case, named for the project.
       if (/data-pattern="work-case-sheet"/.test(html)) expect(html).toMatch(/<h3[^>]*><button[^>]*aria-haspopup="dialog"[^>]*aria-label="[^"]+: [^"]+"/);
+      // A globe: the list is the route without the globe (each h3 holds the button that opens its case), the poster
+      // carries alt text in the server render, no marker or turn button before the 3D loads, and a filter count is read
+      // out politely.
+      if (/data-pattern="work-globe"/.test(html)) {
+        expect(html).toMatch(/<h3[^>]*><button[^>]*type="button"[^>]*aria-haspopup="dialog"/);
+        expect(html).toMatch(/data-slot="stage"[\s\S]*?<img[^>]*alt="[^"]+"/);
+        expect(html).not.toMatch(/data-slot="turn"/);
+        expect(html).toMatch(/aria-live="polite"/);
+      }
     } else if (mod.meta.type === "Services") {
       // A services section sits further down the page: one h2 that names it, no h1 and no nav.
       expect(html).toMatch(/<section[^>]*aria-labelledby=/);
