@@ -103,8 +103,8 @@ export interface WorkGlobeProps {
 
 /* Every class is written out in full (never interpolated) so Tailwind sees it. */
 
-const HEADER = "relative z-10 col-span-full lg:col-span-5 lg:col-start-1 lg:row-start-1";
-const HEADING = "text-balance type-heading-1 text-fg";
+const HEADER = "relative z-10 col-span-full lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-start";
+const HEADING = "text-balance type-display-3 text-fg";
 const INTRO = "mt-4 max-w-[34em] text-pretty type-lead text-fg";
 /**
  * The stage: from lg it sits under the header in the same grid row and reaches the section's sides and foot (the

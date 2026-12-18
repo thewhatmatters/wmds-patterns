@@ -52,7 +52,7 @@ import { WorkGlobe } from "./WorkGlobe";
 
 | Prop | Kind | Notes |
 |---|---|---|
-| `heading` | ReactNode | The section's `h2` (WMDS `type-heading-1`) |
+| `heading` | ReactNode | The section's `h2` (WMDS `type-display-3`, as Work — Pinned Index) |
 | `eyebrow` | ReactNode | Optional: a short label above the heading |
 | `intro` | ReactNode | Optional: a sentence or two under the heading (`type-lead`); say the globe turns and the list works too |
 | `projects` | array | 6–9 reads best, in the list's order (below) |
