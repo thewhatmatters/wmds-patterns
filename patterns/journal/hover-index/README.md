@@ -65,6 +65,6 @@ Full width; Band `md` spacing (48 top and bottom); header → list 40 / 64 (phon
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.48** (npm, IndexList `columns="page"`, Item `tags` and `rowLink` new in 0.4.48): `Band`, `IndexList`, `Badge`; the example adds `Button`. Motion **13.5.1** (the WMDS peer).
+Built on **@thewhatmatters/wmds 0.4.48** (npm, IndexList `columns="page"`, Item `tags` and `rowLink` new in 0.4.48): `Band`, `IndexList`, `Badge`; the example adds `Button`. Motion **13.5.1** (the WMDS peer). Checked against WMDS 0.6.2 (`npm run check`).
 
 - **Check change:** `npm run check` has a rule for the new Journal type (one h2, every post title an `h3` link, no h1, no nav).

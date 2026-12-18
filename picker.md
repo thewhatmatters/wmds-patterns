@@ -11,11 +11,11 @@ Use this when you're building UI and need something for a job: a date picker, a 
 
 Plain web platform features come before any library for work that isn't UI: `Intl.DateTimeFormat` and `Intl.NumberFormat` for formatting, `URLSearchParams` for query state, the browser's built-in form checks (`required`, `type="email"`, `pattern`) for simple validation.
 
-**Versions.** The table describes WMDS **0.6.0**. This repo pins **0.4.54** (see `package.json`). Rows marked **needs WMDS 0.6.0** use a component that 0.4.54 doesn't have: an app on an older WMDS upgrades (WMDS's **upgrade-wmds** skill) rather than building a copy. Everything else works on 0.4.54.
+**Versions.** The table describes WMDS **0.6.2**, the version this repo pins (see `package.json`). An app on an older WMDS that needs a component it doesn't have upgrades (WMDS's **upgrade-wmds** skill) rather than building a copy. A row marked **needs WMDS x.y.z** names a component newer than the pin.
 
 ## Libraries WMDS already uses
 
-From WMDS 0.6.0's `package.json` and component source. These are the libraries a gap gets built on.
+From WMDS 0.6.2's `package.json` and component source. These are the libraries a gap gets built on.
 
 | Library | How WMDS has it | What WMDS uses it for |
 |---|---|---|
@@ -39,7 +39,7 @@ From WMDS 0.6.0's `package.json` and component source. These are the libraries a
 
 ## The table
 
-Every WMDS 0.6.0 component and every pattern appears at least once. `npm run check` fails when a component in the pinned WMDS is missing here, or when a component that isn't in the pin has no **needs WMDS** mark.
+Every WMDS 0.6.2 component and every pattern appears at least once. `npm run check` fails when a component in the pinned WMDS is missing here, or when a component that isn't in the pin has no **needs WMDS** mark.
 
 ### Actions and navigation
 
@@ -54,13 +54,13 @@ Every WMDS 0.6.0 component and every pattern appears at least once. `npm run che
 | A command menu (⌘K) | gap | Base UI Autocomplete, inside `Dialog` | WMDS has the parts (`Dialog`, `Combobox`, `Kbd`) but no command menu. Don't add cmdk |
 | A keyboard shortcut hint | `Kbd` | Own code | One keycap; compose several for a chord |
 | The marketing site header | `SiteNav`; `patterns/header/mobile-menu` (the default), `patterns/header/mega-menu` | Base UI NavigationMenu, Motion | Use the pattern; never two navs on a page |
-| A header that shrinks to a pinned row on scroll | `StickyHeader` — **needs WMDS 0.6.0** | Motion | For app and content pages; the site header is `SiteNav` |
+| A header that shrinks to a pinned row on scroll | `StickyHeader` | Motion | For app and content pages; the site header is `SiteNav` |
 | App chrome with a sidebar | `AppShell`, `NavList` | Own code | `NavList` is the sectioned side nav |
 | A page title row with actions | `PageHeader` | Own code | |
 | Breadcrumbs | `Breadcrumb` | Base UI `useRender` | A long path folds into a menu |
 | Tabs between peer views | `Tab`; `patterns/about/year-tabs` | Motion | More overflow menu built in |
-| A skip link | `SkipLink` — **needs WMDS 0.6.0** | Own code | The first Tab stop on every page |
-| Pagination | gap | Own code (planned) | WMDS 0.6.0 lists `Pagination` as planned in `docs/exports.json` |
+| A skip link | `SkipLink` | Own code | The first Tab stop on every page |
+| Pagination | gap | Own code (planned) | WMDS 0.6.2 lists `Pagination` as planned in `docs/exports.json` |
 
 ### Overlays and feedback
 
@@ -70,7 +70,7 @@ Every WMDS 0.6.0 component and every pattern appears at least once. `npm run che
 | A confirmation that blocks ("Delete this?") | `AlertDialog` | Own code, Motion | Exported with `Dialog` |
 | A bottom drawer or side panel that blocks the page | `Sheet` | Own code, Motion | `useSheetParam` keeps it in the URL |
 | A side rail that leaves the page usable | `Panel` | Own code, Motion | No focus trap, no scroll lock |
-| A small panel anchored to a trigger | `Popover` — **needs WMDS 0.6.0** | Base UI Popover | A bottom sheet on phones when asked. On 0.4.54 it's a gap |
+| A small panel anchored to a trigger | `Popover` | Base UI Popover | A bottom sheet on phones when asked |
 | A hover card / link preview | gap | Base UI PreviewCard | |
 | A tooltip | `Tooltip` | Base UI Tooltip | Supplemental text only; never the only label |
 | A toast / notification | `Toast` (`Toaster`, `toast.add()`) | Own code, Motion | One `Toaster` at the root |
@@ -100,9 +100,9 @@ Every WMDS 0.6.0 component and every pattern appears at least once. `npm run che
 | Filter chips | `Chip` | Own code | Multi, single, removable |
 | A filter rail for an index page | `FilterPanel` (and `useFilterSelection`); `patterns/blog/filtered-index`, `patterns/resources/filtered-grid` | Own code | A bottom sheet on phones |
 | A card grid you pick from | `SelectableCard` | Own code | |
-| A one-time code (OTP) field | `CodeInput`, `ResendButton` — **needs WMDS 0.6.0** | Own code | Base UI has OTPField; WMDS's is its own. On 0.4.54 it's a gap |
+| A one-time code (OTP) field | `CodeInput`, `ResendButton` | Own code | Base UI has OTPField; WMDS's is its own |
 | A read-only value with Copy | `CopyField` | Own code | |
-| A list of services to connect | `ConnectionList` — **needs WMDS 0.6.0** | Own code | |
+| A list of services to connect | `ConnectionList` | Own code | |
 | A newsletter or waitlist signup | `patterns/signup/inline-field`, `patterns/footer/wordmark` | WMDS parts only | |
 | A contact or quote form | `patterns/contact/sketch-page` | WMDS parts only | |
 | Booking a meeting slot | `CalEmbed` | Cal.com embed (the app mounts it) | WMDS is the frame, skip link and empty state |
@@ -128,12 +128,12 @@ Every WMDS 0.6.0 component and every pattern appears at least once. `npm run che
 | A KPI / big number | `Stat` | Own code | Trend, hero size, detail line |
 | A number counting up | `patterns/stats/pinned-counter`, `patterns/testimonial/proof-cards` | Motion | No standalone component: copy from a pattern |
 | A person's picture or initials | `Avatar` | Own code | Presence dot |
-| A picture in a fixed-ratio frame | `Media` — **needs WMDS 0.6.0** | Base UI `useRender` | Crop point, caption, fallback |
+| A picture in a fixed-ratio frame | `Media` | Base UI `useRender` | Crop point, caption, fallback |
 | Long-form article text | `Prose` | Own code | |
 | A small caption over a column | `SectionCaption` | Own code | |
 | A key word in a pill inside a sentence | `InlinePill`; `patterns/statement/inline-pills` | Own code | |
-| A quote | `Testimonial` — **needs WMDS 0.6.0**; `patterns/testimonial/tilted-cards`, `patterns/testimonial/portrait-stepper`, `patterns/testimonial/proof-cards` | Own code | |
-| An address with directions | `MapLink` — **needs WMDS 0.6.0**; `patterns/locations/ruled-rows` | Own code | No embedded map, by design |
+| A quote | `Testimonial`; `patterns/testimonial/tilted-cards`, `patterns/testimonial/portrait-stepper`, `patterns/testimonial/proof-cards` | Own code | |
+| An address with directions | `MapLink`; `patterns/locations/ruled-rows` | Own code | No embedded map, by design |
 | A scrolling log | `LogView` | Own code | |
 | A code block / syntax highlighting | gap | None | `Card`'s terminal frame and `CopyField` show code, without highlighting |
 | A chat window, Q and A rows, a prompt field | `ChatDock`, `ChatQa`, `PromptBar` | Own code, Motion (`ChatDock`) | |
@@ -142,7 +142,7 @@ Every WMDS 0.6.0 component and every pattern appears at least once. `npm run che
 | A grid of tiles, masonry | `TileGrid`, `LinkTile`; `patterns/resources/filtered-grid` | Motion (`TileGrid`), Base UI `useRender` (`LinkTile`) | |
 | A carousel / row to drag or step through | `Carousel`; `patterns/logos/marquee`, `patterns/hero/phone-center`, `patterns/testimonial/tilted-cards` | Own code, Motion | Autoplay keeps Pause out of sight until focus |
 | One item at a time with previous / next | `patterns/testimonial/portrait-stepper` | Motion | |
-| Numbered steps | `Steps` — **needs WMDS 0.6.0**; `patterns/steps/stacked-cards` | Own code | |
+| Numbered steps | `Steps`; `patterns/steps/stacked-cards` | Own code | |
 | People | `patterns/team/ruled-grid` | WMDS parts only | |
 | A history, milestones | `patterns/timeline/spine`, `patterns/about/year-tabs` | Motion (`timeline/spine`) | |
 | Services | `patterns/services/split-index` | WMDS parts only | |

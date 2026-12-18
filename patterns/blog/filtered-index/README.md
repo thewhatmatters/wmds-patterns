@@ -53,3 +53,7 @@ The first item is the example the gallery's Copy prompt uses.
 ## Spacing
 
 Page padding 24 / 40 / 56 (phone / tablet / desktop); title row → list 16 / 32. Rail 3 columns from md; the list takes 5 of 8 on tablet, 9 of 12 on desktop.
+
+## WMDS version
+
+Checked against WMDS 0.6.2 (`npm run check`).

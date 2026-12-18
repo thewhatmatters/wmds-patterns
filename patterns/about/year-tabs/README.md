@@ -64,7 +64,7 @@ The large year uses a display step. On a page that already has a display hero an
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`, `Tab`. No Motion, no new library.
+Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`, `Tab`. No Motion, no new library. Checked against WMDS 0.6.2 (`npm run check`).
 
 - **Check change:** `npm run check` has a rule for the new About type: one h2, no h1, no nav, a tab list and a tab panel.
 - No WMDS gap found: `Tab` covers the year row, keyboard and overflow.

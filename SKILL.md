@@ -12,7 +12,7 @@ A pattern is a **starting point**: a page section composed from WMDS parts, in t
 1. Pick a pattern from the index below by its purpose and "use when".
 2. Open its folder. Read `README.md` (slots, props, knobs, how to adapt), look at `light.png`, `dark.png` and `mobile.png`.
 3. Copy the pattern file (e.g. `HeroStage.tsx`) into the app's components. `example.tsx` shows it filled in; copy from it too if useful.
-4. The app needs `@thewhatmatters/wmds` and its styles (`import "@thewhatmatters/wmds/styles.css"`), and its Tailwind must scan the copied file.
+4. The app needs `@thewhatmatters/wmds` and its styles: in the app's CSS, `@import "@thewhatmatters/wmds/theme.css";` on the line after `@import "tailwindcss";` (not `styles.css` as well: WMDS 0.6.0), and its Tailwind must scan the copied file.
 5. Fill the slots. Leave optional slots empty rather than inventing content. **Never add a second nav:** if the page has a nav, leave the pattern's `nav` slot empty.
 6. Brand differences go through WMDS knobs (brand.css), not per-component class overrides.
 

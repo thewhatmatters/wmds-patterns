@@ -65,7 +65,7 @@ Full width; Band `md` spacing (48 top and bottom); eyebrow → heading 12; headi
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.50** (npm): `Band`, `Field`, `Search` (`actionType="submit"`, `status`, `message`, new in 0.4.50), `Kbd`; the example adds `TextLink`. No Motion, no new library.
+Built on **@thewhatmatters/wmds 0.4.50** (npm): `Band`, `Field`, `Search` (`actionType="submit"`, `status`, `message`, new in 0.4.50), `Kbd`; the example adds `TextLink`. No Motion, no new library. Checked against WMDS 0.6.2 (`npm run check`).
 
 - **Check change:** `npm run check` has a rule for the new Signup type: one h2, no h1, no nav, a real form with a labelled email field and a submit button. The existing form rules (no placeholder; a one-field form's field is required) run on it too.
 - **WMDS-GAP: no display-size input.** Plnty's field is oversized, the moment of the section; WMDS `Input` tops out at `lg` (48px). Proposed: `Input` `size="xl"` (display type, taller) for single-field moments like this, with Button to match.

@@ -64,6 +64,6 @@ No library. A canvas 2D loop: each dot is pulled home by a spring (0.045) and pu
 
 ## WMDS
 
-Checked against WMDS 0.4.54 (`npm run check`). Uses `Band`; the example uses `Button` and `TextLink`.
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`; the example uses `Button` and `TextLink`.
 
 - **WMDS-GAP: no not-found page part.** A WMDS `NotFound` (the numerals slot, heading, message, actions) would give every site the same landmarks; until then this pattern is the starting point.

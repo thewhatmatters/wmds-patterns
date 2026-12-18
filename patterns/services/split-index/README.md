@@ -69,7 +69,7 @@ Full width; section padding 48 top and bottom (WMDS Band `md`, Spacing S8); capt
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.28** (npm): `SectionCaption`, `Accordion`, `backgroundPatternDotGridClasses`; the example adds `Status`, `Badge`, `ChartRankedBars`, `TextLink`, `Button`.
+Built on **@thewhatmatters/wmds 0.4.28** (npm): `SectionCaption`, `Accordion`, `backgroundPatternDotGridClasses`; the example adds `Status`, `Badge`, `ChartRankedBars`, `TextLink`, `Button`. Checked against WMDS 0.6.2 (`npm run check`); each service row is an `h3` under the section's `h2` (Accordion `headingLevel`, new in 0.4.55).
 
 - **WMDS bug: `ChartRankedBars` without `max` draws every bar at 100%.** The example passes `max`; fix in WMDS.
 - **WMDS-GAP: Accordion labels don't wrap.** A long service name is cut with an ellipsis in the fixed-height row. Proposed: an `Accordion.Item` wrapping-label option.

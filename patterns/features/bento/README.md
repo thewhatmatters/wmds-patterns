@@ -117,7 +117,7 @@ Full width; Band `md` spacing (48 top and bottom); header → cells 40 / 64 (pho
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.54** (npm): `Band`, `Card` (`padding="bare"` and `variant="muted"`, new in 0.4.54); the example adds `Table` (`fit`, new in 0.4.54), `Badge`, `Avatar`, `Chip`, `ChartRankedBars`, `SegmentedControl` and `Checkbox`. Motion 13 (already a dependency). No new library.
+Built on **@thewhatmatters/wmds 0.4.54** (npm): `Band`, `Card` (`padding="bare"` and `variant="muted"`, new in 0.4.54); the example adds `Table` (`fit`, new in 0.4.54), `Badge`, `Avatar`, `Chip`, `ChartRankedBars`, `SegmentedControl` and `Checkbox`. Motion 13 (already a dependency). No new library. Checked against WMDS 0.6.2 (`npm run check`).
 
 - **Check change:** `npm run check` has a rule for the Features type: one h2, the features as a list with an h3 each, no h1, no nav, and every `data-slot="visual"` is `aria-hidden` and `inert` unless it is marked `data-interactive`, in which case it must be neither.
 - **Fixed in 0.4.54, and used here:** cells use Card `padding="bare"` (it replaced the `!py-0 !gap-0` overrides); `fill="muted"` is Card `variant="muted"`; the example's working board is a Table with `fit`, so its rows wrap in a narrow cell (at 320 the board is 240px wide in a 240px box; it scrolled 41px sideways before). SegmentedControl now carries a 44px tap layer on touch screens and takes arrow keys, and the active Badge measures 5.23:1 on the board in the dark theme (4.29:1 before).
