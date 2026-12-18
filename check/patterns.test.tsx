@@ -35,9 +35,9 @@ describe.each(folders)("patterns/%s", (folder) => {
   it("imports only @thewhatmatters/wmds, React, Motion and its own files", () => {
     for (const file of files.filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
-      // three (MIT) only where the 3D is the product (Products — Turntable, 2026-12-16), and only as types or behind a
-      // dynamic import, so it is never in a page's first bundle.
-      const threeAllowed = folder === "products/turntable";
+      // three (MIT) only where the 3D is the content (Products — Turntable, 2026-12-16; Work — Globe, 2026-12-17), and
+      // only as types or behind a dynamic import, so it is never in a page's first bundle.
+      const threeAllowed = folder === "products/turntable" || folder === "work/globe";
       for (const [statement, from] of source.matchAll(/^import\s[^;]*?from "([^"]+)"/gm)) {
         if (from === "three" && threeAllowed && (/^import type\s/.test(statement) || file.startsWith("example-"))) continue;
         // Motion (motion.dev) is a WMDS peer, so patterns may use it for motion (Randy, 2026-10-29).
