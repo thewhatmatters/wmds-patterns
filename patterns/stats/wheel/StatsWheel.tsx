@@ -72,8 +72,12 @@ export interface StatsWheelProps {
 const introClasses = "col-span-full flex flex-col items-start lg:col-span-5 lg:pt-8";
 const headingClasses = "max-w-[24em] text-balance type-heading-1 text-fg";
 const leadClasses = "mt-4 max-w-[34em] type-large text-fg";
-/** md–lg: the wheel under the statement, full width; from lg the right six columns (7–12). */
-const stageClasses = "col-span-full mt-8 hidden md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-6 lg:col-span-6 lg:col-start-7 lg:mt-0";
+/**
+ * md–lg: the wheel under the statement, full width; from lg the right six columns (7–12). Its sizes, until the
+ * rows are measured (and on the server): one display line, 24px between rows, two lines of detail.
+ */
+const stageClasses =
+  "col-span-full mt-8 hidden [--wheel-line:calc(var(--text-display-2-size)_*_var(--text-display-2-leading))] [--wheel-open:calc(var(--leading-base)_*_2_+_8px)] [--wheel-pitch:calc(var(--wheel-line)_+_24px)] md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-6 lg:col-span-6 lg:col-start-7 lg:mt-0";
 /**
  * The wheel: one tab stop. Its rows sit in one grid cell (a subgrid each, so every number shares one right edge)
  * under a shared perspective; the band fades them out softly at its top and bottom edges.
@@ -82,8 +86,8 @@ const wheelClasses =
   "relative min-w-0 select-none overflow-hidden rounded-[var(--radius-surface-md)] outline-none [perspective:1100px] focus-visible:ring-2 focus-visible:ring-focus-ring data-[ready]:cursor-grab data-[dragging]:cursor-grabbing";
 const fadeClasses = "absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]";
 /** All rows in the same cell, laid on the wheel's middle line. */
-const rowsClasses = "absolute inset-x-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 [transform-style:preserve-3d]";
-const rowClasses = "col-span-full row-start-1 grid grid-cols-subgrid grid-rows-[minmax(var(--wheel-line),auto)_auto] [backface-visibility:hidden]";
+const rowsClasses = "absolute inset-x-0 top-[calc(50%_-_(var(--wheel-line)_+_var(--wheel-open))_*_0.5)] grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 [transform-style:preserve-3d]";
+const rowClasses = "col-span-full row-start-1 grid origin-[var(--wheel-seam,40%)_calc(var(--wheel-line)_*_0.5)] grid-cols-subgrid grid-rows-[minmax(var(--wheel-line),auto)_auto] [backface-visibility:hidden]";
 /** The figures' type, wheel and list alike: one display step, tabular so widths don't jump between rows. */
 const figureType = "type-display-2 tabular-nums";
 const valueClasses = cn("col-start-1 row-start-1 self-center whitespace-nowrap text-right", figureType);
@@ -91,7 +95,7 @@ const labelClasses = "col-start-2 row-start-1 self-center text-balance type-larg
 const detailClasses = "col-start-2 row-start-2 max-w-[32em] pt-2 type-large text-muted";
 const sourceClasses = "mt-2 block type-caption text-muted";
 /** The two turn buttons at the wheel's right edge, level with the lit row. */
-const turnClasses = "flex flex-col gap-3";
+const turnClasses = "flex translate-y-[calc(var(--wheel-open)_*_-0.5)] flex-col gap-3";
 /** Phones: every figure in a plain ruled list, same type. */
 const listClasses = "col-span-full mt-8 grid md:hidden";
 const listItemClasses = "grid gap-1 border-t border-border py-6 last:border-b";
@@ -328,12 +332,7 @@ export function StatsWheel({
     wheel.focus({ preventScroll: true });
   }
 
-  const stageStyle = {
-    // Fallbacks for the server and before measuring: one display line plus 24px between rows, and two lines of detail.
-    "--wheel-line": "calc(var(--text-display-2-size) * var(--text-display-2-leading))",
-    "--wheel-pitch": "calc(var(--text-display-2-size) * var(--text-display-2-leading) + 24px)",
-    "--wheel-open": "calc(var(--leading-base) * 2 + 8px)",
-  } as CSSProperties;
+  // The wheel's height follows `reach` (worked out here); everything else about it is in its classes.
   const wheelStyle = {
     height: `calc(var(--wheel-pitch) * ${(2 * drum(reach + 0.5)).toFixed(3)} + var(--wheel-line) + var(--wheel-open))`,
   } as CSSProperties;
@@ -364,7 +363,7 @@ export function StatsWheel({
           ) : null}
         </div>
 
-        <div ref={stageRef} className={stageClasses} style={stageStyle} data-slot="figures">
+        <div ref={stageRef} className={stageClasses} data-slot="figures">
           <div
             ref={wheelRef}
             className={wheelClasses}
@@ -383,14 +382,14 @@ export function StatsWheel({
             onClick={onClick}
           >
             <div className={fadeClasses}>
-              <dl ref={rowsRef} className={rowsClasses} style={{ top: "calc(50% - (var(--wheel-line) + var(--wheel-open)) * 0.5)" }}>
+              <dl ref={rowsRef} className={rowsClasses}>
                 {rows.map(({ slot, figure, real }) => (
                   <WheelRow key={slot} slot={slot} total={total} reach={reach} position={position} figure={figure} real={real} />
                 ))}
               </dl>
             </div>
           </div>
-          <div className={cn(turnClasses, !ready && "invisible")} style={{ transform: "translateY(calc(var(--wheel-open) * -0.5))" }} data-slot="turn">
+          <div className={cn(turnClasses, !ready && "invisible")} data-slot="turn">
             <IconButton size="md" role="outline" aria-label="Previous figure" icon={<Arrow up />} onClick={() => turn(-1)} />
             <IconButton size="md" role="outline" aria-label="Next figure" icon={<Arrow />} onClick={() => turn(1)} />
           </div>
@@ -457,7 +456,7 @@ function WheelRow({
   return (
     <motion.div
       className={rowClasses}
-      style={{ transform, opacity, transformOrigin: "var(--wheel-seam, 40%) calc(var(--wheel-line) * 0.5)" }}
+      style={{ transform, opacity }}
       data-row={real ? "" : undefined}
       aria-hidden={real ? undefined : true}
       inert={real ? undefined : true}
