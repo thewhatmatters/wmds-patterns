@@ -83,7 +83,7 @@ const wheelClasses =
 const fadeClasses = "absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]";
 /** All rows in the same cell, laid on the wheel's middle line. */
 const rowsClasses = "absolute inset-x-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 [transform-style:preserve-3d]";
-const rowClasses = "col-span-full row-start-1 grid grid-cols-subgrid grid-rows-[var(--wheel-line)_auto] [backface-visibility:hidden]";
+const rowClasses = "col-span-full row-start-1 grid grid-cols-subgrid grid-rows-[minmax(var(--wheel-line),auto)_auto] [backface-visibility:hidden]";
 /** The figures' type, wheel and list alike: one display step, tabular so widths don't jump between rows. */
 const figureType = "type-display-2 tabular-nums";
 const valueClasses = cn("col-start-1 row-start-1 self-center whitespace-nowrap text-right", figureType);
