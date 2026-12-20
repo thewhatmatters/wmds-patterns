@@ -77,7 +77,7 @@ const leadClasses = "mt-4 max-w-[34em] type-large text-fg";
  * rows are measured (and on the server): one display line, 24px between rows, two lines of detail.
  */
 const stageClasses =
-  "col-span-full mt-8 hidden [--wheel-line:calc(var(--text-display-2-size)_*_var(--text-display-2-leading))] [--wheel-open:calc(var(--leading-base)_*_2_+_8px)] [--wheel-pitch:calc(var(--wheel-line)_+_24px)] md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-6 lg:col-span-6 lg:col-start-7 lg:mt-0";
+  "col-span-full mt-8 hidden [--wheel-line:calc(var(--text-display-2-size)_*_var(--text-display-2-leading))] [--wheel-open:calc(var(--leading-base)_*_2_+_var(--grid-baseline))] [--wheel-pitch:calc(var(--wheel-line)_+_var(--leading-base))] md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-6 lg:col-span-6 lg:col-start-7 lg:mt-0";
 /**
  * The wheel: one tab stop. Its rows sit in one grid cell (a subgrid each, so every number shares one right edge)
  * under a shared perspective; the band fades them out softly at its top and bottom edges.
@@ -217,6 +217,7 @@ export function StatsWheel({
         seam = Math.max(seam, value?.offsetWidth ?? 0);
       }
       const line = parseFloat(getComputedStyle(items[0]).gridTemplateRows) || head;
+      // 24px between rows: the --leading-base step, as in the server fallback.
       const pitch = Math.max(head, line) + 24;
       size.current = { pitch, open };
       stage.style.setProperty("--wheel-pitch", `${pitch}px`);
