@@ -80,7 +80,7 @@ const stageClasses = "col-span-full mt-8 hidden md:grid md:grid-cols-[minmax(0,1
  */
 const wheelClasses =
   "relative min-w-0 select-none overflow-hidden rounded-[var(--radius-surface-md)] outline-none [perspective:1100px] focus-visible:ring-2 focus-visible:ring-focus-ring data-[ready]:cursor-grab data-[dragging]:cursor-grabbing";
-const fadeClasses = "absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]";
+const fadeClasses = "absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]";
 /** All rows in the same cell, laid on the wheel's middle line. */
 const rowsClasses = "absolute inset-x-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 [transform-style:preserve-3d]";
 const rowClasses = "col-span-full row-start-1 grid grid-cols-subgrid grid-rows-[var(--wheel-line)_auto] [backface-visibility:hidden]";
@@ -121,13 +121,13 @@ function wrap(value: number, total: number) {
 /** How lit a row is: 1 in the middle, 0 a row away. */
 const lit = (offset: number) => Math.max(0, 1 - Math.abs(offset));
 /**
- * Fade with distance: 62% a row out, 48% two rows out (the dimmest fully shown row, measured at 3:1 or better
+ * Fade with distance: 70% a row out, 60% two rows out (the dimmest fully shown row, measured at 3:1 or better
  * for its number on every field); gone past `reach` + 1.5 so the loop's seam is never seen. */
 function fade(offset: number, reach: number) {
   const d = Math.abs(offset);
-  if (d <= 1) return 1 - 0.38 * d;
-  if (d <= reach) return 0.62 - (0.14 * (d - 1)) / Math.max(1, reach - 1);
-  return Math.max(0, 0.48 * (1 - (d - reach) / 1.5));
+  if (d <= 1) return 1 - 0.3 * d;
+  if (d <= reach) return 0.7 - (0.1 * (d - 1)) / Math.max(1, reach - 1);
+  return Math.max(0, 0.6 * (1 - (d - reach) / 1.5));
 }
 
 export function StatsWheel({
@@ -329,10 +329,10 @@ export function StatsWheel({
   }
 
   const stageStyle = {
-    // Fallbacks for the server and before measuring: one display line plus 24px between rows.
+    // Fallbacks for the server and before measuring: one display line plus 24px between rows, and two lines of detail.
     "--wheel-line": "calc(var(--text-display-2-size) * var(--text-display-2-leading))",
     "--wheel-pitch": "calc(var(--text-display-2-size) * var(--text-display-2-leading) + 24px)",
-    "--wheel-open": "calc(var(--leading-base) * 2)",
+    "--wheel-open": "calc(var(--leading-base) * 2 + 8px)",
   } as CSSProperties;
   const wheelStyle = {
     height: `calc(var(--wheel-pitch) * ${(2 * drum(reach + 0.5)).toFixed(3)} + var(--wheel-line) + var(--wheel-open))`,

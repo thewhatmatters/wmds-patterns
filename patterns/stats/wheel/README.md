@@ -69,9 +69,9 @@ The app needs `motion` (the WMDS peer) installed.
 ## Knobs
 
 - `STEP` (18° of drum per row), `LEAN` (13° lean a row, capped at `LEAN_MAX` 36°), `SHRINK` (8.5% smaller a row).
-- `fade()`: 62% a row out, 48% two rows out (kept at 3:1 or better for the dimmest fully shown number), gone past `reach` + 1.5.
+- `fade()`: 70% a row out, 60% two rows out (kept at 3:1 or better for the dimmest fully shown number), gone past `reach` + 1.5.
 - `TURN`: the spring for every turn. `0.18`: how far a throw carries (seconds of its speed).
-- The band's soft edges: the mask on the rows (`black_14%`, `black_86%`).
+- The band's soft edges: the mask on the rows (`black_10%`, `black_90%`).
 
 ## Adapt it
 
