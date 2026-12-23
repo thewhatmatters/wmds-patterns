@@ -96,6 +96,8 @@ const inkClasses =
 const cardClasses = "h-full min-h-72 cursor-grab select-none p-5 active:cursor-grabbing motion-reduce:cursor-auto md:p-6 lg:min-h-92 lg:p-5 xl:p-6";
 /** The words can be selected; the rest of the card is what you pull. */
 const wordsClasses = "mt-auto flex cursor-text select-text flex-col items-start gap-2 pt-8";
+/** The link's look doesn't change; an invisible area makes it 44px tall to press (Links K6), filling the gap to the text. */
+const linkClasses = "mt-1 [&_a]:relative [&_a]:inline-block [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-2.5 [&_a]:after:content-['']";
 const pegClasses = "pointer-events-none absolute -top-4 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full border-2 border-fg bg-surface";
 const tagClasses = "pointer-events-none absolute -right-2 top-3 rotate-6 lg:-right-3 lg:top-6 xl:top-3";
 
@@ -308,7 +310,7 @@ function Step({ step, index, pegs, push, onOver, onOut }: StepProps) {
             <h3 className="max-w-full text-balance type-heading-1 font-bold text-fg [overflow-wrap:anywhere]">{step.title}</h3>
             <p className="type-large text-fg">{step.text}</p>
             {step.link != null ? (
-              <div className="mt-1" data-slot="link" data-slot-optional="">
+              <div className={linkClasses} data-slot="link" data-slot-optional="">
                 {step.link}
               </div>
             ) : null}

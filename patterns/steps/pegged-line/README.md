@@ -49,7 +49,7 @@ The motion is the pattern, and it only answers the visitor. All of it is Motion 
 - **The line** is worked out from where the pegs are, on every frame, so it can't come off a card (measured on every frame, at every layout: within 0.04px). Each stretch keeps its length: pulled apart it goes tight, pushed together it sags.
 - **Arrival:** cards below the screen wait about 50 to 75px high and drop onto the line once, one after the other in the row. A card already on screen when the script starts only settles, so nothing jumps.
 - **At rest nothing runs:** no idle sway, and no frame callback (measured).
-- **Words** can be selected, and links clicked, as usual: pressing on them never pulls the card, and a pressed button never pushes it.
+- **Words** can be selected, and links clicked, as usual (a link is 44px tall to press, though it looks no bigger): pressing on them never pulls the card, and a pressed button never pushes it.
 - **Touch:** up and down always scrolls the page; a sideways drag pulls the card.
 - **Keyboard:** the cards aren't controls, so they take no focus. Tabbing to a card's link gives that card a small swing.
 - **Reduced motion:** the resting place only: no arrival, push, pull or swing.
