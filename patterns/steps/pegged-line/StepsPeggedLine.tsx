@@ -89,6 +89,7 @@ const colors: StepsPeggedLineColor[] = [5, 1, 7, 10, 6];
  * A card is a WMDS field Card whose field is the step's chart colour: darkened 25% with white words in light mode, the
  * colour as it is with near-black words in dark mode (the library's coloured tiles, Randy, 2026-10-28), so all the
  * words in a row are one colour and clear AA.
+ * WMDS-GAP: no "on" colour for the chart colours, so white and #111111 are set here.
  */
 const inkClasses =
   "[--color-field:color-mix(in_srgb,var(--step)_75%,black)] [--color-on-field:white] " +
@@ -99,6 +100,7 @@ const wordsClasses = "mt-auto flex cursor-text select-text flex-col items-start 
 /** The link's look doesn't change; an invisible area makes it 44px tall to press (Links K6), filling the gap to the text. */
 const linkClasses = "mt-1 [&_a]:relative [&_a]:inline-block [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-2.5 [&_a]:after:content-['']";
 const pegClasses = "pointer-events-none absolute -top-4 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full border-2 border-fg bg-surface";
+// WMDS-GAP: Badge stops at 24px, so the sticker is a read-only Chip turned by this wrapper.
 const tagClasses = "pointer-events-none absolute -right-2 top-3 rotate-6 lg:-right-3 lg:top-6 xl:top-3";
 
 /* ---- The line ---- */
@@ -409,6 +411,7 @@ export function StepsPeggedLine({ eyebrow, heading, lead, action, steps, tone = 
           <Line d={down} viewBox={`0 0 100 ${count * 100}`} className="h-full md:hidden" />
           <Line d={downWide} viewBox={`0 0 100 ${count * 100}`} className="hidden h-full md:block lg:hidden" />
           <Line d={row} viewBox={`0 0 1000 ${rowHeight}`} className="hidden h-40 lg:block" />
+          {/* WMDS-GAP: Steps is a ruled list with no slot for a card, so the list is built here. */}
           {/* role: Safari drops a list with no bullets from the accessibility tree otherwise. */}
           <ol role="list" className={cn(listClasses, columns[count] ?? columns[4])} data-slot="steps">
             {steps.map((step, index) => (
