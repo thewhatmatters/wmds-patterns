@@ -142,7 +142,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | A grid of tiles, masonry | `TileGrid`, `LinkTile`; `patterns/resources/filtered-grid` | Motion (`TileGrid`), Base UI `useRender` (`LinkTile`) | |
 | A carousel / row to drag or step through | `Carousel`; `patterns/logos/marquee`, `patterns/hero/phone-center`, `patterns/testimonial/tilted-cards` | Own code, Motion | Autoplay keeps Pause out of sight until focus |
 | One item at a time with previous / next | `patterns/testimonial/portrait-stepper` | Motion | |
-| Numbered steps | `Steps`; `patterns/steps/stacked-cards` | Own code | |
+| Numbered steps | `Steps`; `patterns/steps/stacked-cards`, `patterns/steps/pegged-line` | Own code; Motion (`pegged-line`) | `pegged-line` is a draft |
 | People | `patterns/team/ruled-grid` | WMDS parts only | |
 | A history, milestones | `patterns/timeline/spine`, `patterns/about/year-tabs` | Motion (`timeline/spine`) | |
 | Services | `patterns/services/split-index` | WMDS parts only | |
