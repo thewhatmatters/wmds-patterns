@@ -25,7 +25,7 @@ From WMDS 0.6.2's `package.json` and component source. These are the libraries a
 | `lucide-react` | peer | Every icon |
 | `gsap`, `@gsap/react` | dependency | `TextSequence` only (SplitText). Not for app code: use Motion |
 | `@rive-app/react-canvas` | dependency | `RiveHand` only |
-| `three` | this repo only, not WMDS | `patterns/products/turntable` only, behind a dynamic import |
+| `three` | this repo only, not WMDS | `patterns/products/turntable` and `patterns/locations/neighbourhood-model` only, behind a dynamic import |
 
 "Own code" below means WMDS builds it from React and its tokens, with no library underneath (icons from lucide-react aside). "WMDS parts only" means a pattern composed from WMDS components with no library of its own.
 
@@ -125,7 +125,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Pricing packages | `patterns/pricing/ruled-table` | Motion | |
 | Charts (bars, rings, time series, heatmap) | `Chart` (`ChartCartesian`, `ChartRankedBars`, `ChartHeatmap` …); `patterns/stats/pinned-counter`, `patterns/testimonial/proof-cards` | visx, Motion | No recharts or Chart.js |
 | A single measure in a known range | `Meter` | Own code | Sized for table cells and cards |
-| A KPI / big number | `Stat` | Own code | Trend, hero size, detail line |
+| A KPI / big number | `Stat`; `patterns/stats/wheel` (several figures of different kinds, one lit at a time on a wheel the visitor turns) | Own code, Motion | Trend, hero size, detail line |
 | A number counting up | `patterns/stats/pinned-counter`, `patterns/testimonial/proof-cards` | Motion | No standalone component: copy from a pattern |
 | A person's picture or initials | `Avatar` | Own code | Presence dot |
 | A picture in a fixed-ratio frame | `Media` | Base UI `useRender` | Crop point, caption, fallback |
@@ -134,6 +134,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | A key word in a pill inside a sentence | `InlinePill`; `patterns/statement/inline-pills` | Own code | |
 | A quote | `Testimonial`; `patterns/testimonial/tilted-cards`, `patterns/testimonial/portrait-stepper`, `patterns/testimonial/proof-cards` | Own code | |
 | An address with directions | `MapLink`; `patterns/locations/ruled-rows` | Own code | No embedded map, by design |
+| What's near a place, with the walk there | `patterns/locations/neighbourhood-model` | Motion; three | The area is data in metres; no map service |
 | A scrolling log | `LogView` | Own code | |
 | A code block / syntax highlighting | gap | None | `Card`'s terminal frame and `CopyField` show code, without highlighting |
 | A chat window, Q and A rows, a prompt field | `ChatDock`, `ChatQa`, `PromptBar` | Own code, Motion (`ChatDock`) | |
@@ -141,7 +142,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | A card | `Card`; `patterns/features/bento` | Own code | Header, body, footer; terminal frame |
 | A grid of tiles, masonry | `TileGrid`, `LinkTile`; `patterns/resources/filtered-grid` | Motion (`TileGrid`), Base UI `useRender` (`LinkTile`) | |
 | A carousel / row to drag or step through | `Carousel`; `patterns/logos/marquee`, `patterns/hero/phone-center`, `patterns/testimonial/tilted-cards` | Own code, Motion | Autoplay keeps Pause out of sight until focus |
-| One item at a time with previous / next | `patterns/testimonial/portrait-stepper` | Motion | |
+| One item at a time with previous / next | `patterns/testimonial/portrait-stepper`, `patterns/stats/wheel` | Motion | |
 | Numbered steps | `Steps`; `patterns/steps/stacked-cards`, `patterns/steps/pegged-line` | Own code; Motion (`pegged-line`) | `pegged-line` is a draft |
 | People | `patterns/team/ruled-grid` | WMDS parts only | |
 | A history, milestones | `patterns/timeline/spine`, `patterns/about/year-tabs` | Motion (`timeline/spine`) | |
@@ -174,6 +175,6 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Scroll-linked motion, pinned sections | `patterns/gallery/zoom-grid`, `patterns/features/live-stage`, `patterns/work/pinned-index`, `patterns/steps/stacked-cards`, `patterns/timeline/spine` | Motion (`useScroll`) | Always a reduced-motion version |
 | Drag to scroll a row | `Carousel` | Own code, Motion | |
 | Drag and drop, reorder a list | gap | Motion (drag, `Reorder`) | Between lists (kanban) is beyond Motion: step 4 with a reason |
-| 3D you can turn | `patterns/products/turntable` | three | Only this pattern may use three |
+| 3D you can turn | `patterns/products/turntable`, `patterns/locations/neighbourhood-model` | three | Only these patterns may use three |
 | Icons | (every component) | lucide-react | Don't add a second icon set |
 | Joining class names | `cn` | Own code (a one-line join) | Enough for conditional classes; variants belong in WMDS props, so no cva |
