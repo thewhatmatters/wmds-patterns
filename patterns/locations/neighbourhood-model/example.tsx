@@ -31,14 +31,14 @@ export const places: NeighbourhoodPlace[] = [
     kind: "Bakery",
     minutes: { walk: 2 },
     text: "The bread on our breakfast table comes from here. The cardamom buns are out at eight and gone by ten.",
-    position: [-134, -46],
+    position: [-141, -46.5],
     directions: directions("Tarn & Rye"),
   },
   {
     id: "park",
     name: "Osier Park Café",
     kind: "Park and café",
-    minutes: { walk: 4, drive: 2 },
+    minutes: { walk: 3, drive: 2 },
     text: "Coffee at the park gate, with a lawn that gets the sun until evening. Ask us for a picnic blanket.",
     position: [-18, -127],
     directions: directions("Osier Park Café"),
@@ -47,7 +47,7 @@ export const places: NeighbourhoodPlace[] = [
     id: "station",
     name: "Millgate Station",
     kind: "Tram and train",
-    minutes: { walk: 3, drive: 2 },
+    minutes: { walk: 4, drive: 2 },
     text: "Trams to the centre every six minutes, and the airport train twice an hour. We can carry your bags over.",
     position: [-64, 181],
     directions: directions("Millgate Station"),
@@ -77,7 +77,7 @@ export default function Example() {
     <LocationsNeighbourhoodModel
       eyebrow="Around the hotel"
       heading="Fennmoor starts at our front door."
-      business={{ name: "Hotel Ostrel", position: [-42, 9], building: hotel }}
+      business={{ name: "Hotel Ostrel", position: [-42, 8], building: hotel }}
       places={places}
       area={area}
       accent={5}

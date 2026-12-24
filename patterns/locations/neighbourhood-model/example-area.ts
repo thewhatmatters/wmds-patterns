@@ -48,41 +48,45 @@ const west2: P = [-345, 140];
 const westS: P = [-345, -215];
 const eastS: P = [312, -100];
 const eastN: P = [318, 170];
+const glass1: P = [436, 56];
+const glass0: P = [440, 190];
+const glass2: P = [442, -112];
 
 const streets: { width: number; line: P[] }[] = [
   // Long Street: the main street, in from the west, past the hotel and the square, over the bridge.
-  { width: 15, line: [[-480, -95], west0, longWest, longFold, squareSW, squareSE, [160, -10], quayBridge, eastBank, [480, 62]] },
+  { width: 15, line: [[-540, -88], west0, longWest, longFold, squareSW, squareSE, [160, -10], quayBridge, eastBank, glass1, [570, 84]] },
   // Quay Road, along the river.
-  { width: 12, line: [[90, 460], quayTop, quayMill, quaySquare, quayBridge, quayPark, quaySouth, [290, -350], [340, -460]] },
+  { width: 12, line: [[50, 530], quayTop, quayMill, quaySquare, quayBridge, quayPark, quaySouth, [290, -350], [350, -500]] },
   // Round the square.
   { width: 10, line: [squareSW, squareNW, squareNE, squareSE] },
   // North of Long Street.
-  { width: 10, line: [longWest, north0, mill0, top0, [-300, 450]] },
-  { width: 10, line: [longFold, north1, mill1, top1, [-150, 460]] },
-  { width: 10, line: [squareNW, mill2, top2, [-10, 460]] },
+  { width: 10, line: [longWest, north0, mill0, top0, [-310, 500]] },
+  { width: 10, line: [longFold, north1, mill1, top1, [-155, 530]] },
+  { width: 10, line: [squareNW, mill2, top2, [-6, 530]] },
   { width: 10, line: [squareNE, mill3, top3] },
   { width: 9, line: [west1, north0, north1, squareNW] },
   { width: 11, line: [west2, mill0, mill1, mill2, mill3, quayMill] },
   { width: 9, line: [[-380, 285], top0, top1, top2, top3, quayTop] },
   { width: 9, line: [squareNE, [150, 98], quaySquare] },
   // South of Long Street, round the park.
-  { width: 10, line: [longWest, park0, south0, [-205, -450]] },
-  { width: 10, line: [longFold, park1, south1, far1, [-90, -460]] },
-  { width: 10, line: [squareSE, park2, south2, far2, [80, -460]] },
+  { width: 10, line: [longWest, park0, south0, [-200, -520]] },
+  { width: 10, line: [longFold, park1, south1, far1, [-94, -530]] },
+  { width: 10, line: [squareSE, park2, south2, far2, [76, -530]] },
   { width: 9, line: [westS, park0, park1, park2, quayPark] },
   { width: 9, line: [south0, south1, south2, quaySouth] },
-  { width: 9, line: [[-205, -390], far1, far2, [290, -350]] },
+  { width: 9, line: [[-207, -390], far1, far2, [290, -350]] },
   // West side and east bank.
   { width: 10, line: [[-385, 285], west2, west1, west0, westS, [-360, -340]] },
-  { width: 10, line: [[240, 440], [290, 300], eastN, eastBank, eastS, [330, -220], [405, -330]] },
-  { width: 9, line: [eastN, [440, 190]] },
-  { width: 9, line: [eastS, [440, -112]] },
+  { width: 10, line: [[212, 520], [290, 300], eastN, eastBank, eastS, [330, -220], [405, -330], [450, -440]] },
+  { width: 9, line: [eastN, glass0, [560, 208]] },
+  { width: 9, line: [eastS, glass2, [560, -126]] },
+  { width: 9, line: [[418, 350], glass0, glass1, glass2, [470, -280]] },
 ];
 
 /** The river: its west bank going south, then its east bank coming back. */
 const river: P[] = [
-  [118, 470], [186, 312], [214, 170], [246, 92], [254, 4], [222, -112], [240, -240], [308, -358], [360, -480],
-  [430, -430], [382, -330], [312, -226], [294, -100], [312, 34], [300, 168], [272, 294], [205, 470],
+  [76, 545], [186, 312], [214, 170], [246, 92], [254, 4], [222, -112], [240, -240], [308, -358], [385, -540],
+  [450, -500], [382, -330], [312, -226], [294, -100], [312, 34], [300, 168], [272, 294], [178, 545],
 ];
 
 const square: P[] = [[-9, 11], [66, 12], [64, 81], [-10, 78]];
@@ -163,7 +167,7 @@ function alongTheStreets(): NeighbourhoodBuilding[] {
   const out: NeighbourhoodBuilding[] = [];
   const free = (ring: P[]) => {
     const points = samples(ring);
-    if (points.some((p) => Math.hypot(p[0], p[1]) > 455)) return false;
+    if (points.some((p) => Math.hypot(p[0], p[1]) > 520)) return false;
     if (points.some((p) => open.some((o) => inside(p, o)))) return false;
     if (streets.some(({ line, width }) => line.some((a, i) => i > 0 && points.some((p) => toSegment(p, line[i - 1], a) < width / 2 + 2)))) return false;
     return !taken.some((other) => points.some((p) => inside(p, other)) || samples(other).some((p) => inside(p, ring)));
@@ -182,7 +186,7 @@ function alongTheStreets(): NeighbourhoodBuilding[] {
         while (at < length - 12) {
           const w = 15 + random() * 21;
           const d = 12 + random() * 6;
-          const height = (main ? 13 : 8) + Math.floor(random() * 4) * 3.2;
+          const height = (main ? 10 : 8) + Math.floor(random() * 4) * (main ? 2.4 : 3.2);
           const middle = at + w / 2;
           const off = side * (width / 2 + 3.5 + d / 2);
           const ring = box(ax + ux * middle - uy * off, ay + uy * middle + ux * off, w, d, angle);

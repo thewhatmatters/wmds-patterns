@@ -111,21 +111,23 @@ const HEADING = "text-balance type-display-3 text-fg";
 /** Below lg the model stays at the top of the screen while the list scrolls under it, so a choice and what it changes are
  * seen together. From lg it fills the section's height and runs off the right edge, starting behind the list. */
 const STAGE =
-  "sticky top-0 z-10 col-span-full -mx-[var(--grid-margin)] mt-6 h-[min(75vw,46svh)] touch-pan-y overflow-clip bg-bg select-none data-[ready]:cursor-grab data-[dragging]:cursor-grabbing lg:absolute lg:-inset-y-[calc(var(--leading-base)*2)] lg:right-[calc((100%_-_100vw)/2)] lg:left-[26%] lg:z-0 lg:mx-0 lg:mt-0 lg:h-auto lg:bg-transparent";
+  "sticky top-0 z-10 col-span-full -mx-[var(--grid-margin)] mt-6 h-[min(75vw,46svh)] touch-pan-y overflow-clip bg-bg select-none data-[ready]:cursor-grab data-[dragging]:cursor-grabbing lg:absolute lg:-inset-y-[calc(var(--leading-base)*2)] lg:right-[calc((100%_-_100vw)/2)] lg:left-[32%] lg:z-0 lg:mx-0 lg:mt-0 lg:h-auto lg:bg-transparent";
 /** The model fades into the page at every edge; from lg the left fade is wide enough to keep the list on clean ground. */
 const FADE =
-  "absolute inset-0 mask-t-from-82% mask-b-from-84% mask-x-from-90% lg:mask-t-from-78% lg:mask-r-from-86% lg:mask-l-from-58% lg:mask-l-to-86%";
+  "absolute inset-0 mask-t-from-82% mask-b-from-84% mask-x-from-90% lg:mask-t-from-78% lg:mask-r-from-86% lg:mask-l-from-74% lg:mask-l-to-86%";
 const LAYER = "absolute inset-0 size-full";
 const MARKERS = "pointer-events-none absolute inset-0 overflow-clip [container-type:size]";
 const TURN =
   "absolute right-[var(--grid-margin)] bottom-3 flex items-center rounded-full bg-[var(--color-background-surface)] p-0.5 text-fg shadow-[var(--shadow-raised)] lg:right-[max(var(--grid-margin),calc((100vw_-_var(--grid-max))/2_+_var(--grid-margin)))] lg:bottom-[calc(var(--leading-base)*2)]";
-const CHOICES = "relative z-0 col-span-full mt-4 lg:pointer-events-none lg:z-10 lg:col-start-1 lg:col-span-5 lg:mt-8";
+const CHOICES = "relative z-0 col-span-full mt-4 lg:pointer-events-none lg:z-10 lg:col-start-1 lg:col-span-5 lg:mt-2";
 const LIST = "flex flex-col divide-y divide-border lg:grid lg:divide-y-0";
 const ITEM = "lg:contents";
 /** The names. Scrolled into view (by a tab or an arrow key) they stop below the model, not under it. */
 const NAME =
-  "relative flex min-h-14 cursor-pointer scroll-mt-[calc(min(75vw,46svh)_+_1rem)] scroll-mb-8 flex-wrap items-baseline gap-x-3 py-3 type-heading-1 text-muted transition-colors duration-150 ease-out lg:pointer-events-auto lg:min-h-12 lg:w-fit lg:scroll-mt-8 lg:py-2 lg:hover:text-fg";
+  "relative flex min-h-14 cursor-pointer scroll-mt-[calc(min(75vw,46svh)_+_1rem)] scroll-mb-8 flex-wrap items-baseline gap-x-3 py-3 type-heading-1 transition-colors duration-150 ease-out lg:pointer-events-auto lg:min-h-11 lg:w-fit lg:scroll-mt-8 lg:py-1.5 lg:hover:text-fg";
 const NAME_ON = "text-fg";
+/** The rest wait in a quieter ink (4.9:1 on the page in light, 6.9:1 in dark). */
+const NAME_OFF = "text-[color-mix(in_srgb,var(--color-text-primary)_62%,var(--color-background-body))]";
 const RADIO = "peer absolute inset-0 size-full cursor-pointer appearance-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] lg:-inset-x-3 lg:w-[calc(100%_+_1.5rem)]";
 /** The chosen name's mark: a bar in the model's colour at its start, so the choice isn't told by ink alone. */
 const MARK =
@@ -135,7 +137,7 @@ const MARK =
 const DETAIL =
   "invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none lg:col-start-1 lg:grid-rows-[1fr] lg:opacity-0 lg:duration-200";
 const DETAIL_ON = "visible grid-rows-[1fr] lg:opacity-100 lg:pointer-events-auto";
-const DETAIL_BODY = "min-h-0 overflow-clip lg:overflow-visible";
+const DETAIL_BODY = "relative min-h-0 overflow-clip lg:overflow-visible";
 const DETAIL_INNER = "flex flex-col gap-4 pb-6 lg:mt-4 lg:border-t lg:border-border lg:pt-6 lg:pb-0";
 const PICTURE = "aspect-[3/2] w-full max-w-60 overflow-hidden rounded-md [&>*]:size-full [&>img]:object-cover";
 const PILL =
@@ -300,7 +302,7 @@ function viewOf(walk: P[], turn: number): View {
   const x = (Math.min(...xs) + Math.max(...xs)) / 2;
   const y = (Math.min(...ys) + Math.max(...ys)) / 2;
   const reach = Math.max(...walk.map((p) => gap(p, [x, y])));
-  return { x, y, distance: Math.max(820, (reach + 40) * 5.4), turn };
+  return { x, y, distance: Math.max(880, (reach + 40) * 5.9), turn };
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -354,24 +356,34 @@ function planOf(area: NeighbourhoodArea, business: NeighbourhoodBusiness, places
   const centre = business.position;
   const reach = Math.max(...all.map((b) => gap(middle(b.footprint), centre)));
   const foot = middle(home.footprint);
-  return { others: all.filter((_, i) => !own.has(i)), places: planned, home: { building: home, anchor: [foot[0], foot[1], home.height] }, fade: [reach * 0.62, reach], centre };
+  // The outer third thins out, but never a place someone can choose.
+  const furthest = Math.max(...planned.map((p) => gap([p.anchor[0], p.anchor[1]], centre))) + 30;
+  return {
+    others: all.filter((_, i) => !own.has(i)),
+    places: planned,
+    home: { building: home, anchor: [foot[0], foot[1], home.height] },
+    fade: [Math.min(reach * 0.92, Math.max(reach * 0.62, furthest)), reach],
+    centre,
+  };
 }
 
 /** The model's materials, mixed from WMDS tokens so they follow the brand and the theme. three reads the same strings
  * through a probe (`readColour`). */
 const page = "var(--color-background-body)";
 const ink = "var(--color-text-primary)";
+/** Lamplight, for the evening theme's streets and windows. */
+const lamp = "color-mix(in srgb, var(--color-chart-categorical-5) 45%, var(--color-chart-categorical-4))";
 const PAINT = {
   page,
   ink,
   ground: `color-mix(in srgb, ${ink} 6%, ${page})`,
   card: `light-dark(color-mix(in srgb, ${page} 40%, white), color-mix(in srgb, white 25%, ${page}))`,
-  street: `light-dark(color-mix(in srgb, ${ink} 13%, ${page}), color-mix(in srgb, var(--color-chart-categorical-4) 24%, ${page}))`,
-  square: `light-dark(color-mix(in srgb, ${ink} 9%, ${page}), color-mix(in srgb, var(--color-chart-categorical-4) 32%, ${page}))`,
+  street: `light-dark(color-mix(in srgb, ${ink} 13%, ${page}), color-mix(in srgb, ${lamp} 24%, ${page}))`,
+  square: `light-dark(color-mix(in srgb, ${ink} 9%, ${page}), color-mix(in srgb, ${lamp} 34%, ${page}))`,
   water: `color-mix(in srgb, var(--color-chart-categorical-1) 34%, ${page})`,
   green: `color-mix(in srgb, var(--color-chart-categorical-3) 30%, ${page})`,
   tree: `color-mix(in srgb, var(--color-chart-categorical-3) 62%, ${page})`,
-  lamp: "var(--color-chart-categorical-4)",
+  lamp,
 } as const;
 const ACCENTS: Record<NonNullable<LocationsNeighbourhoodModelProps["accent"]>, string> = {
   brand: "var(--color-brand)",
@@ -383,12 +395,21 @@ const ACCENTS: Record<NonNullable<LocationsNeighbourhoodModelProps["accent"]>, s
 };
 /** Where the light comes from (towards it): the south-west, fairly high. */
 const SUN: [number, number, number] = [-0.62, -0.42, 0.66];
+/** How much of the colour the chosen place takes: clearly coloured, and still second to the business. */
+const CHOSEN = 0.62;
+const softened = (accent: string) => `color-mix(in srgb, ${accent} ${CHOSEN * 100}%, ${PAINT.card})`;
 /** How wide the drawn walk is, in metres. */
 const WALK_WIDTH = 5.5;
+/** How much of the walk shows through a building that stands in front of it. */
+const BEHIND = 0.5;
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* The still: the same model as an SVG.                                                                                */
 /* ------------------------------------------------------------------------------------------------------------------ */
+
+/** A wall in one of eight steps of shade; the card ones are named once, as there are hundreds. */
+const shaded = (paint: string, step: number) => `color-mix(in srgb, black ${step * 6}%, ${paint})`;
+const WALLS = { fill: PAINT.card, ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((n) => [`--w${n}`, shaded(PAINT.card, n)])) } as React.CSSProperties;
 
 function Still({ plan, area, view, chosen, accent }: { plan: Plan; area: NeighbourhoodArea; view: View; chosen: number; accent: string }) {
   const id = useId();
@@ -408,7 +429,7 @@ function Still({ plan, area, view, chosen, accent }: { plan: Plan; area: Neighbo
     };
     const all = [
       ...plan.others.map((b) => ({ b, paint: PAINT.card as string })),
-      ...plan.places.flatMap(({ building: b }, i) => (b ? [{ b, paint: i === chosen ? accent : (PAINT.card as string) }] : [])),
+      ...plan.places.flatMap(({ building: b }, i) => (b ? [{ b, paint: i === chosen ? softened(accent) : (PAINT.card as string) }] : [])),
       { b: plan.home.building, paint: accent },
     ].filter(({ b }) => seen(middle(b.footprint)));
     // Shadows on the ground: each outline, its shifted copy, and the sides between them, all in one shape.
@@ -439,7 +460,7 @@ function Still({ plan, area, view, chosen, accent }: { plan: Plan; area: Neighbo
           // Only the sides that face the camera.
           if (nx * Math.sin(a) - ny * Math.cos(a) <= 0.02) return [];
           const lit = Math.max(0, nx * SUN[0] + ny * SUN[1]);
-          return [{ d: `M${at(p)}L${at(q)}L${at(q, b.height)}L${at(p, b.height)}Z`, shade: Math.round((1 - lit) * 7) * 6 }];
+          return [{ d: `M${at(p)}L${at(q)}L${at(q, b.height)}L${at(p, b.height)}Z`, shade: Math.round((1 - lit) * 7) }];
         });
         return { paint, walls, roof: ring(f, b.height) };
       });
@@ -466,7 +487,7 @@ function Still({ plan, area, view, chosen, accent }: { plan: Plan; area: Neighbo
     <svg viewBox="-600 -450 1200 900" className={cn(LAYER, "overflow-visible")} aria-hidden="true" data-slot="still">
       <defs>
         <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(${drawing.ground}) scale(${drawing.across} ${Math.round(drawing.across * Math.sin(PITCH))})`}>
-          <stop offset="0.62" stopColor="white" />
+          <stop offset={(plan.fade[0] / plan.fade[1]).toFixed(2)} stopColor="white" />
           <stop offset="1" stopColor="white" stopOpacity="0" />
         </radialGradient>
         <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="-1200" y="-900" width="2400" height="1800">
@@ -481,11 +502,11 @@ function Still({ plan, area, view, chosen, accent }: { plan: Plan; area: Neighbo
         <path d={drawing.streets} style={{ fill: PAINT.street }} />
         <path d={drawing.shadow} fill="black" className="opacity-20" />
         <path d={drawing.walk} style={{ fill: accent }} />
-        <g stroke="black" strokeOpacity="0.12" strokeWidth="0.8" strokeLinejoin="round">
+        <g stroke="black" strokeOpacity="0.12" strokeWidth="0.8" strokeLinejoin="round" style={WALLS}>
           {drawing.solids.map((s, i) => (
-            <g key={i} style={{ fill: s.paint }}>
+            <g key={i} style={s.paint === PAINT.card ? undefined : { fill: s.paint }}>
               {s.walls.map((w, j) => (
-                <path key={j} d={w.d} style={{ fill: `color-mix(in srgb, black ${w.shade}%, ${s.paint})` }} />
+                <path key={j} d={w.d} style={{ fill: s.paint === PAINT.card ? `var(--w${w.shade})` : shaded(s.paint, w.shade) }} />
               ))}
               <path d={s.roof} />
             </g>
@@ -496,7 +517,7 @@ function Still({ plan, area, view, chosen, accent }: { plan: Plan; area: Neighbo
             <circle key={i} cx={t.x} cy={t.y} r={t.r} />
           ))}
         </g>
-        <path d={drawing.walk} style={{ fill: accent }} className="opacity-35" />
+        <path d={drawing.walk} style={{ fill: accent }} opacity={BEHIND} />
       </g>
     </svg>
   );
@@ -535,6 +556,18 @@ function readColour(probe: HTMLElement, css: string): [number, number, number] {
   const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
   return [r / 255, g / 255, b / 255];
 }
+
+/** In the evening theme some windows are lit: a grid on each wall (metres along it, and up), a few cells of it warm. */
+const WINDOWS = `
+  if (uEvening > 0.0 && vWall.z >= 0.0) {
+    vec2 grid = vec2(vWall.x / 4.0, (vWall.y - 1.0) / 3.2);
+    vec2 cell = floor(grid);
+    vec2 soft = fwidth(grid) * 0.75;
+    vec2 pane = smoothstep(vec2(0.26) - soft, vec2(0.26) + soft, fract(grid)) * (1.0 - smoothstep(vec2(0.74) - soft, vec2(0.74) + soft, fract(grid)));
+    float lit = step(0.7, fract(sin(dot(vec3(cell, vWall.z), vec3(12.9898, 78.233, 37.719))) * 43758.5453)) * step(0.0, cell.y);
+    outgoingLight += uLamp * pane.x * pane.y * lit * uEvening;
+  }
+`;
 
 async function createStage(
   host: HTMLElement,
@@ -600,12 +633,13 @@ async function createStage(
    * Every surface thins out into the page between the plan's two fade distances. Solid ones write a premultiplied
    * colour without blending, so what's nearest wins and nothing shows through; see-through ones scale their alpha.
    */
-  const fading = <T extends ThreeMaterial>(material: T, solid = true, drawn?: { value: number }): T => {
+  const lights = { uEvening: { value: 0 }, uLamp: { value: new Color() } };
+  const fading = <T extends ThreeMaterial>(material: T, solid = true, drawn?: { value: number }, windows = false): T => {
     if (solid) material.blending = NoBlending;
     material.onBeforeCompile = (shader) => {
-      shader.uniforms.uDrawn = drawn ?? { value: 0 };
+      Object.assign(shader.uniforms, lights, { uDrawn: drawn ?? { value: 0 } });
       shader.vertexShader = shader.vertexShader
-        .replace("void main() {", `varying vec2 vGround;\n${drawn ? "attribute float along;\nvarying float vAlong;\n" : ""}void main() {`)
+        .replace("void main() {", `varying vec2 vGround;\n${drawn ? "attribute float along;\nvarying float vAlong;\n" : ""}${windows ? "attribute vec3 wall;\nvarying vec3 vWall;\n" : ""}void main() {`)
         .replace(
           "#include <project_vertex>",
           `#include <project_vertex>
@@ -614,10 +648,12 @@ async function createStage(
             onGround = instanceMatrix * onGround;
           #endif
           vGround = (modelMatrix * onGround).xz;
-          ${drawn ? "vAlong = along;" : ""}`,
+          ${drawn ? "vAlong = along;" : ""}
+          ${windows ? "vWall = wall;" : ""}`,
         );
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `varying vec2 vGround;\n${drawn ? "uniform float uDrawn;\nvarying float vAlong;\n" : ""}void main() {${drawn ? "\nif (vAlong > uDrawn) discard;" : ""}`)
+        .replace("void main() {", `varying vec2 vGround;\n${drawn ? "uniform float uDrawn;\nvarying float vAlong;\n" : ""}${windows ? "uniform float uEvening;\nuniform vec3 uLamp;\nvarying vec3 vWall;\n" : ""}void main() {${drawn ? "\nif (vAlong > uDrawn) discard;" : ""}`)
+        .replace("#include <opaque_fragment>", `${windows ? WINDOWS : ""}#include <opaque_fragment>`)
         .replace(
           "#include <dithering_fragment>",
           `#include <dithering_fragment>
@@ -625,7 +661,7 @@ async function createStage(
           ${solid ? "gl_FragColor = vec4(gl_FragColor.rgb * held, held);" : "gl_FragColor.a *= held;"}`,
         );
     };
-    material.customProgramCacheKey = () => `${solid}-${!!drawn}`;
+    material.customProgramCacheKey = () => `${solid}-${!!drawn}-${windows}`;
     materials.push(material);
     return material;
   };
@@ -659,6 +695,7 @@ async function createStage(
     const position: number[] = [];
     const normal: number[] = [];
     const colour: number[] = [];
+    const wall: number[] = [];
     const line: number[] = [];
     buildings.forEach(({ footprint: f, height: h }, n) => {
       // Pieces of card are never quite the same white; the foot of a wall is a little darker, where light can't reach.
@@ -671,19 +708,21 @@ async function createStage(
         for (const [c, up] of corners) {
           position.push(c[0], up, -c[1]);
           normal.push(...n3);
+          wall.push(c === p ? 0 : l, up, n * 8 + i);
           const shade = up ? tone : tone * 0.8;
           colour.push(shade, shade, shade);
         }
         line.push(p[0], h, -p[1], q[0], h, -q[1], p[0], 0, -p[1], p[0], h, -p[1]);
       });
-      for (const t of triangles(f)) for (const i of t) position.push(f[i][0], h, -f[i][1]), normal.push(0, 1, 0), colour.push(tone, tone, tone);
+      for (const t of triangles(f)) for (const i of t) position.push(f[i][0], h, -f[i][1]), normal.push(0, 1, 0), colour.push(tone, tone, tone), wall.push(0, 0, -1);
     });
     return {
       faces: keep(
         new BufferGeometry()
           .setAttribute("position", new Float32BufferAttribute(position, 3))
           .setAttribute("normal", new Float32BufferAttribute(normal, 3))
-          .setAttribute("color", new Float32BufferAttribute(colour, 3)),
+          .setAttribute("color", new Float32BufferAttribute(colour, 3))
+          .setAttribute("wall", new Float32BufferAttribute(wall, 3)),
       ),
       line,
     };
@@ -720,7 +759,7 @@ async function createStage(
   const stand = (buildings: NeighbourhoodBuilding[]) => {
     const made = solids(buildings);
     for (const n of made.line) outline.push(n);
-    const material = fading(new MeshLambertMaterial({ vertexColors: true }));
+    const material = fading(new MeshLambertMaterial({ vertexColors: true }), true, undefined, true);
     const mesh = new Mesh(made.faces, material);
     mesh.castShadow = mesh.receiveShadow = true;
     scene.add(mesh);
@@ -752,7 +791,7 @@ async function createStage(
     );
     const drawn = { value: 0 };
     const front = fading(new MeshBasicMaterial({ transparent: true, side: DoubleSide }), false, drawn);
-    const behind = fading(new MeshBasicMaterial({ transparent: true, opacity: 0.35, side: DoubleSide, depthTest: false, depthWrite: false }), false, drawn);
+    const behind = fading(new MeshBasicMaterial({ transparent: true, opacity: BEHIND, side: DoubleSide, depthTest: false, depthWrite: false }), false, drawn);
     const meshes = [new Mesh(geometry, front), new Mesh(geometry, behind)];
     meshes[1].renderOrder = 5;
     scene.add(...meshes);
@@ -773,13 +812,14 @@ async function createStage(
   scene.add(sun, sun.target);
   const sky = new HemisphereLight(0xffffff, 0xffffff, 1);
   scene.add(sky);
-  const lamp = new PointLight(0xffffff, 0, 120, 1.4);
-  lamp.position.set(plan.home.anchor[0], plan.home.anchor[2] + 14, -plan.home.anchor[1]);
+  const lamp = new PointLight(0xffffff, 0, 170, 1.5);
+  lamp.position.set(plan.home.anchor[0], plan.home.anchor[2] + 34, -plan.home.anchor[1]);
   scene.add(lamp);
 
   /* Paint: read the tokens where the section sits, and again whenever the theme changes. */
   const cardColour = new Color();
   const accentColour = new Color();
+  const chosenColour = new Color();
   const repaint = () => {
     const read = (css: string, into: InstanceType<typeof Color>) => into.setRGB(...readColour(probe, css), SRGBColorSpace);
     read(PAINT.ground, ground.color);
@@ -790,6 +830,7 @@ async function createStage(
     read(PAINT.tree, leaves.color);
     read(PAINT.card, cardColour);
     read(accent, accentColour);
+    read(softened(accent), chosenColour);
     read(PAINT.ink, cut.color);
     card.color.copy(cardColour);
     home.color.copy(accentColour);
@@ -811,9 +852,11 @@ async function createStage(
     sun.intensity = ((1 - skyPart) * Math.PI) / up;
     sky.intensity = skyPart * Math.PI;
     sky.groundColor.setScalar(evening ? 0.3 : 0.72);
-    home.emissive.copy(accentColour).multiplyScalar(evening ? 0.35 : 0);
+    lights.uEvening.value = evening ? 0.9 : 0;
+    lights.uLamp.value.copy(warm);
+    home.emissive.copy(accentColour).multiplyScalar(evening ? 0.45 : 0);
     lamp.color.copy(accentColour);
-    lamp.intensity = evening ? 900 : 0;
+    lamp.intensity = evening ? 1500 : 0;
     cut.opacity = evening ? 0.16 : 0.2;
     renderer.shadowMap.needsUpdate = true;
     requestRender();
@@ -840,12 +883,12 @@ async function createStage(
       -view.y + Math.cos(a) * Math.cos(PITCH) * view.distance,
     );
     camera.lookAt(view.x, 0, -view.y);
-    own.forEach((material, i) => material?.color.lerpColors(cardColour, accentColour, moving.tint[i].get()));
+    own.forEach((material, i) => material?.color.lerpColors(cardColour, chosenColour, moving.tint[i].get()));
     walks.forEach((w, i) => {
       const solid = moving.ink[i].get();
       w.drawn.value = moving.drawn[i].get() * (w.length + 1);
       w.front.opacity = solid;
-      w.behind.opacity = solid * 0.35;
+      w.behind.opacity = solid * BEHIND;
       for (const mesh of w.meshes) mesh.visible = solid > 0.01 && w.drawn.value > 0;
     });
     renderer.render(scene, camera);
@@ -967,7 +1010,7 @@ function placeMarkers(spots: Spot[], view: View, box: { width: number; height: n
     // A pin steps aside when a name covers it, or when it's under the list or out of the frame.
     const hidden =
       !s.open &&
-      (s.x < box.start + 12 || s.x > box.width - 20 || s.y < 28 || s.y > box.height - 20 || taken.some((t) => s.x > t.left - 10 && s.x < t.right + 10 && s.y - 14 > t.top - 10 && s.y - 14 < t.bottom + 10));
+      (s.x < box.start + 64 || s.x > box.width - 20 || s.y < 28 || s.y > box.height - 20 || taken.some((t) => s.x > t.left - 10 && s.x < t.right + 10 && s.y - 14 > t.top - 10 && s.y - 14 < t.bottom + 10));
     s.marker.toggleAttribute("data-aside", hidden);
   }
 }
@@ -1176,7 +1219,7 @@ export function LocationsNeighbourhoodModel({
     // At the end of the arc it gives a little and comes back, so the press is still answered.
     turning.current = atEnd
       ? animate(moving.turn, [from, to + Math.sign(step) * 2.5, to], { duration: 0.35, ease: "easeOut" })
-      : animate(moving.turn, to, { type: "spring", stiffness: 120, damping: 24 });
+      : animate(moving.turn, to, { type: "spring", stiffness: 120, damping: 24, restDelta: 0.05, restSpeed: 0.5 });
   };
   const drag = useRef<{ id: number; x: number; turn: number; far: boolean; last: [number, number][] } | null>(null);
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -1210,7 +1253,7 @@ export function LocationsNeighbourhoodModel({
     const [t1, a1] = d.last[d.last.length - 1];
     if (performance.now() - t1 > 80) return;
     const velocity = ((a1 - a0) / Math.max(t1 - t0, 16)) * 1000;
-    turning.current = animate(moving.turn, clamp(a1 + velocity * 0.2), { type: "spring", velocity, stiffness: 90, damping: 24, restDelta: 0.01 });
+    turning.current = animate(moving.turn, clamp(a1 + velocity * 0.2), { type: "spring", velocity, stiffness: 90, damping: 24, restDelta: 0.05, restSpeed: 0.5 });
   };
   useEffect(
     () => () => {
@@ -1245,7 +1288,8 @@ export function LocationsNeighbourhoodModel({
           <span
             className={cn(
               "absolute bottom-0 left-0 flex size-8 -translate-x-1/2 cursor-pointer items-start justify-center pt-2.5 transition-opacity duration-150 motion-reduce:transition-none",
-              open ? "pointer-events-none opacity-0" : "pointer-events-auto group-data-[aside]/marker:pointer-events-none group-data-[aside]/marker:opacity-0",
+              // Pointed at, its name takes over but the press still lands here.
+              index - 1 === chosen ? "pointer-events-none opacity-0" : open ? "pointer-events-auto opacity-0" : "pointer-events-auto group-data-[aside]/marker:pointer-events-none group-data-[aside]/marker:opacity-0",
             )}
             onClick={() => choose(index - 1)}
             onPointerEnter={(event) => event.pointerType === "mouse" && point(index - 1)}
@@ -1270,7 +1314,7 @@ export function LocationsNeighbourhoodModel({
     <div ref={rootRef} className={cn("relative w-full overflow-x-clip", className)} data-pattern="locations-neighbourhood-model">
       {/* Without JavaScript every place's detail is open, as a plain list. */}
       <noscript>
-        <style>{`[data-nm-detail]{visibility:visible!important;grid-template-rows:1fr!important;opacity:1!important;grid-row:auto!important}`}</style>
+        <style>{`[data-nm-detail]{visibility:visible!important;grid-template-rows:1fr!important;opacity:1!important;grid-row:auto!important}[data-nm-detail] [data-slot=detail]{margin-top:0;border-top:0;padding-top:0;padding-bottom:2rem}@media(min-width:1024px){[data-slot=model]{bottom:auto!important;height:50rem!important}}`}</style>
       </noscript>
       {/* WMDS Band: full width, the page grid inside, Band `md` spacing (48 top and bottom; Spacing S8). */}
       <Band tone={tone} aria-labelledby={`${id}-heading`}>
@@ -1308,7 +1352,7 @@ export function LocationsNeighbourhoodModel({
           </div>
           {ready ? (
             <div className={TURN} data-slot="turn">
-                <p className="hidden pl-4 type-label text-muted lg:block" aria-hidden="true">
+                <p className="hidden pr-1.5 pl-4 type-label text-muted lg:block" aria-hidden="true">
                   Drag to turn
                 </p>
                 {/* The same turn with a single press (WCAG 2.5.7): 44px WMDS IconButtons. */}
@@ -1326,7 +1370,7 @@ export function LocationsNeighbourhoodModel({
                 return (
                   <li key={place.id} className={ITEM}>
                     <h3
-                      className={cn(NAME, on && NAME_ON)}
+                      className={cn(NAME, on ? NAME_ON : NAME_OFF)}
                       onPointerEnter={(event) => event.pointerType === "mouse" && point(i)}
                       onPointerLeave={(event) => event.pointerType === "mouse" && point(null)}
                     >
