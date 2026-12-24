@@ -25,7 +25,7 @@ From WMDS 0.6.2's `package.json` and component source. These are the libraries a
 | `lucide-react` | peer | Every icon |
 | `gsap`, `@gsap/react` | dependency | `TextSequence` only (SplitText). Not for app code: use Motion |
 | `@rive-app/react-canvas` | dependency | `RiveHand` only |
-| `three` | this repo only, not WMDS | `patterns/products/turntable` and `patterns/locations/neighbourhood-model` (draft) only, behind a dynamic import |
+| `three` | this repo only, not WMDS | `patterns/products/turntable` and `patterns/locations/neighbourhood-model` only, behind a dynamic import |
 
 "Own code" below means WMDS builds it from React and its tokens, with no library underneath (icons from lucide-react aside). "WMDS parts only" means a pattern composed from WMDS components with no library of its own.
 
@@ -134,7 +134,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | A key word in a pill inside a sentence | `InlinePill`; `patterns/statement/inline-pills` | Own code | |
 | A quote | `Testimonial`; `patterns/testimonial/tilted-cards`, `patterns/testimonial/portrait-stepper`, `patterns/testimonial/proof-cards` | Own code | |
 | An address with directions | `MapLink`; `patterns/locations/ruled-rows` | Own code | No embedded map, by design |
-| What's near a place, with the walk there | `patterns/locations/neighbourhood-model` (draft) | Motion; three | The area is data in metres; no map service |
+| What's near a place, with the walk there | `patterns/locations/neighbourhood-model` | Motion; three | The area is data in metres; no map service |
 | A scrolling log | `LogView` | Own code | |
 | A code block / syntax highlighting | gap | None | `Card`'s terminal frame and `CopyField` show code, without highlighting |
 | A chat window, Q and A rows, a prompt field | `ChatDock`, `ChatQa`, `PromptBar` | Own code, Motion (`ChatDock`) | |
@@ -175,6 +175,6 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Scroll-linked motion, pinned sections | `patterns/gallery/zoom-grid`, `patterns/features/live-stage`, `patterns/work/pinned-index`, `patterns/steps/stacked-cards`, `patterns/timeline/spine` | Motion (`useScroll`) | Always a reduced-motion version |
 | Drag to scroll a row | `Carousel` | Own code, Motion | |
 | Drag and drop, reorder a list | gap | Motion (drag, `Reorder`) | Between lists (kanban) is beyond Motion: step 4 with a reason |
-| 3D you can turn | `patterns/products/turntable`, `patterns/locations/neighbourhood-model` (draft) | three | Only these patterns may use three |
+| 3D you can turn | `patterns/products/turntable`, `patterns/locations/neighbourhood-model` | three | Only these patterns may use three |
 | Icons | (every component) | lucide-react | Don't add a second icon set |
 | Joining class names | `cn` | Own code (a one-line join) | Enough for conditional classes; variants belong in WMDS props, so no cva |

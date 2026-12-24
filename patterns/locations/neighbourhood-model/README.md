@@ -1,6 +1,6 @@
 # Locations — Neighbourhood Model
 
-status: draft
+status: approved
 
 After Belgrade Arbor's "What's around" (details.so, https://details.so/inspo/belgradearbor-21b385): a list of nearby places in large type on the left; on the right the neighbourhood as an architect's model in real 3D, running off the page's right edge and fading into it, with the business as the one coloured building. Choose a place and its building takes colour, the walk draws itself along the streets from the front door, and the camera eases so both ends are in view. Nothing copied but the structure and the feel: no code, models, pictures, names or copy.
 **File:** `LocationsNeighbourhoodModel.tsx` (copy it). **Example:** `example.tsx`, the Hotel Ostrel, a made-up hotel in a made-up riverside district, and six places near it. The district is drawn in `example-area.ts` (streets by hand, buildings filled in along them from a fixed seed), so there is no map data, no download and no licence question.
