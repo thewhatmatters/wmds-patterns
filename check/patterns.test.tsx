@@ -7,6 +7,9 @@ import { join } from "node:path";
 import type { ComponentType } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { findWalk, walkLength, type NeighbourhoodPoint } from "../patterns/locations/neighbourhood-model/LocationsNeighbourhoodModel";
+import { door as hotelDoor, places } from "../patterns/locations/neighbourhood-model/example";
+import { area, hotel } from "../patterns/locations/neighbourhood-model/example-area";
 
 const root = join(import.meta.dirname, "..");
 const patternsDir = join(root, "patterns");
@@ -56,9 +59,9 @@ describe.each(folders)("patterns/%s", (folder) => {
   it("imports only @thewhatmatters/wmds, React, Motion and its own files", () => {
     for (const file of files.filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
-      // three (MIT) only where the 3D is the product (Products — Turntable, 2026-12-16), and only as types or behind a
-      // dynamic import, so it is never in a page's first bundle.
-      const threeAllowed = folder === "products/turntable";
+      // three (MIT) only where the 3D is the point (Products — Turntable, 2026-12-16; Locations — Neighbourhood Model,
+      // 2026-12-23), and only as types or behind a dynamic import, so it is never in a page's first bundle.
+      const threeAllowed = folder === "products/turntable" || folder === "locations/neighbourhood-model";
       for (const [statement, from] of source.matchAll(/^import\s[^;]*?from "([^"]+)"/gm)) {
         if (from === "three" && threeAllowed && (/^import type\s/.test(statement) || file.startsWith("example-"))) continue;
         // Motion (motion.dev) is a WMDS peer, so patterns may use it for motion (Randy, 2026-10-29).
@@ -291,13 +294,33 @@ describe.each(folders)("patterns/%s", (folder) => {
       const pictures = html.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? [];
       for (const picture of pictures) expect(picture).toMatch(/\b(alt|aria-label)="[^"]+"/);
     } else if (mod.meta.type === "Locations") {
-      // A locations section: one h2, no h1 and no nav; each location an h3 in a list with a real <address>, and its
-      // phone and email as tel: and mailto: links.
+      // A locations section: one h2, no h1 and no nav.
       expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
-      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*?<h3[\s>][\s\S]*?<address[\s>]/);
-      if (/data-slot="places"[\s\S]*Directions/.test(html)) expect(html).toMatch(/href="tel:/);
+      if (/data-pattern="locations-neighbourhood-model"/.test(html)) {
+        // What's around one business: each place a list item with its h3, one labelled group of native radios with the
+        // first chosen, a polite live region, and in the server render (no JavaScript, no WebGL) the drawn still, every
+        // place's minutes, and neither a canvas nor turn buttons.
+        const list = html.match(/<ul[^>]*data-slot="places"[\s\S]*<\/ul>/)?.[0] ?? "";
+        const items = list.match(/<li[\s>]/g) ?? [];
+        expect(items.length).toBeGreaterThan(1);
+        expect(list.match(/<h3[\s>]/g)).toHaveLength(items.length);
+        expect(list.match(/<input[^>]*type="radio"/g)).toHaveLength(items.length);
+        expect(list.match(/<input[^>]*\schecked=""/g)).toHaveLength(1);
+        expect(list.match(/On foot/g)).toHaveLength(items.length);
+        expect(html).toMatch(/role="radiogroup"[^>]*aria-labelledby="[^"]+"/);
+        expect(html).toMatch(/role="img"[^>]*aria-label="[^"]+"/);
+        expect(html).toMatch(/<svg[^>]*data-slot="still"/);
+        expect(html).toMatch(/<noscript>/);
+        expect(html).toMatch(/aria-live="polite"/);
+        expect(html).not.toMatch(/<canvas[\s>]/);
+        expect(html).not.toMatch(/data-slot="turn"/);
+      } else {
+        // Locations to visit: each an h3 in a list with a real <address>, its phone and email tel: and mailto: links.
+        expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*?<h3[\s>][\s\S]*?<address[\s>]/);
+        if (/data-slot="places"[\s\S]*Directions/.test(html)) expect(html).toMatch(/href="tel:/);
+      }
     } else if (mod.meta.type === "Products") {
       // A products section: one h2, no h1 and no nav; the products are a list, each an h3 inside one link that goes
       // to the product.
@@ -553,4 +576,24 @@ describe.each(folders)("patterns/%s", (folder) => {
 it("finds at least one pattern", () => {
   expect(folders.length).toBeGreaterThan(0);
   expect(existsSync(join(patternsDir, "hero", "stage"))).toBe(true);
+});
+
+describe("Locations — Neighbourhood Model's example", () => {
+  // The drawn walk is found on the streets, so it can be held against the minutes on the page.
+  it.each(places.map((place) => [place.name, place] as const))("%s: the walk arrives, agrees with its minutes at 80 m a minute, and crosses no building", (_, place) => {
+    const walk = findWalk(area.streets, hotelDoor, place.position);
+    expect(walk[walk.length - 1]).toEqual(place.position);
+    expect(Math.abs(walkLength(walk) / 80 - place.minutes.walk)).toBeLessThanOrEqual(0.5);
+    const inside = ([x, y]: NeighbourhoodPoint, ring: NeighbourhoodPoint[]) =>
+      ring.reduce((odd, [ax, ay], i) => {
+        const [bx, by] = ring[(i + 1) % ring.length];
+        return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd;
+      }, false);
+    const metres = walk.slice(1).flatMap((to, i) => {
+      const from = walk[i];
+      const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]));
+      return Array.from({ length: steps }, (_, n): NeighbourhoodPoint => [from[0] + ((to[0] - from[0]) * n) / steps, from[1] + ((to[1] - from[1]) * n) / steps]);
+    });
+    for (const { footprint } of [...area.buildings, hotel]) expect(metres.filter((at) => inside(at, footprint))).toEqual([]);
+  });
 });
