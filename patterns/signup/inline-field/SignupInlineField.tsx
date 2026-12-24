@@ -113,7 +113,10 @@ export function SignupInlineField({
                     status={error ? "error" : undefined}
                     message={error ?? undefined}
                     disabled={state === "sending"}
-                    actionLabel={state === "sending" ? "Sending…" : submitLabel}
+                    actionLabel={submitLabel}
+                    // WMDS 0.5.0: the action shows the send (a spinner beside "Sending…") and holds its width.
+                    actionStatus={state === "sending" ? "loading" : "idle"}
+                    actionStatusLabels={{ loading: "Sending…" }}
                     // The inset button is the form's submit button: a click and Enter do the same thing.
                     actionType="submit"
                     actionDisabled={state === "sending"}

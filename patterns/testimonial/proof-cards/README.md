@@ -77,7 +77,7 @@ Motion (motion.dev, `motion/react`, already a WMDS peer) for the count; WMDS's c
 
 ## WMDS
 
-Checked against WMDS 0.4.50 (`npm run check`). Uses `Band`, `Avatar`, `ChartCartesian`.
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`, `Avatar`, `ChartCartesian`.
 
 - **WMDS-GAP: no muted Card fill.** The proof panel uses the text colour at 4% over the surface. Card `variant="muted"` (Task #166, on a branch) would replace it.
 - **WMDS-GAP: no count-up figure.** `Stat` shows a static value; the count is done in the pattern with Motion's `animate`. A `Stat` `countUp` (or a small `CountUp` atom) would let every stats and proof pattern share one, with the reduced-motion and below-the-screen rules built in.

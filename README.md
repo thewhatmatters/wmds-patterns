@@ -8,6 +8,7 @@ The repo is also a skill: `SKILL.md` is the index an agent reads first. It opens
 
 ```
 SKILL.md                      the index: frontmatter + one row per pattern (purpose, use when, don't use when, folder)
+picker.md                     "what do I use for X?": job -> WMDS component or pattern -> library underneath -> gaps
 patterns/<type>/<variant>/    one folder per pattern
   <Name>.tsx                  the code to copy; imports only @thewhatmatters/wmds and React
   example.tsx                 the pattern filled with placeholder content; exports `meta` and a default component
@@ -65,4 +66,4 @@ Patterns are built and reviewed here, not in WMDS's Storybook.
 
 ## WMDS version
 
-Checked against **@thewhatmatters/wmds 0.4.33**, pinned exactly in `package.json` and installed from npm (public, no token). When WMDS publishes a new version, bump the pin, run `npm run check`, and fix any pattern it breaks.
+Checked against **@thewhatmatters/wmds 0.6.2**, pinned exactly in `package.json` and installed from npm (public, no token). When WMDS publishes a new version, bump the pin, run `npm run check`, and fix any pattern it breaks.

@@ -66,5 +66,6 @@ Full width. Section padding 48 / 64 at the top; card padding 24 / 40; tiles 56px
 ## WMDS
 
 - Built on **@thewhatmatters/wmds 0.4.28**: `Input`, `Button`, `TextLink`.
+- Checked against WMDS 0.6.2 (`npm run check`).
 - **Gap: coloured category tile.** No WMDS component is a solid-colour link tile with an arrow (`LinkTile` is a card); the pattern draws them as plain links with a focus ring. Each tile's text is white or near-black, whichever contrasts more with the tile's colour as it renders (checked again when the theme changes); every example tile clears AA (4.5:1) in light and dark. WMDS has no "on-colour" ink token for chart colours, which would replace this.
 - **Gap: fitted wordmark.** CSS can't fit text to a width; the pattern measures SVG text. A WMDS `Wordmark` (fit-to-width brand name) would replace it.

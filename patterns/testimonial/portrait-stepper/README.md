@@ -64,7 +64,7 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library. The 
 
 ## WMDS
 
-Checked against WMDS 0.4.54 (`npm run check`). Uses `Band`, `IconButton`, `Button` (example).
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`, `IconButton`, `Button` (example).
 
 - **WMDS-GAP: no arrow icons.** The arrows are a small inline SVG, as in Work — Case Sheet.
 - **WMDS-GAP: no step indicator.** The marks are drawn in the pattern; a WMDS `StepDots`/progress-marks atom (current mark, count for screen readers) would serve this, the case sheet's counter and any carousel.

@@ -81,7 +81,7 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library.
 
 ## WMDS
 
-Checked against WMDS 0.4.50 (`npm run check`). Uses `Band`, `Dialog`, `IconButton`, `TextLink`.
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`, `Dialog`, `IconButton`, `TextLink`.
 
 - **WMDS-GAP: no arrow icons.** WMDS IconButton takes a Lucide icon, but patterns import only WMDS, React and Motion, so the arrows are a 16px inline SVG drawn in the pattern (as Footer — Over Image draws its social marks). WMDS could export the few glyphs patterns need (arrows, chevrons, external).
 - **WMDS-GAP: Dialog's close returns focus to the opening trigger only.** After stepping, the pattern moves focus to the current case's card itself once the Dialog has closed. A `returnFocus` prop (or a ref) on `Dialog` would do it cleanly.

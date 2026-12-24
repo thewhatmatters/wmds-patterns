@@ -68,7 +68,7 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library.
 
 ## WMDS
 
-Checked against WMDS 0.4.50 (`npm run check`). Uses `Band`, `SegmentedControl`, `Button` (example).
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`, `SegmentedControl`, `Button` (example).
 
 - **WMDS-GAP: no slider.** Latente scrubs the time continuously on a dial; WMDS has no Slider or range input, so the pattern steps between set moments. A WMDS `Slider` (keyboard, 44px thumb, value text) would let a continuous version blend two pictures by the minute.
 - **WMDS-GAP: SegmentedControl has no arrow keys.** As a radio group it should move with ← →; today it's Tab and Space (fix on branch lead-engineer/segmented-arrow-keys, Task #166). Its segments are also 32px tall, under 44px on touch (fix on lead-engineer/segmented-tap-area).

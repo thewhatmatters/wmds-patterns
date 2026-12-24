@@ -89,4 +89,4 @@ The first item is the example the gallery's Copy prompt uses.
 ## WMDS-GAPs
 
 - **Media component:** no WMDS image or video component with a focal point and a poster under reduced motion; the pattern carries its own small background video until WMDS has one.
-- Checked against **@thewhatmatters/wmds 0.4.35** (npm).
+- Checked against **@thewhatmatters/wmds 0.6.2** (npm).

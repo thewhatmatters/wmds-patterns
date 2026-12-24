@@ -7,6 +7,9 @@ import { join } from "node:path";
 import type { ComponentType } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { findWalk, walkLength, type NeighbourhoodPoint } from "../patterns/locations/neighbourhood-model/LocationsNeighbourhoodModel";
+import { door as hotelDoor, places } from "../patterns/locations/neighbourhood-model/example";
+import { area, hotel } from "../patterns/locations/neighbourhood-model/example-area";
 
 const root = join(import.meta.dirname, "..");
 const patternsDir = join(root, "patterns");
@@ -22,6 +25,27 @@ const folders = readdirSync(patternsDir).flatMap((type) =>
   readdirSync(join(patternsDir, type)).map((variant) => `${type}/${variant}`),
 );
 
+const voidTags = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+
+/** The opening tag of each h1 / h2 that is centred on phones: a bare `text-center` on it or on an ancestor. */
+function centredHeadings(html: string): string[] {
+  const bare = /class="[^"]*(?<![:\w-])text-center\b/;
+  const stack: { tag: string; centred: boolean }[] = [];
+  const found: string[] = [];
+  for (const match of html.matchAll(/<(\/?)([a-z][a-z0-9-]*)\b[^>]*?(\/?)>/g)) {
+    const [whole, closing, tag, selfClosing] = match;
+    if (closing) {
+      const at = stack.map((open) => open.tag).lastIndexOf(tag);
+      if (at !== -1) stack.length = at;
+      continue;
+    }
+    const centred = bare.test(whole) || (stack.at(-1)?.centred ?? false);
+    if ((tag === "h1" || tag === "h2") && centred) found.push(whole);
+    if (!selfClosing && !voidTags.has(tag)) stack.push({ tag, centred });
+  }
+  return found;
+}
+
 describe.each(folders)("patterns/%s", (folder) => {
   const dir = join(patternsDir, folder);
   const files = readdirSync(dir);
@@ -35,9 +59,10 @@ describe.each(folders)("patterns/%s", (folder) => {
   it("imports only @thewhatmatters/wmds, React, Motion and its own files", () => {
     for (const file of files.filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
-      // three (MIT) only where the 3D is the content (Products — Turntable, 2026-12-16; Work — Globe, 2026-12-17), and
-      // only as types or behind a dynamic import, so it is never in a page's first bundle.
-      const threeAllowed = folder === "products/turntable" || folder === "work/globe";
+      // three (MIT) only where the 3D is the point (Products — Turntable, 2026-12-16; Work — Globe, 2026-12-17;
+      // Locations — Neighbourhood Model, 2026-12-23), and only as types or behind a dynamic import, so it is never in a
+      // page's first bundle.
+      const threeAllowed = folder === "products/turntable" || folder === "work/globe" || folder === "locations/neighbourhood-model";
       for (const [statement, from] of source.matchAll(/^import\s[^;]*?from "([^"]+)"/gm)) {
         if (from === "three" && threeAllowed && (/^import type\s/.test(statement) || file.startsWith("example-"))) continue;
         // Motion (motion.dev) is a WMDS peer, so patterns may use it for motion (Randy, 2026-10-29).
@@ -114,12 +139,44 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<ol[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
+      const list = html.match(/<ol[\s>][\s\S]*<\/ol>/)?.[0] ?? "";
+      const count = list.match(/<li[\s>]/g)?.length;
+      // Steps on a line (Pegged Line): an h3 per step and, before any script runs, the line drawn and every card in its
+      // resting place, tilted less than 4 degrees and visible.
+      if (/data-slot="stage"/.test(html)) {
+        expect(list.match(/<h3[\s>]/g)?.length, `${folder}: an h3 per step`).toBe(count);
+        expect(html, `${folder}: the line without JavaScript`).toMatch(/<path[^>]*\sd="M [^"]+"/);
+        expect(list.match(/transform:rotate\(-?[0-3](\.\d+)?deg\)/g)?.length, `${folder}: resting tilts`).toBe(count);
+        expect(list, `${folder}: hidden before the script`).not.toMatch(/opacity:0|visibility:hidden/);
+      }
     } else if (mod.meta.type === "Stats") {
       // A stats section: one h2 that names it, no h1 and no nav, and every figure readable as text (a dl).
       expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<dl[\s>][\s\S]*<dt[\s>][\s\S]*<dd[\s>]/);
+      if (/data-pattern="stats-wheel"/.test(html)) {
+        // A wheel (APG Carousel, not a listbox: the figures set no value): one focusable group, named and described,
+        // a polite live region for the figure a turn lands on, and two named turn buttons.
+        expect(html).not.toMatch(/role="listbox"|role="option"/);
+        const group = html.match(/<div[^>]*role="group"[^>]*>/)?.[0] ?? "";
+        expect(group, `${folder}: wheel group`).toMatch(/aria-label="[^"]+"/);
+        expect(group).toMatch(/aria-describedby="[^"]+"/);
+        expect(group).toMatch(/tabindex="0"/);
+        expect(html).toMatch(/aria-live="polite"/);
+        expect(html).toMatch(/aria-label="Previous figure"/);
+        expect(html).toMatch(/aria-label="Next figure"/);
+        // Every figure once in the tree: the real rows; the loop's copies are hidden and inert. Every row is placed
+        // from the server (the resting pose), never a pile at 0,0.
+        const rows = [...html.matchAll(/<div[^>]*style="[^"]*translateY\(calc[^"]*rotateX[^"]*"[^>]*>/g)].map(([tag]) => tag);
+        const real = rows.filter((tag) => /data-row=""/.test(tag));
+        expect(real.length, `${folder}: real rows`).toBeGreaterThanOrEqual(3);
+        for (const tag of rows.filter((row) => !/data-row=""/.test(row))) {
+          expect(tag).toMatch(/aria-hidden="true"/);
+          expect(tag).toMatch(/\binert=""/);
+        }
+        for (const tag of real) expect(tag).not.toMatch(/aria-hidden|\binert\b/);
+      }
     } else if (mod.meta.type === "Blog" || mod.meta.type === "Resources") {
       // A blog or resources page: the page's main landmark with its one h1 (the title and count), no nav of its own,
       // and a live status line that reads the count out when a filter changes it.
@@ -248,13 +305,33 @@ describe.each(folders)("patterns/%s", (folder) => {
       const pictures = html.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? [];
       for (const picture of pictures) expect(picture).toMatch(/\b(alt|aria-label)="[^"]+"/);
     } else if (mod.meta.type === "Locations") {
-      // A locations section: one h2, no h1 and no nav; each location an h3 in a list with a real <address>, and its
-      // phone and email as tel: and mailto: links.
+      // A locations section: one h2, no h1 and no nav.
       expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
-      expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*?<h3[\s>][\s\S]*?<address[\s>]/);
-      if (/data-slot="places"[\s\S]*Directions/.test(html)) expect(html).toMatch(/href="tel:/);
+      if (/data-pattern="locations-neighbourhood-model"/.test(html)) {
+        // What's around one business: each place a list item with its h3, one labelled group of native radios with the
+        // first chosen, a polite live region, and in the server render (no JavaScript, no WebGL) the drawn still, every
+        // place's minutes, and neither a canvas nor turn buttons.
+        const list = html.match(/<ul[^>]*data-slot="places"[\s\S]*<\/ul>/)?.[0] ?? "";
+        const items = list.match(/<li[\s>]/g) ?? [];
+        expect(items.length).toBeGreaterThan(1);
+        expect(list.match(/<h3[\s>]/g)).toHaveLength(items.length);
+        expect(list.match(/<input[^>]*type="radio"/g)).toHaveLength(items.length);
+        expect(list.match(/<input[^>]*\schecked=""/g)).toHaveLength(1);
+        expect(list.match(/On foot/g)).toHaveLength(items.length);
+        expect(html).toMatch(/role="radiogroup"[^>]*aria-labelledby="[^"]+"/);
+        expect(html).toMatch(/role="img"[^>]*aria-label="[^"]+"/);
+        expect(html).toMatch(/<svg[^>]*data-slot="still"/);
+        expect(html).toMatch(/<noscript>/);
+        expect(html).toMatch(/aria-live="polite"/);
+        expect(html).not.toMatch(/<canvas[\s>]/);
+        expect(html).not.toMatch(/data-slot="turn"/);
+      } else {
+        // Locations to visit: each an h3 in a list with a real <address>, its phone and email tel: and mailto: links.
+        expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>][\s\S]*?<h3[\s>][\s\S]*?<address[\s>]/);
+        if (/data-slot="places"[\s\S]*Directions/.test(html)) expect(html).toMatch(/href="tel:/);
+      }
     } else if (mod.meta.type === "Products") {
       // A products section: one h2, no h1 and no nav; the products are a list, each an h3 inside one link that goes
       // to the product.
@@ -508,8 +585,10 @@ describe.each(folders)("patterns/%s", (folder) => {
     // H8: a heading is centred on phones (a bare `text-center`, not `md:text-center`) only in patterns
     // measured to stay within 2 lines at 390 (2026-10-28). Others left-align below md.
     const centredOnPhones = ["footer/over-image", "testimonial/tilted-cards", "stats/pinned-counter", "notfound/particles"]; // stats: the centred text is the figure, not the h2 (left-aligned)
+    // Only the heading's own classes and its ancestors' count: those are what centre it. WMDS components inside the
+    // section may carry `text-center` themselves (Chip does from WMDS 0.6.0) without centring any heading.
     if (/<h[12][\s>]/.test(html) && !centredOnPhones.includes(folder)) {
-      expect(html, `${folder}: heading centred on phones`).not.toMatch(/class="[^"]*(?<![:\w-])text-center\b/);
+      expect(centredHeadings(html), `${folder}: heading centred on phones`).toEqual([]);
     }
   });
 });
@@ -517,4 +596,24 @@ describe.each(folders)("patterns/%s", (folder) => {
 it("finds at least one pattern", () => {
   expect(folders.length).toBeGreaterThan(0);
   expect(existsSync(join(patternsDir, "hero", "stage"))).toBe(true);
+});
+
+describe("Locations — Neighbourhood Model's example", () => {
+  // The drawn walk is found on the streets, so it can be held against the minutes on the page.
+  it.each(places.map((place) => [place.name, place] as const))("%s: the walk arrives, agrees with its minutes at 80 m a minute, and crosses no building", (_, place) => {
+    const walk = findWalk(area.streets, hotelDoor, place.position);
+    expect(walk[walk.length - 1]).toEqual(place.position);
+    expect(Math.abs(walkLength(walk) / 80 - place.minutes.walk)).toBeLessThanOrEqual(0.5);
+    const inside = ([x, y]: NeighbourhoodPoint, ring: NeighbourhoodPoint[]) =>
+      ring.reduce((odd, [ax, ay], i) => {
+        const [bx, by] = ring[(i + 1) % ring.length];
+        return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd;
+      }, false);
+    const metres = walk.slice(1).flatMap((to, i) => {
+      const from = walk[i];
+      const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]));
+      return Array.from({ length: steps }, (_, n): NeighbourhoodPoint => [from[0] + ((to[0] - from[0]) * n) / steps, from[1] + ((to[1] - from[1]) * n) / steps]);
+    });
+    for (const { footprint } of [...area.buildings, hotel]) expect(metres.filter((at) => inside(at, footprint))).toEqual([]);
+  });
 });

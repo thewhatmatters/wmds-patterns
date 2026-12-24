@@ -62,6 +62,6 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library. The 
 
 ## WMDS
 
-Checked against WMDS 0.4.54 (`npm run check`). Uses `Band`.
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`.
 
 - **WMDS-GAP: no timeline or progress-line part.** The track, the scroll-driven fill and the dots are drawn in the pattern. A WMDS `Timeline` (list, line, dot, lit state) would cover this and any step history.

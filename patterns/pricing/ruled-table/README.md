@@ -68,7 +68,7 @@ Full width; Band `md` spacing (48 top and bottom); header → packages 40 / 64 (
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.47** (npm): `Band`, `SegmentedControl`, `Badge`, `Status`, `Table` (`rules="grid"`, `stickyHeader`, `TableHead wrap`, new in 0.4.47); the example adds `Button`. Motion **13.5.1** (the WMDS peer).
+Built on **@thewhatmatters/wmds 0.4.47** (npm): `Band`, `SegmentedControl`, `Badge`, `Status`, `Table` (`rules="grid"`, `stickyHeader`, `TableHead wrap`, new in 0.4.47); the example adds `Button`. Motion **13.5.1** (the WMDS peer). Checked against WMDS 0.6.2 (`npm run check`).
 
 - **Check change:** `npm run check` has a rule for the new Pricing type: one h2, an h3 per package, no h1, no nav, every package's action a link, and the comparison (when present) with row headers.
 - **WMDS-GAP: no check mark.** WMDS has no check glyph for "included" (patterns can't import lucide). The pattern uses a WMDS `Status` dot plus the word; Heron uses a ticked box. Proposed: a `Status` `variant="check"` or a small WMDS `CheckMark`.

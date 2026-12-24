@@ -70,7 +70,7 @@ All set by WMDS `SiteNav`: the bar's height and its page margin, the panel's pad
 
 ## WMDS
 
-Checked against WMDS 0.4.54 (`npm run check`). Uses `SiteNav` and its `Menu`, `MenuSection`, `MenuLink`, `MenuLinkGrid`, `Featured`.
+Checked against WMDS 0.6.2 (`npm run check`). Uses `SiteNav` and its `Menu`, `MenuSection`, `MenuLink`, `MenuLinkGrid`, `Featured`.
 
 - **WMDS-GAP: links have no description line.** Abatable's rows have a title and a one-line description under it; `SiteNav.MenuLink` takes a label only (and an icon).
 - **WMDS-GAP #45: no sub-pages in the phone menu.** The menu's links are flattened under a caption instead of a row that opens its own list with a back row (rule N8).

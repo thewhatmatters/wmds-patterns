@@ -10,7 +10,7 @@ export function patternCode(folder: string, source: string, wmdsVersion: string)
   return [
     `// WMDS pattern: ${folder} (wmds-patterns)`,
     `// npm i @thewhatmatters/wmds@${wmdsVersion}`,
-    `// import "@thewhatmatters/wmds/styles.css"; and let Tailwind scan this file`,
+    `// in your CSS, after @import "tailwindcss": @import "@thewhatmatters/wmds/theme.css"; and let Tailwind scan this file`,
     "",
     source,
   ].join("\n");

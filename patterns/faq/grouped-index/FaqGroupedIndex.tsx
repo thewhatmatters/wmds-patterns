@@ -165,7 +165,8 @@ export function FaqGroupedIndex({
               </h3>
             </div>
             <div className={listSpanClasses}>
-              <Accordion variant="plain" flush size="reading">
+              {/* Each question is an h4 under its group's h3 (WMDS 0.4.55 `headingLevel`; nothing changes to the eye). */}
+              <Accordion variant="plain" flush size="reading" headingLevel={4}>
                 {group.questions.map((question, index) => {
                   const id = anchors[groupIndex][index];
                   return (

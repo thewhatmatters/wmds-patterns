@@ -60,7 +60,7 @@ Full width; Band `md` spacing (48 top and bottom); header → grid 40 / 64 (phon
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`; the example adds `TextLink`, and scopes its stand-in portraits to the WMDS light palette (`data-theme="light"`) so their faces stay light in dark mode. No Motion, no new library.
+Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`; the example adds `TextLink`, and scopes its stand-in portraits to the WMDS light palette (`data-theme="light"`) so their faces stay light in dark mode. No Motion, no new library. Checked against WMDS 0.6.2 (`npm run check`).
 
 - **Check change:** `npm run check` has a rule for the new Team type (one h2, the people as a list with an h3 each, no h1, no nav).
 - **WMDS-GAP: no hover fill token for a static cell.** The cell uses the text colour at 4% via `color-mix` (the same value as WMDS's light backdrop); WMDS's `--color-overlay-hover` is for controls. Proposed: a `--color-background-hover` token for ruled cells and rows.

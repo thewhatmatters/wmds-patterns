@@ -66,7 +66,7 @@ Full width; the pinned screen has 48px top and bottom (Band `md`); the side labe
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.45** (npm): `Band`, `Chart.SegmentedRing` (`size="fluid"`, `animate="always"`). Motion **13.5.1** (the WMDS peer).
+Built on **@thewhatmatters/wmds 0.4.45** (npm): `Band`, `Chart.SegmentedRing` (`size="fluid"`, `animate="always"`). Motion **13.5.1** (the WMDS peer). Checked against WMDS 0.6.2 (`npm run check`).
 
 - **Check change:** `npm run check` allows `motion/react` imports (the same change as on `work/pinned-parallax` and `steps/stacked-cards`), has a rule for the new Stats type (one h2, no h1, no nav, every figure in a `dl`), and lists this pattern as centred on phones (the centred text is the figure; the h2 is left-aligned).
 - **Chart.SegmentedRing `size="fluid"` + `animate="always"`** (new in WMDS 0.4.45): the dial fills its box and sweeps from each value to the next.

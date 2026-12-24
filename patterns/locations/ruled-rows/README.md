@@ -72,7 +72,7 @@ None. The open/closed line changes with the clock, without animation.
 
 ## WMDS
 
-Checked against WMDS 0.4.50 (`npm run check`). Uses `Band`, `Status`, `TextLink`.
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`, `Status`, `TextLink`.
 
 - **WMDS-GAP: no opening-hours helper.** The open/closed logic (time zone, next opening, minute updates) lives in the pattern. A small WMDS `OpenStatus` (hours in, `Status` + words out) would let restaurant and shop patterns share it, with midnight-crossing spans handled once.
 - **WMDS-GAP: no media tile.** The picture sits in a plain rounded box; the same WMDS media frame the other drafts need would serve here.

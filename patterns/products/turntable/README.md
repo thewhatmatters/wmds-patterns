@@ -131,7 +131,7 @@ Full width; Band `md` (48px top and bottom). Header → panels 40 / 64 (phone / 
 
 ## WMDS
 
-Checked against WMDS 0.4.54 (`npm run check`). Uses `Band`, `IconButton`, `cn`; the example adds `Button`. Motion 13 (already a dependency).
+Checked against WMDS 0.6.2 (`npm run check`). Uses `Band`, `IconButton`, `cn`; the example adds `Button`. Motion 13 (already a dependency).
 
 - **New library: `three` 0.187.0** (MIT, three.js authors; dependency here, not WMDS), with `@types/three` 0.187.0 as a dev dependency. Both checked: MIT licence, no install or postinstall scripts. three has no dependencies of its own. Imported only with `import type` and a dynamic `import("three")`, so it never lands in the first bundle; the check allows `three` in this folder only, and only that way (`example-models.ts`, which is only ever imported dynamically, may import it directly). Plain three over @react-three/fiber: fiber adds its own renderer layer and react-reconciler on top of three (tens of KB gzipped more; not measured here), and Motion already drives the values, so it would only wrap what the stage does in about 300 lines.
 - **Check change:** a rule for this pattern within the Products type: the products as a list with an `h3` each, a labelled radio group of native radios, an action link, a poster with alt text in the server render, no slider before the 3D loads, and a polite live region.

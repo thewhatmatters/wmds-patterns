@@ -91,6 +91,6 @@ Heading on columns 1–4 and the index on 5–12; under them the services and su
 
 ## WMDS
 
-Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`, `TextLink`. Motion comes from `motion`, the WMDS peer. The check gains a rule for the new `Work` type (one `h2`, no `h1` or nav, projects as a list with an `h3` each, the index as an ordered list of in-page links).
+Built on **@thewhatmatters/wmds 0.4.48** (npm): `Band`, `TextLink`. Motion comes from `motion`, the WMDS peer. The check gains a rule for the new `Work` type (one `h2`, no `h1` or nav, projects as a list with an `h3` each, the index as an ordered list of in-page links). Checked against WMDS 0.6.2 (`npm run check`).
 
 - **WMDS-GAP: `IndexList` can't show a current or part-filled row.** The ruled index should be WMDS `IndexList`, but `IndexList.Item` takes its `title` as a string and has no current state, so it can't mark the shown project or carry the scroll-driven fill. The pattern uses a plain ruled `<ol>` of WMDS `TextLink`s instead. Proposed: `IndexList.Item` `current` (sets `aria-current` and the ink colour) and a `progress` value (0–1, or a CSS variable) that fills the title, so scroll-linked and auto-advancing indexes can use the real component.

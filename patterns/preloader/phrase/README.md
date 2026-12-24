@@ -59,6 +59,6 @@ Motion (motion.dev, `motion/react`, already a WMDS peer); no other library. Each
 
 ## WMDS
 
-Checked against WMDS 0.4.54 (`npm run check`). Uses the page grid, type styles and tokens; the pattern has no WMDS component to reach for, which is right for a screen that is not part of the page.
+Checked against WMDS 0.6.2 (`npm run check`). Uses the page grid, type styles and tokens; the pattern has no WMDS component to reach for, which is right for a screen that is not part of the page.
 
 - **WMDS-GAP: none for this pattern.** A WMDS `PageTransition`/`Preloader` part would help when more than one pattern needs the same cover, lift and session logic.
