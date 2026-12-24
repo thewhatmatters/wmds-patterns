@@ -138,6 +138,16 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<ol[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
+      const list = html.match(/<ol[\s>][\s\S]*<\/ol>/)?.[0] ?? "";
+      const count = list.match(/<li[\s>]/g)?.length;
+      // Steps on a line (Pegged Line): an h3 per step and, before any script runs, the line drawn and every card in its
+      // resting place, tilted less than 4 degrees and visible.
+      if (/data-slot="stage"/.test(html)) {
+        expect(list.match(/<h3[\s>]/g)?.length, `${folder}: an h3 per step`).toBe(count);
+        expect(html, `${folder}: the line without JavaScript`).toMatch(/<path[^>]*\sd="M [^"]+"/);
+        expect(list.match(/transform:rotate\(-?[0-3](\.\d+)?deg\)/g)?.length, `${folder}: resting tilts`).toBe(count);
+        expect(list, `${folder}: hidden before the script`).not.toMatch(/opacity:0|visibility:hidden/);
+      }
     } else if (mod.meta.type === "Stats") {
       // A stats section: one h2 that names it, no h1 and no nav, and every figure readable as text (a dl).
       expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
