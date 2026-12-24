@@ -1,6 +1,6 @@
 # Steps — Pegged Line
 
-status: draft
+status: approved
 
 After Dovv Studio's process section (details.so, https://details.so/inspo/dovvstudio-0b8ccd). Nothing copied but the idea: tall one-colour cards hanging high and low along one thick line that runs off both edges of the page.
 **File:** `StepsPeggedLine.tsx` (copy it). **Example:** `example.tsx`, how a made-up bike workshop collects, fixes and returns a bike, in four steps (no pictures needed).
@@ -54,6 +54,10 @@ The motion is the pattern, and it only answers the visitor. All of it is Motion 
 - **Keyboard:** the cards aren't controls, so they take no focus. Tabbing to a card's link gives that card a small swing.
 - **Reduced motion:** the resting place only: no arrival, push, pull or swing.
 - **No JavaScript, or before it loads:** the same resting place, line included, from the server's HTML.
+
+## Not tested yet
+
+Checked in Playwright (Chromium and WebKit, touch emulated in Chromium). Not yet tested: a real phone or tablet, Firefox, right-to-left pages (the line is drawn left to right), a screen reader, and the pull and keyboard in WebKit.
 
 ## Knobs
 
