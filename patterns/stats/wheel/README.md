@@ -1,6 +1,6 @@
 # Stats — Wheel
 
-status: draft
+status: approved
 
 After Abatable's results section (details.so, https://details.so/inspo/abatable-514592): one dark band, a short statement at the top start and, beside it, five figures stacked as rows on a wheel, each a large number with a one-line label. The middle row is lit; the rows above and below lean away, shrink and fade with distance, the outer ones cut off softly by the band's edges as if the wheel went on, and two small up / down buttons turn it one row. Nothing copied but the structure and the feel: no code, pictures or copy.
 **File:** `StatsWheel.tsx` (copy it). **Example:** `example.tsx`, Hearthline, a made-up home-insulation co-op with six results of different kinds (a count, a sum of money, a percentage, a time, a ratio, a count of people).
@@ -72,6 +72,10 @@ The app needs `motion` (the WMDS peer) installed.
 - `fade()`: 70% a row out, 60% two rows out (kept at 3:1 or better for the dimmest fully shown number), gone past `reach` + 1.5.
 - `TURN`: the spring for every turn. `0.18`: how far a throw carries (seconds of its speed).
 - The band's soft edges: the mask on the rows (`black_10%`, `black_90%`).
+
+## Not tested yet
+
+Checked in Playwright (Chromium and WebKit, touch emulated) and the accessibility tree; not yet with a real screen reader (VoiceOver, NVDA), on a real phone, or in a Safari window. The light field with a brand's own accent is untested: the base WMDS navy is the only accent there was.
 
 ## Adapt it
 
