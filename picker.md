@@ -25,7 +25,7 @@ From WMDS 0.6.2's `package.json` and component source. These are the libraries a
 | `lucide-react` | peer | Every icon |
 | `gsap`, `@gsap/react` | dependency | `TextSequence` only (SplitText). Not for app code: use Motion |
 | `@rive-app/react-canvas` | dependency | `RiveHand` only |
-| `three` | this repo only, not WMDS | `patterns/products/turntable` and `patterns/locations/neighbourhood-model` only, behind a dynamic import |
+| `three` | this repo only, not WMDS | `patterns/products/turntable`, `patterns/locations/neighbourhood-model` and `patterns/work/globe` only, behind a dynamic import |
 
 "Own code" below means WMDS builds it from React and its tokens, with no library underneath (icons from lucide-react aside). "WMDS parts only" means a pattern composed from WMDS components with no library of its own.
 
@@ -147,7 +147,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | People | `patterns/team/ruled-grid` | WMDS parts only | |
 | A history, milestones | `patterns/timeline/spine`, `patterns/about/year-tabs` | Motion (`timeline/spine`) | |
 | Services | `patterns/services/split-index` | WMDS parts only | |
-| Selected work | `patterns/work/case-sheet`, `patterns/work/pinned-index` | Motion | |
+| Selected work | `patterns/work/case-sheet`, `patterns/work/pinned-index`, `patterns/work/globe` (work spread across the world, on a globe the visitor turns) | Motion; three (`globe`) | |
 | Products | `patterns/products/shape-hover`, `patterns/products/turntable` | Motion; three (turntable only) | |
 | A place through the day | `patterns/showcase/day-night` | Motion | |
 | A photo mosaic | `patterns/gallery/zoom-grid` | Motion | |
@@ -175,6 +175,6 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Scroll-linked motion, pinned sections | `patterns/gallery/zoom-grid`, `patterns/features/live-stage`, `patterns/work/pinned-index`, `patterns/steps/stacked-cards`, `patterns/timeline/spine` | Motion (`useScroll`) | Always a reduced-motion version |
 | Drag to scroll a row | `Carousel` | Own code, Motion | |
 | Drag and drop, reorder a list | gap | Motion (drag, `Reorder`) | Between lists (kanban) is beyond Motion: step 4 with a reason |
-| 3D you can turn | `patterns/products/turntable`, `patterns/locations/neighbourhood-model` | three | Only these patterns may use three |
+| 3D you can turn | `patterns/products/turntable`, `patterns/locations/neighbourhood-model`, `patterns/work/globe` | three | Only these patterns may use three |
 | Icons | (every component) | lucide-react | Don't add a second icon set |
 | Joining class names | `cn` | Own code (a one-line join) | Enough for conditional classes; variants belong in WMDS props, so no cva |

@@ -59,9 +59,10 @@ describe.each(folders)("patterns/%s", (folder) => {
   it("imports only @thewhatmatters/wmds, React, Motion and its own files", () => {
     for (const file of files.filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
-      // three (MIT) only where the 3D is the point (Products — Turntable, 2026-12-16; Locations — Neighbourhood Model,
-      // 2026-12-23), and only as types or behind a dynamic import, so it is never in a page's first bundle.
-      const threeAllowed = folder === "products/turntable" || folder === "locations/neighbourhood-model";
+      // three (MIT) only where the 3D is the point (Products — Turntable, 2026-12-16; Work — Globe, 2026-12-17;
+      // Locations — Neighbourhood Model, 2026-12-23), and only as types or behind a dynamic import, so it is never in a
+      // page's first bundle.
+      const threeAllowed = folder === "products/turntable" || folder === "work/globe" || folder === "locations/neighbourhood-model";
       for (const [statement, from] of source.matchAll(/^import\s[^;]*?from "([^"]+)"/gm)) {
         if (from === "three" && threeAllowed && (/^import type\s/.test(statement) || file.startsWith("example-"))) continue;
         // Motion (motion.dev) is a WMDS peer, so patterns may use it for motion (Randy, 2026-10-29).
@@ -368,6 +369,15 @@ describe.each(folders)("patterns/%s", (folder) => {
       if (/data-pattern="work-pinned-index"/.test(html)) expect(html).toMatch(/<ol[\s>][\s\S]*?<li[\s>][\s\S]*?<a [^>]*href="#[^"]+"/);
       // A case sheet: each card's h3 holds the button that opens its case, named for the project.
       if (/data-pattern="work-case-sheet"/.test(html)) expect(html).toMatch(/<h3[^>]*><button[^>]*aria-haspopup="dialog"[^>]*aria-label="[^"]+: [^"]+"/);
+      // A globe: the list is the route without the globe (each h3 holds the button that opens its case), the poster
+      // carries alt text in the server render, no marker or turn button before the 3D loads, and a filter count is read
+      // out politely.
+      if (/data-pattern="work-globe"/.test(html)) {
+        expect(html).toMatch(/<h3[^>]*><button[^>]*type="button"[^>]*aria-haspopup="dialog"/);
+        expect(html).toMatch(/data-slot="stage"[\s\S]*?<img[^>]*alt="[^"]+"/);
+        expect(html).not.toMatch(/data-slot="turn"/);
+        expect(html).toMatch(/aria-live="polite"/);
+      }
     } else if (mod.meta.type === "Services") {
       // A services section sits further down the page: one h2 that names it, no h1 and no nav.
       expect(html).toMatch(/<section[^>]*aria-labelledby=/);
