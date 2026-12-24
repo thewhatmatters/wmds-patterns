@@ -144,6 +144,28 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<dl[\s>][\s\S]*<dt[\s>][\s\S]*<dd[\s>]/);
+      if (/data-pattern="stats-wheel"/.test(html)) {
+        // A wheel (APG Carousel, not a listbox: the figures set no value): one focusable group, named and described,
+        // a polite live region for the figure a turn lands on, and two named turn buttons.
+        expect(html).not.toMatch(/role="listbox"|role="option"/);
+        const group = html.match(/<div[^>]*role="group"[^>]*>/)?.[0] ?? "";
+        expect(group, `${folder}: wheel group`).toMatch(/aria-label="[^"]+"/);
+        expect(group).toMatch(/aria-describedby="[^"]+"/);
+        expect(group).toMatch(/tabindex="0"/);
+        expect(html).toMatch(/aria-live="polite"/);
+        expect(html).toMatch(/aria-label="Previous figure"/);
+        expect(html).toMatch(/aria-label="Next figure"/);
+        // Every figure once in the tree: the real rows; the loop's copies are hidden and inert. Every row is placed
+        // from the server (the resting pose), never a pile at 0,0.
+        const rows = [...html.matchAll(/<div[^>]*style="[^"]*translateY\(calc[^"]*rotateX[^"]*"[^>]*>/g)].map(([tag]) => tag);
+        const real = rows.filter((tag) => /data-row=""/.test(tag));
+        expect(real.length, `${folder}: real rows`).toBeGreaterThanOrEqual(3);
+        for (const tag of rows.filter((row) => !/data-row=""/.test(row))) {
+          expect(tag).toMatch(/aria-hidden="true"/);
+          expect(tag).toMatch(/\binert=""/);
+        }
+        for (const tag of real) expect(tag).not.toMatch(/aria-hidden|\binert\b/);
+      }
     } else if (mod.meta.type === "Blog" || mod.meta.type === "Resources") {
       // A blog or resources page: the page's main landmark with its one h1 (the title and count), no nav of its own,
       // and a live status line that reads the count out when a filter changes it.

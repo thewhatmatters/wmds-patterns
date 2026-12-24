@@ -125,7 +125,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Pricing packages | `patterns/pricing/ruled-table` | Motion | |
 | Charts (bars, rings, time series, heatmap) | `Chart` (`ChartCartesian`, `ChartRankedBars`, `ChartHeatmap` …); `patterns/stats/pinned-counter`, `patterns/testimonial/proof-cards` | visx, Motion | No recharts or Chart.js |
 | A single measure in a known range | `Meter` | Own code | Sized for table cells and cards |
-| A KPI / big number | `Stat` | Own code | Trend, hero size, detail line |
+| A KPI / big number | `Stat`; `patterns/stats/wheel` (several figures of different kinds, one lit at a time on a wheel the visitor turns) | Own code, Motion | Trend, hero size, detail line |
 | A number counting up | `patterns/stats/pinned-counter`, `patterns/testimonial/proof-cards` | Motion | No standalone component: copy from a pattern |
 | A person's picture or initials | `Avatar` | Own code | Presence dot |
 | A picture in a fixed-ratio frame | `Media` | Base UI `useRender` | Crop point, caption, fallback |
@@ -142,7 +142,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | A card | `Card`; `patterns/features/bento` | Own code | Header, body, footer; terminal frame |
 | A grid of tiles, masonry | `TileGrid`, `LinkTile`; `patterns/resources/filtered-grid` | Motion (`TileGrid`), Base UI `useRender` (`LinkTile`) | |
 | A carousel / row to drag or step through | `Carousel`; `patterns/logos/marquee`, `patterns/hero/phone-center`, `patterns/testimonial/tilted-cards` | Own code, Motion | Autoplay keeps Pause out of sight until focus |
-| One item at a time with previous / next | `patterns/testimonial/portrait-stepper` | Motion | |
+| One item at a time with previous / next | `patterns/testimonial/portrait-stepper`, `patterns/stats/wheel` | Motion | |
 | Numbered steps | `Steps`; `patterns/steps/stacked-cards` | Own code | |
 | People | `patterns/team/ruled-grid` | WMDS parts only | |
 | A history, milestones | `patterns/timeline/spine`, `patterns/about/year-tabs` | Motion (`timeline/spine`) | |
