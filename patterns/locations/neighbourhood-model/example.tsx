@@ -4,7 +4,7 @@
  * so there is no map data and no licence question. The minutes agree with the walks the pattern draws, at about 80 m
  * a minute (`npm run check` measures them).
  */
-import { LocationsNeighbourhoodModel, type NeighbourhoodPlace } from "./LocationsNeighbourhoodModel";
+import { LocationsNeighbourhoodModel, type NeighbourhoodPlace, type NeighbourhoodPoint } from "./LocationsNeighbourhoodModel";
 import { area, hotel } from "./example-area";
 
 export const meta = {
@@ -14,6 +14,9 @@ export const meta = {
 };
 
 const directions = (to: string) => `https://maps.example.com/directions?from=Hotel+Ostrel&to=${encodeURIComponent(to)}`;
+
+/** The hotel's front door, on Long Street. */
+export const door: NeighbourhoodPoint = [-42, 8];
 
 export const places: NeighbourhoodPlace[] = [
   {
@@ -77,7 +80,7 @@ export default function Example() {
     <LocationsNeighbourhoodModel
       eyebrow="Around the hotel"
       heading="Fennmoor starts at our front door."
-      business={{ name: "Hotel Ostrel", position: [-42, 8], building: hotel }}
+      business={{ name: "Hotel Ostrel", position: door, building: hotel }}
       places={places}
       area={area}
       accent={5}

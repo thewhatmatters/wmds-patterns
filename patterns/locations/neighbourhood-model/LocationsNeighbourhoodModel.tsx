@@ -112,9 +112,9 @@ const HEADING = "text-balance type-display-3 text-fg";
  * seen together. From lg it fills the section's height and runs off the right edge, starting behind the list. */
 const STAGE =
   "sticky top-0 z-10 col-span-full -mx-[var(--grid-margin)] mt-6 h-[min(75vw,46svh)] touch-pan-y overflow-clip bg-bg select-none data-[ready]:cursor-grab data-[dragging]:cursor-grabbing lg:absolute lg:-inset-y-[calc(var(--leading-base)*2)] lg:right-[calc((100%_-_100vw)/2)] lg:left-[32%] lg:z-0 lg:mx-0 lg:mt-0 lg:h-auto lg:bg-transparent";
-/** The model fades into the page at every edge; from lg the left fade is wide enough to keep the list on clean ground. */
+/** The model is a picture, so forced-colours mode leaves its colours alone. It fades into the page at every edge; from lg the left fade is wide enough to keep the list on clean ground. */
 const FADE =
-  "absolute inset-0 mask-t-from-82% mask-b-from-84% mask-x-from-90% lg:mask-t-from-78% lg:mask-r-from-86% lg:mask-l-from-74% lg:mask-l-to-86%";
+  "absolute inset-0 forced-color-adjust-none mask-t-from-82% mask-b-from-84% mask-x-from-90% lg:mask-t-from-78% lg:mask-r-from-86% lg:mask-l-from-74% lg:mask-l-to-86%";
 const LAYER = "absolute inset-0 size-full";
 const MARKERS = "pointer-events-none absolute inset-0 overflow-clip [container-type:size]";
 const TURN =
@@ -128,16 +128,17 @@ const NAME =
 const NAME_ON = "text-fg";
 /** The rest wait in a quieter ink (4.9:1 on the page in light, 6.9:1 in dark). */
 const NAME_OFF = "text-[color-mix(in_srgb,var(--color-text-primary)_62%,var(--color-background-body))]";
-const RADIO = "peer absolute inset-0 size-full cursor-pointer appearance-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] lg:-inset-x-3 lg:w-[calc(100%_+_1.5rem)]";
-/** The chosen name's mark: a bar in the model's colour at its start, so the choice isn't told by ink alone. */
+const RADIO = "peer absolute -inset-x-3 inset-y-0 h-full w-[calc(100%_+_1.5rem)] cursor-pointer appearance-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)]";
+/** The chosen name's mark: a bar in the model's colour at its start, so the choice isn't told by ink alone. A
+ * border, not a fill, so it stays in forced-colours mode. */
 const MARK =
-  "pointer-events-none absolute inset-y-3 -left-3 w-0.5 origin-center scale-y-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] peer-checked:scale-y-100 motion-reduce:transition-none lg:inset-y-2";
+  "pointer-events-none absolute inset-y-3 -left-3 border-l-2 origin-center scale-y-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] peer-checked:scale-y-100 motion-reduce:transition-none lg:inset-y-2";
 /** Below lg a detail opens under its own name; from lg all of them share one cell under the list, so the tallest sets
  * the height and changing place moves nothing. */
 const DETAIL =
   "invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none lg:col-start-1 lg:grid-rows-[1fr] lg:opacity-0 lg:duration-200";
 const DETAIL_ON = "visible grid-rows-[1fr] lg:opacity-100 lg:pointer-events-auto";
-const DETAIL_BODY = "relative min-h-0 overflow-clip lg:overflow-visible";
+const DETAIL_BODY = "relative -mx-1 min-h-0 overflow-clip px-1 lg:mx-0 lg:overflow-visible lg:px-0";
 const DETAIL_INNER = "flex flex-col gap-4 pb-6 lg:mt-4 lg:border-t lg:border-border lg:pt-6 lg:pb-0";
 const PICTURE = "aspect-[3/2] w-full max-w-60 overflow-hidden rounded-md [&>*]:size-full [&>img]:object-cover";
 const PILL =
@@ -158,7 +159,7 @@ export const walkLength = (line: P[]) => line.reduce((sum, p, i) => (i ? sum + g
 /**
  * The way on foot from one door to another: out to the nearest street, along the streets by the shortest route
  * (Dijkstra over the points streets share), and in to the other door. If the streets don't connect the two, the line
- * stops at the end of the network it can reach, and the example check fails.
+ * stops at the end of the network it can reach (for the example, `npm run check` fails).
  */
 export function findWalk(streets: NeighbourhoodStreet[], from: P, to: P): P[] {
   const links = new Map<string, { at: P; next: Map<string, number> }>();
@@ -988,18 +989,20 @@ function placeMarkers(spots: Spot[], view: View, box: { width: number; height: n
   // Nearest the front first: a name that has to give way goes up, behind the ones in front of it.
   for (const s of at.filter((m) => m.open).sort((m, n) => n.y - m.y)) {
     const half = s.pill.offsetWidth / 2;
-    const x = Math.min(box.width - half - 8, Math.max(box.start + half + 8, s.x));
+    const inside = (at: number) => Math.min(box.width - half - 8, Math.max(box.start + half + 8, at));
+    let x = inside(s.x);
     let top = s.y - LIFT - PILL_H;
-    for (let moved = true; moved; ) {
-      moved = false;
-      for (const t of taken) {
-        if (x + half + 6 > t.left && x - half - 6 < t.right && top + PILL_H + 6 > t.top && top - 6 < t.bottom) {
-          top = t.top - PILL_H - 6.5;
-          moved = true;
-        }
+    const hit = () => taken.find((t) => x + half + 6 > t.left && x - half - 6 < t.right && top + PILL_H + 6 > t.top && top - 6 < t.bottom);
+    for (let t = hit(); t; t = hit()) top = t.top - PILL_H - 6.5;
+    if (top < 8) {
+      // No room above (a phone on its side): along the top edge, beside whichever name is there.
+      top = 8;
+      const t = hit();
+      if (t) {
+        const sides = [inside(t.left - half - 6.5), inside(t.right + half + 6.5)].sort((m, n) => Math.abs(m - s.x) - Math.abs(n - s.x));
+        x = sides.find((side) => ((x = side), !hit())) ?? sides[0];
       }
     }
-    top = Math.max(8, top);
     taken.push({ left: x - half, right: x + half, top, bottom: top + PILL_H });
     s.marker.style.setProperty("--lift", `${Math.round(Math.max(0, s.y - top - PILL_H))}px`);
     s.marker.style.setProperty("--shift", `${Math.round(x - s.x)}px`);
@@ -1170,6 +1173,34 @@ export function LocationsNeighbourhoodModel({
     };
   }, [plan, area, accentCss, moving, mark]);
 
+  /* Below lg the open detail above a chosen name closes and pulls the name up: hold it below the model, not under it.
+     Any scroll of the visitor's own ends the hold. */
+  const holding = useRef<(() => void) | null>(null);
+  const hold = (index: number) => {
+    holding.current?.();
+    const stage = stageRef.current;
+    const name = listRef.current?.querySelectorAll("[data-nm-name]")[index];
+    if (!stage || !name || getComputedStyle(stage).position !== "sticky") return;
+    const until = performance.now() + 400;
+    let frame = 0;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+      holding.current = null;
+    };
+    const step = () => {
+      const under = stage.getBoundingClientRect().bottom - name.getBoundingClientRect().top;
+      if (under > 0.5) window.scrollBy({ top: -under, behavior: "instant" });
+      if (performance.now() < until) frame = requestAnimationFrame(step);
+      else stop();
+    };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchmove", stop, { passive: true });
+    holding.current = stop;
+    frame = requestAnimationFrame(step);
+  };
+
   /* Choosing a place. */
   const running = useRef<AnimationPlaybackControls[]>([]);
   const move = (value: MotionValue<number>, to: number, duration: number, ease: readonly [number, number, number, number] = EASE) => {
@@ -1182,6 +1213,7 @@ export function LocationsNeighbourhoodModel({
     running.current.forEach((r) => r.stop());
     running.current = [];
     setChosen(next);
+    hold(next);
     const place = places[next];
     setSaid(`${place.name}: ${waysText(place.minutes)}.${typeof place.text === "string" ? ` ${place.text}` : ""}`);
     places.forEach((_, i) => {
@@ -1259,6 +1291,7 @@ export function LocationsNeighbourhoodModel({
     () => () => {
       running.current.forEach((r) => r.stop());
       turning.current?.stop();
+      holding.current?.();
     },
     [],
   );
@@ -1303,7 +1336,7 @@ export function LocationsNeighbourhoodModel({
           className={cn(PILL, isHome ? "bg-fg text-bg" : "bg-[var(--color-background-surface)] text-fg", open ? "scale-100 opacity-100" : "scale-95 opacity-0")}
           style={{ bottom: "var(--lift)", marginLeft: "var(--shift)" }}
         >
-          <span className="size-2 rounded-full" style={{ background: accentCss }} />
+          <span className={cn("size-2 rounded-full", isHome && "ring-1 ring-bg")} style={{ background: accentCss }} />
           {name}
         </span>
       </div>
@@ -1312,9 +1345,9 @@ export function LocationsNeighbourhoodModel({
 
   return (
     <div ref={rootRef} className={cn("relative w-full overflow-x-clip", className)} data-pattern="locations-neighbourhood-model">
-      {/* Without JavaScript every place's detail is open, as a plain list. */}
+      {/* Without JavaScript every place's detail is open, as a plain list with nothing to choose. */}
       <noscript>
-        <style>{`[data-nm-detail]{visibility:visible!important;grid-template-rows:1fr!important;opacity:1!important;grid-row:auto!important}[data-nm-detail] [data-slot=detail]{margin-top:0;border-top:0;padding-top:0;padding-bottom:2rem}@media(min-width:1024px){[data-slot=model]{bottom:auto!important;height:50rem!important}}`}</style>
+        <style>{`[data-nm-name]{color:var(--color-text-primary)!important}[data-nm-name]>input,[data-nm-name]>input+span{display:none}[data-nm-detail]{visibility:visible!important;grid-template-rows:1fr!important;opacity:1!important;grid-row:auto!important}[data-nm-detail] [data-slot=detail]{margin-top:0;border-top:0;padding-top:0;padding-bottom:2rem}@media(min-width:1024px){[data-slot=model]{bottom:auto!important;height:50rem!important}}`}</style>
       </noscript>
       {/* WMDS Band: full width, the page grid inside, Band `md` spacing (48 top and bottom; Spacing S8). */}
       <Band tone={tone} aria-labelledby={`${id}-heading`}>
@@ -1341,7 +1374,7 @@ export function LocationsNeighbourhoodModel({
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
         >
-          <span ref={probeRef} hidden />
+          <span ref={probeRef} className="forced-color-adjust-none" hidden />
           <div role="img" aria-label={description} className={FADE}>
             {still}
             <div ref={hostRef} className={LAYER} />
@@ -1371,11 +1404,12 @@ export function LocationsNeighbourhoodModel({
                   <li key={place.id} className={ITEM}>
                     <h3
                       className={cn(NAME, on ? NAME_ON : NAME_OFF)}
+                      data-nm-name=""
                       onPointerEnter={(event) => event.pointerType === "mouse" && point(i)}
                       onPointerLeave={(event) => event.pointerType === "mouse" && point(null)}
                     >
                       <input type="radio" name={`${id}-place`} value={place.id} checked={on} onChange={() => choose(i)} aria-labelledby={`${id}-name-${i}`} className={RADIO} />
-                      <span className={MARK} style={{ background: accentCss }} aria-hidden="true" />
+                      <span className={MARK} style={{ borderColor: accentCss }} aria-hidden="true" />
                       <span id={`${id}-name-${i}`} className="pointer-events-none relative">
                         {place.name}
                       </span>
