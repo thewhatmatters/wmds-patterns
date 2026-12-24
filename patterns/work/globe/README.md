@@ -1,6 +1,6 @@
 # Work — Globe
 
-status: draft
+status: approved
 
 After Seasats' "Mission after mission" section (details.so, https://details.so/inspo/seasats-b51c6c): a heading and a short lead at the top start; below, a large globe cropped at its foot so only its upper cap shows. The visitor turns it to find where the work is: projects sit on it as markers, a journey is drawn as a dotted route, pointing at a marker shows a small callout, and choosing one turns the globe to the place, moves it aside and opens the case in a sheet from the end side. Nothing copied but the structure and the feel: no code, textures, pictures or copy. The globe is drawn from public-domain Natural Earth land in the section's own two colours, not a satellite photo.
 **File:** `WorkGlobe.tsx` (copy it) and `world-land.ts` (the land outline, loaded with the 3D). **Example:** `example.tsx`, Soundline, a made-up hydrographic survey firm with eight surveys on four continents and one cable route from Portugal to Brazil. Clients, people and figures are invented; the pictures are depth-contour plates drawn in code in WMDS chart colours. The poster in `gallery/public/examples/globe/` is a render of the same globe.
@@ -127,13 +127,15 @@ The first item is the example the gallery's Copy prompt uses.
 - **Fewer than six projects:** consider Work — Case Sheet instead; a globe with three markers is mostly sea.
 - **Many projects in one region:** zoom isn't built in; markers closer than about 44px overlap. Use the list, or a regional map.
 
+**Tested:** Chrome at 1440, 1280 × 720, 1024, 768 and 390, light and dark, reduced motion, keyboard only, touch emulation, WebGL disabled, a forced lost context, and once in Playwright WebKit. **Not tested:** a real phone or tablet (touch was emulated), Firefox, Safari on macOS (only Playwright's WebKit), and a screen reader (names, roles and the live region were checked in code and the DOM, not with VoiceOver or NVDA).
+
 ## Spacing
 
 Full width; Band `md` (48px top and bottom). Eyebrow → heading 12; heading → lead 16. Header → stage 32 below lg; from lg the header sits over the stage's top start. Stage: from lg the screen's height less 4rem (38–50rem), 30rem on tablets, up to 22rem on phones. Horizon → filter row 24; filter row gaps 24 / 16; filter → list label 40 / 48; label → rows 16; rows 56 tall at least. Sheet: 32 between parts.
 
 ## WMDS
 
-Checked against WMDS 0.4.54 (`npm run check`). Uses `Band`, `Badge`, `Button`, `Card`, `DescriptionList`, `IconButton`, `SegmentedControl`, `Sheet`, `Stat`, `cn`. Motion 13; three 0.187.0 (already a dependency, from Products — Turntable).
+Checked against WMDS 0.6.2 (`npm run check`; drafted on 0.4.54, and the light, dark and phone screenshots are pixel-identical on 0.6.2). Uses `Band`, `Badge`, `Button`, `Card`, `DescriptionList`, `IconButton`, `SegmentedControl`, `Sheet`, `Stat`, `cn`. Motion 13; three 0.187.0 (already a dependency, from Products — Turntable).
 
 - **Data added:** `world-land.ts`, Natural Earth 1:50m land (public domain, naturalearthdata.com) from the `world-atlas` 2.0.2 build (ISC, Mike Bostock), simplified to 0.06°, small islands dropped, quantised to 0.02°: 85 KB, 30.6 KB gzipped, loaded only with the 3D. No new package: the conversion was a one-off script, and the file says how to read it.
 - **Check change:** `three` is allowed in `work/globe` too, as in `products/turntable`, and only as types or behind a dynamic import.
