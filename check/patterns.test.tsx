@@ -278,6 +278,29 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
       expect(html).toMatch(/<ol[\s>][\s\S]*<li[\s>][\s\S]*<h3[\s>]/);
+      if (/data-pattern="timeline-print-stack"/.test(html)) {
+        // A stack of prints and a ruler: every moment in the list with its name, title and a named picture; one native
+        // range input that says the first moment in words; a polite live region; and, before any script runs, the first
+        // print on top, every print in its resting place, and a plain list for a page without JavaScript.
+        const items = html.match(/<li[\s>][\s\S]*?<\/li>/g) ?? [];
+        expect(items.length).toBeGreaterThanOrEqual(3);
+        for (const item of items) {
+          expect(item).toMatch(/<h3[\s>]/);
+          expect(item).toMatch(/<img[^>]*alt="[^"]+"/);
+        }
+        const ranges = html.match(/<input[^>]*type="range"[^>]*>/g) ?? [];
+        expect(ranges).toHaveLength(1);
+        expect(ranges[0]).toMatch(/aria-label="[^"]+"/);
+        const [name, title] = [items[0].match(/<p[^>]*>([^<]+)</)?.[1], items[0].match(/<h3[^>]*>([^<]+)</)?.[1]];
+        expect(ranges[0], `${folder}: aria-valuetext`).toContain(`aria-valuetext="${name}: ${title}"`);
+        expect(html).toMatch(/aria-live="polite"/);
+        expect(html).toMatch(/<noscript><style>/);
+        const prints = [...html.matchAll(/<div[^>]*style="([^"]*)"[^>]*data-print=""/g)].map(([, style]) => style);
+        expect(prints).toHaveLength(items.length);
+        const depth = prints.map((style) => Number(style.match(/z-index:(\d+)/)?.[1]));
+        expect(Math.max(...depth), `${folder}: the first moment on top`).toBe(depth[0]);
+        for (const style of prints) expect(style).toMatch(/rotate\(-?[0-2]\.\d+deg\)/);
+      }
     } else if (mod.meta.type === "Contact") {
       // A contact page holds the page's one h1 and its form (Contact and booking forms T1–T5, T9).
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
