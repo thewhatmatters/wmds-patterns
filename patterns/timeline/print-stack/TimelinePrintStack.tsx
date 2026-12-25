@@ -91,28 +91,31 @@ const wordsClasses =
   "col-span-full row-start-3 self-start transition-opacity ease-out motion-reduce:transition-none md:col-span-6 md:col-start-1 lg:col-span-4 lg:col-start-1 lg:row-start-2";
 const wordsOnClasses = "pointer-events-auto opacity-100 delay-75 duration-200";
 const wordsOffClasses = "opacity-0 duration-100";
-const labelClasses = "whitespace-nowrap type-display-1 tabular-nums text-fg";
+const labelClasses = "type-display-1 tabular-nums text-fg";
 
-/** A print: white paper with an even border, a soft shadow and square corners. In dark the paper is dimmed, not dark. */
+/**
+ * A print: white paper with an even border, a soft shadow and square corners. In dark the paper is dimmed, not dark. The
+ * clear borders show only in forced colours, where shadows and fills are dropped.
+ */
 const printClasses =
   "pointer-events-auto relative w-[74%] cursor-grab touch-pan-y touch-pinch-zoom select-none active:cursor-grabbing motion-reduce:cursor-auto group-data-[moving]/stack:will-change-transform md:w-[56%] lg:w-[58%]";
 const shadowClasses = "absolute inset-0 rounded-xs shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.14),0_8px_20px_-8px_rgb(0_0_0/0.28)]";
 const liftedClasses = "absolute inset-0 rounded-xs shadow-[0_4px_8px_rgb(0_0_0/0.08),0_32px_56px_-16px_rgb(0_0_0/0.42)]";
 const paperClasses =
-  "relative rounded-xs bg-[white] p-[3.5%] [[data-theme=dark]_&]:bg-[color-mix(in_srgb,white_80%,black)]";
+  "relative rounded-xs border border-transparent bg-[white] bg-clip-border p-[3.5%] [[data-theme=dark]_&]:bg-[color-mix(in_srgb,white_80%,black)]";
 const pictureClasses =
-  "relative aspect-[4/5] overflow-hidden bg-[rgb(0_0_0/0.05)] [&>*]:size-full [&>img]:pointer-events-none [&>img]:object-cover [[data-theme=dark]_&]:brightness-90";
+  "relative aspect-[4/5] overflow-hidden bg-[rgb(0_0_0/0.05)] [&>*]:size-full [&>img]:pointer-events-none [&>img]:object-cover after:absolute after:inset-0 after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] after:content-[''] [[data-theme=dark]_&]:brightness-90";
 
 /** The ruler: the whole block takes a press or a drag, well past 44px tall. */
 const rulerClasses =
   "group/ruler relative col-span-full mt-8 cursor-pointer touch-pan-y touch-pinch-zoom select-none pt-3 lg:mt-12";
 /** 8px in from the page edge on phones, so the marker is whole at both ends. */
 const scaleClasses = "relative mx-2 h-8 border-b border-[color-mix(in_srgb,var(--color-text-primary)_24%,transparent)] md:mx-0";
-const tickClasses = "absolute bottom-0 h-2 w-px -translate-x-1/2 bg-[color-mix(in_srgb,var(--color-text-primary)_36%,transparent)]";
-const momentTickClasses = "absolute bottom-0 h-5 w-0.5 -translate-x-1/2 bg-fg";
+const tickClasses = "absolute bottom-0 h-2 w-px -translate-x-1/2 bg-[color-mix(in_srgb,var(--color-text-primary)_36%,transparent)] forced-colors:bg-[CanvasText]";
+const momentTickClasses = "absolute bottom-0 h-5 w-0.5 -translate-x-1/2 bg-fg forced-colors:bg-[CanvasText]";
 const markerClasses =
-  "absolute -bottom-5.5 left-0 flex size-11 -translate-x-1/2 items-center justify-center rounded-full bg-fg text-[var(--color-background-body)] shadow-md transition-transform duration-150 ease-out group-active/ruler:scale-95 group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-2 group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-focus-ring group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-offset-4 group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-offset-[var(--color-background-body)] motion-reduce:transition-none";
-const stemClasses = "absolute bottom-0 left-0 h-8 w-0.5 -translate-x-1/2 bg-fg";
+  "absolute -bottom-5.5 left-0 flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-transparent bg-fg text-[var(--color-background-body)] shadow-md transition-transform duration-150 ease-out group-active/ruler:scale-96 group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-2 group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-focus-ring group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-offset-4 group-has-[input:focus-visible:not([data-pressed])]/ruler:ring-offset-[var(--color-background-body)] motion-reduce:transition-none";
+const stemClasses = "absolute bottom-0 left-0 h-8 w-0.5 -translate-x-1/2 bg-fg forced-colors:bg-[CanvasText]";
 const nameClasses = "absolute top-0 whitespace-nowrap type-label transition-colors duration-150 motion-reduce:transition-none";
 
 /** Without JavaScript nothing can be dragged, so the moments become a list down the page, each with its picture. */

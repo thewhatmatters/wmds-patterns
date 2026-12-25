@@ -291,11 +291,12 @@ describe.each(folders)("patterns/%s", (folder) => {
         const ranges = html.match(/<input[^>]*type="range"[^>]*>/g) ?? [];
         expect(ranges).toHaveLength(1);
         expect(ranges[0]).toMatch(/aria-label="[^"]+"/);
-        const [name, title] = [items[0].match(/<p[^>]*>([^<]+)</)?.[1], items[0].match(/<h3[^>]*>([^<]+)</)?.[1]];
+        const [first = ""] = items;
+        const [name, title] = [first.match(/<p[^>]*>([^<]+)</)?.[1], first.match(/<h3[^>]*>([^<]+)</)?.[1]];
         expect(ranges[0], `${folder}: aria-valuetext`).toContain(`aria-valuetext="${name}: ${title}"`);
         expect(html).toMatch(/aria-live="polite"/);
         expect(html).toMatch(/<noscript><style>/);
-        const prints = [...html.matchAll(/<div[^>]*style="([^"]*)"[^>]*data-print=""/g)].map(([, style]) => style);
+        const prints = (html.match(/<div[^>]*\sdata-print=""[^>]*>/g) ?? []).map((tag) => tag.match(/style="([^"]*)"/)?.[1] ?? "");
         expect(prints).toHaveLength(items.length);
         const depth = prints.map((style) => Number(style.match(/z-index:(\d+)/)?.[1]));
         expect(Math.max(...depth), `${folder}: the first moment on top`).toBe(depth[0]);
@@ -482,7 +483,7 @@ describe.each(folders)("patterns/%s", (folder) => {
     }
     // Labels and placeholders F1 / F7: every text field has a visible label tied to it.
     for (const [input] of html.matchAll(/<(?:input|textarea)\b[^>]*>/g)) {
-      if (/type="(?:hidden|search|checkbox|radio|submit)"/.test(input)) continue;
+      if (/type="(?:hidden|search|checkbox|radio|range|submit)"/.test(input)) continue; // not text fields; a range is named by its own check
       const id = input.match(/\sid="([^"]+)"/)?.[1];
       expect(id, `${folder}: field without an id`).toBeTruthy();
       const label = html.match(new RegExp(`<label\\b[^>]*for="${id}"[^>]*>`))?.[0];
