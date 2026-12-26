@@ -384,7 +384,7 @@ describe.each(folders)("patterns/%s", (folder) => {
         const handle = html.match(/<input[^>]*type="range"[^>]*>/)?.[0] ?? "";
         expect(handle).toMatch(/aria-label="[^"]+"/);
         expect(handle).toMatch(/aria-valuetext="[^"]+"/);
-        expect(html.match(/data-slot="track"[\s\S]*/)?.[0].match(/<button[\s>]/g)).toHaveLength(2);
+        expect(html.match(/<div[^>]*data-slot="track"[\s\S]*/)?.[0].match(/<button[\s>]/g)).toHaveLength(2);
         expect(html).toMatch(/role="img"[^>]*aria-label="[^"]+"/);
         for (const end of ["together", "apart"]) expect(html).toMatch(new RegExp(`data-poster="${end}"[\\s\\S]*?<img[^>]*src="[^"]+"`));
         expect(html).toMatch(/<noscript>/);
