@@ -1,6 +1,6 @@
 # Timeline â€” Print Stack
 
-status: draft
+status: approved
 
 After the "Better Over Time" section on Watts' site (details.so, https://details.so/inspo/category/timeline), where a stack of photo prints sits over a ruler of days and a marker drags through them. Nothing copied but the idea: prints, a ruler, and the hand moving one with the other.
 **File:** `TimelinePrintStack.tsx` (copy it). **Example:** `example.tsx`, one garden by a made-up studio from planting day to its third summer, in five moments.
@@ -91,6 +91,8 @@ Full width; Band `md` spacing (48 top and bottom). From lg: words in columns 1â€
 ## Not tested yet
 
 Checked in Playwright (Chromium and WebKit, touch emulated in Chromium). Not yet tested: a real phone or tablet, Firefox, a screen reader, and right-to-left pages (the ruler and the slide run left to right).
+
+**A very fast sweep:** the browser skips frames, so a print can change order between two of them while still partly over the stack. In quick, coarse sweeps the overlap read up to 194px; in slow 700-step drags at 1440 (Chromium and WebKit) the order never changed with less than 21px of clear space.
 
 ## WMDS
 

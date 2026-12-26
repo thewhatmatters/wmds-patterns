@@ -146,7 +146,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Numbered steps | `Steps`; `patterns/steps/stacked-cards`, `patterns/steps/pegged-line` | Own code; Motion (`pegged-line`) | |
 | People | `patterns/team/ruled-grid` | WMDS parts only | |
 | A history, milestones | `patterns/timeline/spine`, `patterns/about/year-tabs` | Motion (`timeline/spine`) | |
-| What to expect over time, progress in photos | `patterns/timeline/print-stack` (draft) | Motion | WMDS has no Slider: the marker is a native range input |
+| What to expect over time, progress in photos | `patterns/timeline/print-stack` | Motion | WMDS has no Slider: the marker is a native range input |
 | Services | `patterns/services/split-index` | WMDS parts only | |
 | Selected work | `patterns/work/case-sheet`, `patterns/work/pinned-index`, `patterns/work/globe` (work spread across the world, on a globe the visitor turns) | Motion; three (`globe`) | |
 | Products | `patterns/products/shape-hover`, `patterns/products/turntable` | Motion; three (turntable only) | |
