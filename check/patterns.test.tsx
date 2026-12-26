@@ -60,9 +60,9 @@ describe.each(folders)("patterns/%s", (folder) => {
     for (const file of files.filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
       // three (MIT) only where the 3D is the point (Products — Turntable, 2026-12-16; Work — Globe, 2026-12-17;
-      // Locations — Neighbourhood Model, 2026-12-23), and only as types or behind a dynamic import, so it is never in a
+      // Locations — Neighbourhood Model, 2026-12-23; Products — Taken Apart, 2026-12-25), and only as types or behind a dynamic import, so it is never in a
       // page's first bundle.
-      const threeAllowed = folder === "products/turntable" || folder === "work/globe" || folder === "locations/neighbourhood-model";
+      const threeAllowed = ["products/turntable", "products/taken-apart", "work/globe", "locations/neighbourhood-model"].includes(folder);
       for (const [statement, from] of source.matchAll(/^import\s[^;]*?from "([^"]+)"/gm)) {
         if (from === "three" && threeAllowed && (/^import type\s/.test(statement) || file.startsWith("example-"))) continue;
         // Motion (motion.dev) is a WMDS peer, so patterns may use it for motion (Randy, 2026-10-29).
@@ -372,6 +372,24 @@ describe.each(folders)("patterns/%s", (folder) => {
         expect(html).toMatch(/<img[^>]*alt="[^"]+"/);
         expect(html).not.toMatch(/role="slider"/);
         expect(html).toMatch(/aria-live="polite"/);
+      } else if (/data-pattern="products-taken-apart"/.test(html)) {
+        // One product taken apart: its four to eight pieces are a list with a button and a line of text each; the handle
+        // is a native range with a name and its value in words, between two end buttons; the picture is named; and the
+        // server render holds a poster of each end, the no-script styles, a polite live region and no canvas.
+        const list = html.match(/<ol[^>]*role="list"[^>]*data-slot="parts"[\s\S]*?<\/ol>/)?.[0] ?? "";
+        const pieces = list.match(/<li[\s>]/g) ?? [];
+        expect(pieces.length).toBeGreaterThanOrEqual(4);
+        expect(pieces.length).toBeLessThanOrEqual(8);
+        expect(list.match(/<button[^>]*type="button"[^>]*aria-pressed="false"[^>]*>[^<]+<\/button><span[^>]*>[^<]+<\/span>/g)).toHaveLength(pieces.length);
+        const handle = html.match(/<input[^>]*type="range"[^>]*>/)?.[0] ?? "";
+        expect(handle).toMatch(/aria-label="[^"]+"/);
+        expect(handle).toMatch(/aria-valuetext="[^"]+"/);
+        expect(html.match(/data-slot="track"[\s\S]*/)?.[0].match(/<button[\s>]/g)).toHaveLength(2);
+        expect(html).toMatch(/role="img"[^>]*aria-label="[^"]+"/);
+        for (const end of ["together", "apart"]) expect(html).toMatch(new RegExp(`data-poster="${end}"[\\s\\S]*?<img[^>]*src="[^"]+"`));
+        expect(html).toMatch(/<noscript>/);
+        expect(html).toMatch(/aria-live="polite"/);
+        expect(html).not.toMatch(/<canvas[\s>]/);
       } else {
         expect(html).toMatch(/<ul[\s>][\s\S]*<li[\s>]<a [^>]*href="[^"]+"[\s\S]*?<h3[\s>]/);
       }

@@ -25,7 +25,7 @@ From WMDS 0.6.2's `package.json` and component source. These are the libraries a
 | `lucide-react` | peer | Every icon |
 | `gsap`, `@gsap/react` | dependency | `TextSequence` only (SplitText). Not for app code: use Motion |
 | `@rive-app/react-canvas` | dependency | `RiveHand` only |
-| `three` | this repo only, not WMDS | `patterns/products/turntable`, `patterns/locations/neighbourhood-model` and `patterns/work/globe` only, behind a dynamic import |
+| `three` | this repo only, not WMDS | `patterns/products/turntable`, `patterns/products/taken-apart`, `patterns/locations/neighbourhood-model` and `patterns/work/globe` only, behind a dynamic import |
 
 "Own code" below means WMDS builds it from React and its tokens, with no library underneath (icons from lucide-react aside). "WMDS parts only" means a pattern composed from WMDS components with no library of its own.
 
@@ -107,7 +107,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | A contact or quote form | `patterns/contact/sketch-page` | WMDS parts only | |
 | Booking a meeting slot | `CalEmbed` | Cal.com embed (the app mounts it) | WMDS is the frame, skip link and empty state |
 | A date picker, a date range, a time picker | gap | Base UI Popover + `Input` for the field | No WMDS dependency draws a calendar grid: the grid is step 4, Randy's call. Format dates with `Intl.DateTimeFormat` |
-| A slider / range input | gap | Base UI Slider | |
+| A slider / range input | gap | Base UI Slider | One handle over a track: `patterns/timeline/print-stack` and `patterns/products/taken-apart` draw over a native range input |
 | A number stepper | gap | Base UI NumberField | |
 | File upload / drop zone | gap | None | Raise it; no WMDS dependency covers it |
 | A rich text editor | gap | None | Step 4 if it's truly needed |
@@ -149,7 +149,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | What to expect over time, progress in photos | `patterns/timeline/print-stack` | Motion | WMDS has no Slider: the marker is a native range input |
 | Services | `patterns/services/split-index` | WMDS parts only | |
 | Selected work | `patterns/work/case-sheet`, `patterns/work/pinned-index`, `patterns/work/globe` (work spread across the world, on a globe the visitor turns) | Motion; three (`globe`) | |
-| Products | `patterns/products/shape-hover`, `patterns/products/turntable` | Motion; three (turntable only) | |
+| Products | `patterns/products/shape-hover`, `patterns/products/turntable`, `patterns/products/taken-apart` (draft) | Motion; three (turntable and taken-apart only) | |
 | A place through the day | `patterns/showcase/day-night` | Motion | |
 | A photo mosaic | `patterns/gallery/zoom-grid` | Motion | |
 | Features | `patterns/features/bento`, `patterns/features/live-stage` | Motion | |
@@ -176,6 +176,6 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Scroll-linked motion, pinned sections | `patterns/gallery/zoom-grid`, `patterns/features/live-stage`, `patterns/work/pinned-index`, `patterns/steps/stacked-cards`, `patterns/timeline/spine` | Motion (`useScroll`) | Always a reduced-motion version |
 | Drag to scroll a row | `Carousel` | Own code, Motion | |
 | Drag and drop, reorder a list | gap | Motion (drag, `Reorder`) | Between lists (kanban) is beyond Motion: step 4 with a reason |
-| 3D you can turn | `patterns/products/turntable`, `patterns/locations/neighbourhood-model`, `patterns/work/globe` | three | Only these patterns may use three |
+| 3D you can turn or take apart | `patterns/products/turntable`, `patterns/products/taken-apart`, `patterns/locations/neighbourhood-model`, `patterns/work/globe` | three | Only these patterns may use three |
 | Icons | (every component) | lucide-react | Don't add a second icon set |
 | Joining class names | `cn` | Own code (a one-line join) | Enough for conditional classes; variants belong in WMDS props, so no cva |
