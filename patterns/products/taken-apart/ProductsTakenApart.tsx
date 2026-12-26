@@ -67,6 +67,11 @@ export interface ProductsTakenApartProps {
   ends?: { together: string; apart: string };
   /** Names the handle for screen readers. Default "Take it apart". */
   handleLabel?: string;
+  /**
+   * The handle's place in words, for screen readers, given how far apart it is (0 to 100), how many pieces are clear and
+   * how many there are. Default "Together", "45% apart, 3 of 7 pieces clear", "Apart, 7 pieces". Replace it to translate.
+   */
+  valueText?: (percent: number, clear: number, total: number) => string;
   /** The WMDS Band tone. Default `default`. */
   tone?: BandTone;
   className?: string;
@@ -103,7 +108,7 @@ const listClasses =
 const itemClasses =
   "group/item relative border-t border-[color-mix(in_srgb,var(--color-text-primary)_20%,transparent)] pt-2 transition-colors duration-200 ease-out data-[clear]:border-[color-mix(in_srgb,var(--color-text-primary)_60%,transparent)] data-[on]:border-fg data-[on]:shadow-[inset_0_2px_0_0_var(--color-text-primary)] motion-reduce:transition-none lg:border-t-0 lg:border-l lg:pt-0 lg:pr-3 lg:pb-1 lg:pl-3 lg:data-[on]:shadow-[inset_2px_0_0_0_var(--color-text-primary)]";
 const nameClasses =
-  "block cursor-pointer rounded-xs text-left type-label text-muted outline-none transition-colors duration-200 ease-out group-data-[clear]/item:text-fg group-data-[on]/item:text-fg motion-reduce:transition-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-xs focus-visible:after:ring-2 focus-visible:after:ring-focus-ring disabled:cursor-auto";
+  "block cursor-pointer rounded-xs text-left type-label text-muted outline-none transition-colors duration-200 ease-out underline-offset-4 enabled:group-hover/item:text-fg enabled:group-hover/item:underline group-data-[clear]/item:text-fg group-data-[on]/item:text-fg motion-reduce:transition-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-xs focus-visible:after:ring-2 focus-visible:after:ring-focus-ring disabled:cursor-auto";
 const textClasses = "mt-0.5 block text-pretty type-supporting text-muted group-data-[on]/item:text-fg";
 
 const trackClasses = "col-span-full row-start-3 lg:row-start-4 mt-6 flex flex-wrap items-center justify-between md:flex-nowrap md:gap-4 lg:mt-8";
@@ -185,6 +190,8 @@ interface Spot {
   /** Where the line to the name starts, in the canvas's pixels. */
   x: number;
   y: number;
+  /** How far to either side the line may start and still plainly belong to the piece. */
+  slack: number;
   clear: boolean;
 }
 
@@ -616,6 +623,7 @@ async function createStage(
         return {
           x: lens.x + lens.zoom * (wide ? x : box.right),
           y: lens.y + lens.zoom * (wide ? box.bottom : y),
+          slack: Math.max(2, 0.2 * lens.zoom * (wide ? box.right - box.left : box.bottom - box.top)),
           clear: at >= clearFrom(start[i]) - 0.001,
         };
       }),
@@ -672,7 +680,13 @@ async function createStage(
     pointer.set((x / width) * 2 - 1, 1 - (y / height) * 2);
     ray.setFromCamera(pointer, camera);
     const hit = ray.intersectObjects(pieces.map((piece) => piece.group), true)[0]?.object;
-    return hit ? pieces.findIndex((piece) => isUnder(hit, piece.group)) : -1;
+    if (hit) return pieces.findIndex((piece) => isUnder(hit, piece.group));
+    // Through the hole of a ring, or just beside a thin arm, still counts as the piece.
+    const [lx, ly] = [(x - lens.x) / lens.zoom, (y - lens.y) / lens.zoom];
+    return pieces.findIndex((_, i) => {
+      const box = outline(i);
+      return lx >= box.left && lx <= box.right && ly >= box.top && ly <= box.bottom;
+    });
   };
 
   const onLost = (event: Event) => {
@@ -744,6 +758,9 @@ const near = 0.09;
 const step = 0.1;
 const page = 0.25;
 
+const inWords = (percent: number, clear: number, total: number) =>
+  percent === 0 ? "Together" : percent === 100 ? `Apart, ${total} pieces` : `${percent}% apart, ${clear} of ${total} pieces clear`;
+
 type Status = "poster" | "ready" | "flat";
 
 interface Hold {
@@ -769,6 +786,7 @@ export function ProductsTakenApart({
   alt,
   ends = { together: "Together", apart: "Apart" },
   handleLabel = "Take it apart",
+  valueText = inWords,
   tone = "default",
   className,
 }: ProductsTakenApartProps) {
@@ -805,10 +823,9 @@ export function ProductsTakenApart({
   const passed = useTransform(() => `inset(0 ${(100 - clamp(open.get()) * 100).toFixed(3)}% 0 0)`);
 
   const wordsAt = (at: number) => {
-    if (at <= 0.005) return ends.together;
-    if (at >= 0.995) return `${ends.apart}, ${parts.length} pieces`;
-    const clear = start.filter((from) => at >= clearFrom(from) - 0.001).length;
-    return `${Math.round(at * 100)}% ${ends.apart.toLowerCase()}, ${clear} of ${parts.length} pieces clear`;
+    // Within half a percent of an end it is at that end.
+    const percent = at >= 0.995 ? 100 : at <= 0.005 ? 0 : clamp(Math.round(at * 100), 1, 99);
+    return valueText(percent, start.filter((from) => at >= clearFrom(from) - 0.001).length, parts.length);
   };
 
   /* The range input's value is written straight to it as the product opens (no React render per frame). */
@@ -844,11 +861,11 @@ export function ProductsTakenApart({
       const [px, py] = [spot.x + from.left - to.left + (wide ? 0 : 8), spot.y + from.top - to.top + (wide ? 10 : 0)];
       const [nx, ny] = [boxes[i].left - to.left + (wide ? 0.5 : 0), boxes[i].top - to.top + (wide ? 0 : 0.5)];
       const [run, off] = wide ? [ny - py, nx - px] : [nx - px, ny - py];
-      const bend = Math.abs(off) < 2 ? 0 : Math.abs(off);
+      const bend = Math.abs(off) <= spot.slack ? 0 : Math.abs(off);
       const drawn = run > bend + 4;
       line.style.visibility = drawn ? "visible" : "hidden";
       if (!drawn) return;
-      // Straight when the piece is over its name; otherwise one 45° bend, near the name.
+      // Straight when the name lies under (or beside) the piece's middle; otherwise one 45° bend, near the name.
       const straight = Math.max(2, run - bend - 12);
       line.setAttribute(
         "d",
@@ -922,10 +939,10 @@ export function ProductsTakenApart({
     target.current = at;
     going.current = animate(open, at, {
       type: "spring",
-      visualDuration: quick ? 0.22 : 0.35 + 0.75 * Math.abs(at - open.get()),
+      visualDuration: quick ? 0.22 : 0.3 + 0.6 * Math.abs(at - open.get()),
       bounce: 0,
       velocity,
-      restDelta: 0.0004,
+      restDelta: 0.001,
       onComplete: () => {
         target.current = null;
       },
@@ -1179,6 +1196,7 @@ export function ProductsTakenApart({
           >
             {parts.map((part, i) => (
               <li key={part.id} className={itemClasses} data-on={chosen === i ? "" : undefined} data-clear={flat ? "" : undefined}>
+                {/* WMDS-GAP: no button in the look of plain text. The whole item takes the press. */}
                 <button type="button" className={nameClasses} aria-pressed={flat ? undefined : chosen === i} disabled={flat} onClick={() => choose(i)}>
                   {part.name}
                 </button>
@@ -1193,11 +1211,11 @@ export function ProductsTakenApart({
             </Button>
             <div className={stripClasses} data-slot="handle" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}>
               <div ref={scaleRef} className="relative h-full">
-                <span aria-hidden="true" className={cn(dotsClasses, "text-[color-mix(in_srgb,var(--color-text-primary)_40%,transparent)]")} />
+                <span aria-hidden="true" className={cn(dotsClasses, "text-[color-mix(in_srgb,var(--color-text-primary)_50%,transparent)]")} />
                 <motion.span aria-hidden="true" className={cn(dotsClasses, "text-fg")} style={{ clipPath: passed }} />
                 <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: markerX }}>
                   <span className={markerClasses}>
-                    <svg viewBox="0 0 24 12" width="22" height="11" fill="none">
+                    <svg viewBox="0 0 24 12" fill="none" className="h-auto w-[1.375rem]">
                       <path d="M6 1 1 6l5 5M18 1l5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </span>
@@ -1211,7 +1229,7 @@ export function ProductsTakenApart({
                   step={1}
                   defaultValue={0}
                   aria-label={handleLabel}
-                  aria-valuetext={ends.together}
+                  aria-valuetext={wordsAt(0)}
                   className="pointer-events-none absolute inset-0 size-full opacity-0"
                   onKeyDown={onKeyDown}
                   onBlur={(event) => event.currentTarget.removeAttribute("data-pressed")}

@@ -384,7 +384,7 @@ export function buildGrinder(): Object3D {
     [ring(30, 33.7, 85.8, 87, 0.3), brass()],
     [ring(30, 33.7, 144, 145.2, 0.3), brass()],
     [turned([[33.9, 145.2, 0.7], [33.9, 152.4, 1.2], [28, 152.4, 1], [28, 145.2]]), steel()],
-    [turned([[28, 152], [28, 79]], { closed: false }), satin()],
+    [turned([[28, 145.2], [28, 85.8]], { closed: false }), satin()],
   );
 
   // Axle: the shaft with its spring, held in the middle by a three-armed bearing.

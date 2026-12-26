@@ -21,7 +21,7 @@ const poster = (name: string) => `${base}examples/taken-apart/${name}.webp`;
 const parts: ProductsTakenApartPart[] = [
   { id: "crank", name: "Crank", text: "Long enough that a full cup takes no effort.", meshes: ["crank"], offset: 0.1665, order: 0 },
   { id: "lid", name: "Lid", text: "Lifts off to fill, and keeps the beans in.", meshes: ["lid"], offset: 0.1227, order: 1 },
-  { id: "axle", name: "Axle", text: "Two bearings, so the grind stays even.", meshes: ["axle"], offset: 0.064, order: 2 },
+  { id: "axle", name: "Axle", text: "Two bearings, so the grind stays even.", meshes: ["axle"], offset: 0.0695, order: 2 },
   { id: "body", name: "Body", text: "Walnut, waisted to fit your hand.", meshes: ["body"], offset: 0, order: 3 },
   { id: "burr", name: "Burrs", text: "Cut steel. Resharpened free, for life.", meshes: ["burr"], offset: -0.0693, order: 3 },
   { id: "dial", name: "Dial", text: "Sixty clicks, from espresso to press.", meshes: ["dial"], offset: -0.1273, order: 2, twist: 150 },
