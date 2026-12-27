@@ -141,8 +141,8 @@ const plainClasses = "col-span-full flex flex-col gap-1 pb-6 md:flex-row md:flex
 const stageClasses = "pointer-events-none absolute inset-0 z-10 overflow-hidden";
 const cardItemClasses = "absolute top-0 left-0 z-20 w-52 max-w-[calc(100cqw-2rem)] md:w-64";
 
-/** Without JavaScript the cards can't be placed, so the plain row of links stands in for them. */
-const plainStyles = "[data-pattern=footer-product-pile] [data-slot=cards]{display:none}";
+/** Everything above the pile that has to stay readable. The columns' `nav` has no box of its own. */
+const wordParts = "[data-words] > *, [data-words] nav > *";
 
 /* ---- The pile ---- */
 
@@ -193,6 +193,7 @@ interface Box {
 interface Pile {
   /** Starts the fall, once. */
   drop: () => void;
+  /** Puts everything at rest at once, also in the middle of the fall. */
   settle: () => void;
   pick: (x: number, y: number) => number;
   grab: (index: number, x: number, y: number) => void;
@@ -223,39 +224,38 @@ async function createPile(
   arrangements: FooterProductPileProps["arrangements"],
   events: PileEvents,
 ): Promise<Pile> {
-  // Named parts only, so the bundler keeps just what the stage uses.
-  const [
-    {
-      WebGLRenderer,
-      Scene,
-      PerspectiveCamera,
-      OrthographicCamera,
-      Group: Group3,
-      Mesh: Mesh3,
-      Box3,
-      PlaneGeometry,
-      SphereGeometry,
-      MeshBasicMaterial,
-      ShaderMaterial,
-      ShadowMaterial,
-      WebGLRenderTarget,
-      PMREMGenerator,
-      DirectionalLight,
-      Color,
-      Matrix4,
-      Vector2,
-      Vector3: Vec3,
-      Ray,
-      Raycaster,
-      BackSide,
-      DoubleSide,
-      NoBlending,
-      PCFShadowMap,
-      NeutralToneMapping,
-      SRGBColorSpace,
-    },
-    { World, Vec2, Settings, CircleShape, PolygonShape, BoxShape, MouseJoint: Joint },
-  ] = await Promise.all([import("three"), import("planck")]);
+  // Named parts only, taken like this, so the bundler keeps just what the stage uses. Both are fetched at once.
+  const moving = import("planck").then(({ World, Vec2, Settings, CircleShape, PolygonShape, BoxShape, MouseJoint }) => ({ World, Vec2, Settings, CircleShape, PolygonShape, BoxShape, Joint: MouseJoint }));
+  const {
+    WebGLRenderer,
+    Scene,
+    PerspectiveCamera,
+    OrthographicCamera,
+    Group: Group3,
+    Mesh: Mesh3,
+    Box3,
+    PlaneGeometry,
+    SphereGeometry,
+    MeshBasicMaterial,
+    ShaderMaterial,
+    ShadowMaterial,
+    WebGLRenderTarget,
+    PMREMGenerator,
+    DirectionalLight,
+    Color,
+    Matrix4,
+    Vector2,
+    Vector3: Vec3,
+    Ray,
+    Raycaster,
+    BackSide,
+    DoubleSide,
+    NoBlending,
+    PCFShadowMap,
+    NeutralToneMapping,
+    SRGBColorSpace,
+  } = await import("three");
+  const { World, Vec2, Settings, CircleShape, PolygonShape, BoxShape, Joint } = await moving;
 
   // A fresh canvas each time (StrictMode mounts twice; a canvas whose context was released can't be reused).
   const canvas = document.createElement("canvas");
@@ -424,9 +424,13 @@ async function createPile(
   let tick = 0;
   let phase: "waiting" | "falling" | "loose" = "waiting";
   let calm = 0;
+  /** Times in a row the pile has been found built up too high. */
+  let nudges = 0;
 
   /* ---- The view: the pile's plane lies exactly on the page, `scale` pixels to the centimetre. ---- */
-  const view = { width: 0, height: 0, scale: 1, left: 0, floor: 0, top: 0, clear: 0 };
+  const view = { width: 0, height: 0, scale: 1, left: 0, floor: 0, top: 0 };
+  /** The words over the pile, in units: from where to where, and how far above the floor. */
+  let words: { left: number; right: number; above: number }[] = [];
   const ray = new Raycaster();
   /** Section pixels to a ray from the eye. */
   const aim = (x: number, y: number) => {
@@ -444,7 +448,12 @@ async function createPile(
     view.left = box.left - all.left + box.width / 2;
     view.floor = box.bottom - all.top - apron * view.scale;
     view.top = view.floor / view.scale;
-    view.clear = spec.rise;
+    words = Array.from(root.querySelectorAll(wordParts), (part) => {
+      const at = part.getBoundingClientRect();
+      const across = (x: number) => (x - all.left - view.left) / view.scale / unit;
+      // Four centimetres to spare: the far edge of a top shows above the near one.
+      return { left: across(at.left), right: across(at.right), above: Math.max(spec.rise - 3, (view.floor - (at.bottom - all.top)) / view.scale - 4) / unit };
+    }).filter((word) => word.right > word.left);
   };
 
   /** How far the pile may reach either way, in units: a little short of the edge, since a near face looks wider than its outline. */
@@ -628,33 +637,61 @@ async function createPile(
       if (body.isAwake() || sway.yaw || sway.pitch) slowest = false;
     }
     if (phase === "falling" && slowest) phase = "loose";
-    if (phase === "loose" && !hold) keepClear();
+    if (phase === "loose" && !hold && keepClear()) return false;
     return slowest;
   };
 
-  /** Built up past its own space, towards the words? The top one slides off. */
+  /** Half as wide and half as tall as it is just now, turned as it is. */
+  const spread = ({ product, half: [w, h], now }: Thing) => {
+    if (product.shape.kind === "round") return [w, h];
+    const [c, q] = [Math.abs(Math.cos(now.a)), Math.abs(Math.sin(now.a))];
+    return [c * w + q * h, c * h + q * w];
+  };
+  /** How high things may lie between two places and still be clear of the words above. */
+  const ceiling = (from: number, to: number) => words.reduce((low, word) => (word.right > from && word.left < to ? Math.min(low, word.above) : low), view.top / unit);
+
+  /** Built up into the words and lying still there? It slides off, and if it is wedged it hops to the emptiest place. True if it had to. */
   const keepClear = () => {
-    let top: Thing | null = null;
-    let quiet = true;
+    if (things.some(({ body }) => body.isAwake() && Math.hypot(body.getLinearVelocity().x, body.getLinearVelocity().y) > 0.6)) calm = 0;
+    if (++calm < 24) return false;
+    let worst: Thing | null = null;
+    let most = 0;
     for (const thing of things) {
-      const v = thing.body.getLinearVelocity();
-      if (Math.hypot(v.x, v.y) > 0.6) quiet = false;
-      if (!top || thing.now.y > top.now.y) top = thing;
+      const [w, h] = spread(thing);
+      const over = thing.now.y + h - ceiling(thing.now.x - w, thing.now.x + w);
+      if (over > most) [worst, most] = [thing, over];
     }
-    calm = quiet ? calm + 1 : 0;
-    if (!top || calm < 24) return;
-    const angle = top.now.a;
-    const [w, h] = top.half;
-    const tall = top.product.shape.kind === "round" ? h : Math.abs(Math.cos(angle)) * h + Math.abs(Math.sin(angle)) * w;
-    if ((top.now.y + tall) * unit <= view.clear) return;
+    if (!worst) nudges = 0;
+    // Eight tries is enough: past that it stays as it is, rather than hopping about for ever.
+    if (!worst || nudges >= 8) return false;
     calm = 0;
-    const side = view.width / view.scale / unit / 2;
-    let under = 0;
-    for (const thing of things) if (thing !== top && Math.abs(thing.now.x - top.now.x) < thing.half[0] + w && thing.now.y < top.now.y) under = thing.now.x;
-    const way = top.now.x > side * 0.6 ? -1 : top.now.x < -side * 0.6 ? 1 : Math.sign(top.now.x - under) || 1;
-    top.body.setAwake(true);
-    top.body.setLinearVelocity(new Vec2(way * 9, 5));
-    top.body.setAngularVelocity(-way * 2);
+    nudges += 1;
+    const { body, now, half } = worst;
+    // The lowest place it would lie flat in, near before far.
+    const flat = Math.round(now.a / Math.PI) * Math.PI;
+    const [side, w] = [reach(), half[0]];
+    let [best, low] = [now.x, Infinity];
+    for (let x = w - side; x <= side - w; x += 0.25) {
+      let under = 0;
+      for (const other of things) {
+        const [ow, oh] = spread(other);
+        if (other !== worst && Math.abs(other.now.x - x) < ow + w) under = Math.max(under, other.now.y + oh);
+      }
+      const cost = under + Math.max(0, under + 2 * half[1] - ceiling(x - w, x + w)) * 4 + Math.abs(x - now.x) * 0.04;
+      if (cost < low) [best, low] = [x, cost];
+    }
+    body.setAwake(true);
+    if (nudges < 3) {
+      const way = Math.sign(best - now.x) || 1;
+      body.setLinearVelocity(new Vec2(way * 9, 5));
+      body.setAngularVelocity(-way * 2);
+    } else {
+      const up = 24 + Math.min(nudges, 8);
+      const time = (2 * up) / gravity;
+      body.setLinearVelocity(new Vec2((best - now.x) / time, up));
+      body.setAngularVelocity((flat - now.a) / time);
+    }
+    return true;
   };
 
   /* ---- Drawing ---- */
@@ -875,7 +912,7 @@ async function createPile(
       if (fast > 34) thing.body.setLinearVelocity(new Vec2((v.x * 34) / fast, (v.y * 34) / fast));
     }
     hold = null;
-    calm = 0;
+    calm = nudges = 0;
     stir();
   };
 
@@ -902,7 +939,7 @@ async function createPile(
   };
   const onRestored = () => {
     lost = false;
-    environment?.dispose();
+    // The old one went with the old context; there is nothing left to free.
     buildEnvironment();
     wake();
   };
@@ -917,7 +954,7 @@ async function createPile(
       stir();
     },
     settle: () => {
-      if (phase === "waiting") settle();
+      if (phase !== "loose") settle();
     },
     pick,
     grab: (index, x, y) => {
@@ -957,8 +994,13 @@ async function createPile(
       const thing = find(index);
       if (!thing) return null;
       // Where it is going, not where the spring has got to, so a card is placed once.
+      const was = thing.forward;
+      thing.forward = 1;
+      place(resting ? 1 : owed / beat);
       thing.holder.updateWorldMatrix(true, true);
       sizes.setFromObject(thing.lean);
+      thing.forward = was;
+      place(resting ? 1 : owed / beat);
       const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
       for (let i = 0; i < 8; i++) {
         corner.set(i & 1 ? sizes.min.x : sizes.max.x, i & 2 ? sizes.min.y : sizes.max.y, i & 4 ? sizes.min.z : sizes.max.z).applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
@@ -1058,6 +1100,9 @@ export function FooterProductPile({
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<Status>("poster");
   const [open, setOpen] = useState(-1);
+  /** Without JavaScript the cards can't be placed, so they stay away and a plain row of links stands in for them. */
+  const [scripted, setScripted] = useState(false);
+  useEffect(() => setScripted(true), []);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -1071,8 +1116,13 @@ export function FooterProductPile({
   /** Sets the open card beside its object: above it if there's room, clear of the words, always inside the section. */
   const placeCard = () => {
     const [root, item] = [rootRef.current, cardsRef.current?.children[openRef.current] as HTMLElement | undefined];
+    if (!root || !item) return;
     const box = pile.current?.boxOf(openRef.current);
-    if (!root || !item || !box) return;
+    if (!box) {
+      // Reached by keyboard before the pile is there: at the pile's own top corner.
+      item.style.transform = "translate(16px, 16px)";
+      return;
+    }
     const [all, zone] = [root.getBoundingClientRect(), zoneRef.current!.getBoundingClientRect()];
     const [w, h, gap, edge] = [item.offsetWidth, item.offsetHeight, 12, 16];
     const [middle, centre] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
@@ -1081,12 +1131,14 @@ export function FooterProductPile({
       inside(middle - w / 2, box.top - gap - h),
       inside(box.right + gap, centre - h / 2),
       inside(box.left - gap - w, centre - h / 2),
+      inside(box.right + gap, box.top + gap),
+      inside(box.left - gap - w, box.top + gap),
       inside(middle - w / 2, box.top + gap),
     ];
     if (side.current === null) {
-      const words = Array.from(root.querySelectorAll("[data-words] > *, [data-words] nav > *"), (element) => {
+      const words = Array.from(root.querySelectorAll(wordParts), (element) => {
         const r = element.getBoundingClientRect();
-        return { left: r.left - all.left, top: r.top - all.top, right: r.right - all.left, bottom: r.bottom - all.top };
+        return { left: r.left - all.left - gap, top: r.top - all.top - gap, right: r.right - all.left + gap, bottom: r.bottom - all.top + gap };
       });
       const over = (x: number, y: number, r: Box) => Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top));
       const cost = spots.map(([x, y], i) => i * 40 + words.reduce((sum, r) => sum + 4 * over(x, y, r), 0) + over(x, y, box));
@@ -1095,6 +1147,8 @@ export function FooterProductPile({
     const [x, y] = spots[side.current];
     const top = zone.top - all.top;
     item.style.transform = `translate(${Math.round(x)}px, ${Math.round(y - top)}px)`;
+    // It grows out of its object.
+    item.style.setProperty("--card-from", `${Math.round(clamp(middle - x, 0, w))}px ${Math.round(clamp(centre - y, 0, h))}px`);
   };
   const placeCardRef = useRef(placeCard);
   placeCardRef.current = placeCard;
@@ -1289,9 +1343,6 @@ export function FooterProductPile({
 
   return (
     <div ref={rootRef} className={cn(rootClasses, className)} data-pattern="footer-product-pile" data-status={status}>
-      <noscript>
-        <style>{plainStyles}</style>
-      </noscript>
       {/* WMDS Band: full width, the page grid inside. Its own spacing is off: the top is Band `lg`, the legal row closes it. */}
       <Band as="footer" tone={tone} spacing="none">
         <div className={introClasses} data-words="">
@@ -1360,21 +1411,25 @@ export function FooterProductPile({
             <img src={arrangements.narrow.poster} alt="" loading="lazy" decoding="async" draggable={false} className={posterClasses} />
           </picture>
           {status === "flat" ? null : (
-            <ul ref={cardsRef} aria-label={pileLabel} data-slot="cards">
+            <ul ref={cardsRef} aria-label={pileLabel} data-slot="cards" hidden={!scripted}>
               {products.map((product, i) => (
                 <li
                   key={product.id}
                   className={cn(cardItemClasses, inTiers(arrangements, product.id), open === i ? undefined : "pointer-events-none")}
                   data-open={open === i ? "" : undefined}
-                  onFocus={() => choose(i)}
+                  onFocus={() => {
+                    // Someone tabbing through doesn't wait for the fall.
+                    pile.current?.settle();
+                    choose(i);
+                  }}
                   onBlur={onCardBlur}
                 >
-                  <motion.div initial={false} animate={open === i ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }} transition={reduce ? { duration: 0 } : { duration: open === i ? 0.18 : 0.12, ease: [0.23, 1, 0.32, 1] }}>
+                  <motion.div className="origin-(--card-from)" initial={false} animate={open === i ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }} transition={reduce ? { duration: 0 } : { duration: open === i ? 0.18 : 0.12, ease: [0.23, 1, 0.32, 1] }}>
                     <Card padding="md" tone="light">
                       <p className="text-fg type-heading-4">{product.name}</p>
                       <p className="mt-1 text-pretty text-muted type-body">{product.text}</p>
                       <p className="mt-2 text-fg type-body">
-                        <TextLink href={product.href} className="-mb-3 inline-block py-3">
+                        <TextLink href={product.href} className="-mb-2 inline-block py-3">
                           {linkLabel(product.name)}
                         </TextLink>
                       </p>

@@ -28,14 +28,14 @@ const products: FooterProductPileProduct[] = [
   { id: "blue-quarry", name: "Blue Quarry", text: "Creamy first, then the blue arrives.", href: "#blue-quarry", shape: { kind: "box", width: 20, height: 16.5, corner: 1.4 }, mass: 2.6, facing: 12, model: () => models().then((m) => m.blueQuarry()) },
   { id: "alder-smoke", name: "Alder Smoke", text: "Smoked over alder for a day and a half.", href: "#alder-smoke", shape: { kind: "box", width: 25, height: 11, corner: 1.5 }, mass: 2.2, facing: 10, model: () => models().then((m) => m.alderSmoke()) },
   { id: "little-moon", name: "Little Moon", text: "Soft and white. Ready when it gives to a thumb.", href: "#little-moon", shape: { kind: "box", width: 22, height: 6.4, corner: 0.6 }, mass: 0.6, facing: -6, model: () => models().then((m) => m.littleMoon()) },
-  { id: "white-ember", name: "White Ember", text: "Fresh goat's cheese, rolled in ash.", href: "#white-ember", shape: { kind: "round", radius: 6.4 }, mass: 0.8, facing: -20, model: () => models().then((m) => m.whiteEmber()) },
+  { id: "white-ember", name: "White Ember", text: "Fresh goat’s cheese, rolled in ash.", href: "#white-ember", shape: { kind: "round", radius: 6.4 }, mass: 0.8, facing: -20, model: () => models().then((m) => m.whiteEmber()) },
   { id: "pip", name: "Pip", text: "A pocket-sized round for lunchboxes.", href: "#pip", shape: { kind: "round", radius: 5.6 }, mass: 0.35, facing: 0, model: () => models().then((m) => m.pip()) },
 ];
 
 const arrangements: FooterProductPileProps["arrangements"] = {
   wide: {
     across: 210,
-    rise: 41,
+    rise: 43,
     from: 180,
     poster: poster("wide"),
     drops: [
@@ -54,7 +54,7 @@ const arrangements: FooterProductPileProps["arrangements"] = {
   },
   medium: {
     across: 150,
-    rise: 41,
+    rise: 45,
     from: 230,
     poster: poster("medium"),
     drops: [
@@ -70,7 +70,7 @@ const arrangements: FooterProductPileProps["arrangements"] = {
   },
   narrow: {
     across: 92,
-    rise: 40,
+    rise: 44,
     from: 330,
     poster: poster("narrow"),
     drops: [
@@ -100,7 +100,7 @@ export default function Example(props: Partial<FooterProductPileProps>) {
       ]}
       contact={
         <>
-          <p>14 Saddler's Row</p>
+          <p>14 Saddler’s Row</p>
           <p>Marlow Bridge</p>
           <TextLink href="tel:+15125550163" variant="quiet">
             (512) 555 0163
