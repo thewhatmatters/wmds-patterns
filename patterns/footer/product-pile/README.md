@@ -1,6 +1,6 @@
 # Footer — Product Pile
 
-status: draft
+status: approved
 
 After the closing section of Sweet Tape's site (details.so, https://www.details.so/inspo/sweet-tape-81d90c), where the products drop in and settle along the bottom edge. Nothing copied but the idea: no code, model, picture, name or copy. There they are flat discs that come to rest on the words and say nothing when pressed; here they are solid, rest clear of the words, have weight, and each has a name and a link, over a complete footer.
 **File:** `FooterProductPile.tsx` (copy it). **Example:** `example.tsx`, a made-up cheese shop (Rowan & Pike) with eleven cheeses built in code (`example-models.ts`), so there is no download and no licence question. The posters in `gallery/public/examples/product-pile/` are renders of the same pile.
@@ -113,7 +113,7 @@ Each arrangement: `across` (centimetres the width holds; smaller makes everythin
 - **Reduced motion:** the pile is at rest on arrival, nothing hops, and an object let go is set down instead of thrown. Same markup.
 - **At rest nothing runs:** everything sleeps and no frame is drawn.
 
-**Measured** (Chrome, M-series Mac mini, the example at 1440 × 900): 60 fps through the fall and through a throw at pixel ratio 1 and 2 (median 16.7 ms, longest 16.8), and at 390 with the processor slowed four times. At rest after 2.6 seconds at 1440, 2.4 at 768, 2.2 at 390. Ten loads gave the same resting pile to the last digit, and WebKit the same one as Chrome. Loaded near the section, gzipped: three 133 KB, planck 45 KB, the example's cheeses 8 KB.
+**Measured** (Chromium, M-series Mac mini, the example at 1440 × 900): 60 fps through the fall and through a throw at pixel ratio 1 and 2 (median 16.7 ms, longest 16.8), and at 390 with the processor slowed four times. At rest after 2.6 seconds at 1440, 2.4 at 768, 2.2 at 390. Ten loads gave the same resting pile to the last digit, and WebKit the same one as Chromium. Loaded near the section, gzipped: three 133 KB, planck 45 KB, the example's cheeses 8 KB.
 
 ## Adapt it
 
@@ -131,7 +131,7 @@ Full width; Band `lg` at the top (64 on phones, 96 from 768), and the legal row 
 
 ## Not tested yet
 
-Checked in Playwright (Chromium and WebKit; touch emulated in Chromium). Not yet tested: a real phone or tablet (how a sideways drag feels under a thumb, and its frame rate), a 120 Hz screen, Firefox, a screen reader, and a client's own `.glb`. If a pile is thrown about many times, one object in rare cases stays high enough to touch the words: the section stops moving it after eight tries.
+Checked in Safari 26.6 on a Mac (mouse, keyboard and made-up touch throws, down to 320 wide and 320 high) and in Playwright's Chromium and WebKit (touch emulated in Chromium). Not yet tested: a real phone or tablet (how a sideways drag feels under a thumb, its frame rate, the address bar and a long press), Google Chrome itself, the system's own reduced motion setting in Safari (the page was told instead), a 120 Hz screen, Firefox, a screen reader, and a client's own `.glb`. If a pile is thrown about many times, one object in rare cases stays high enough to touch the words: the section stops moving it after eight tries.
 
 ## WMDS
 

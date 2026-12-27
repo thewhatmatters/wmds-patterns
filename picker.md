@@ -165,7 +165,7 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | A hero | `HeroIntro`; `patterns/hero/stage`, `patterns/hero/split`, `patterns/hero/phone-center`, `patterns/statement/inline-pills` | Own code | Start from a pattern |
 | A hero image fan, an animated hand | `HeroTileStack`, `RiveHand` | Motion; Rive (`RiveHand`) | |
 | A headline that reveals word by word | `TextSequence` | GSAP (SplitText) | |
-| A footer | `FooterReveal`; `patterns/footer/landscape`, `patterns/footer/over-image`, `patterns/footer/product-pile` (draft), `patterns/footer/wordmark` | Motion (`FooterReveal`); three and planck (product-pile only) | |
+| A footer | `FooterReveal`; `patterns/footer/landscape`, `patterns/footer/over-image`, `patterns/footer/product-pile`, `patterns/footer/wordmark` | Motion (`FooterReveal`); three and planck (product-pile only) | |
 | A gallery that scrolls sideways as you scroll down | `ScrollHorizontal` | Motion | |
 | An opening screen | `patterns/preloader/phrase` | Motion | Once per session |
 
@@ -177,6 +177,6 @@ Every WMDS 0.6.2 component and every pattern appears at least once. `npm run che
 | Scroll-linked motion, pinned sections | `patterns/gallery/zoom-grid`, `patterns/features/live-stage`, `patterns/work/pinned-index`, `patterns/steps/stacked-cards`, `patterns/timeline/spine` | Motion (`useScroll`) | Always a reduced-motion version |
 | Drag to scroll a row | `Carousel` | Own code, Motion | |
 | Drag and drop, reorder a list | gap | Motion (drag, `Reorder`) | Between lists (kanban) is beyond Motion: step 4 with a reason |
-| 3D you can turn, take apart or pick up | `patterns/products/turntable`, `patterns/products/taken-apart`, `patterns/locations/neighbourhood-model`, `patterns/work/globe`, `patterns/footer/product-pile` (draft) | three; planck for the pile | Only these patterns may use three |
+| 3D you can turn, take apart or pick up | `patterns/products/turntable`, `patterns/products/taken-apart`, `patterns/locations/neighbourhood-model`, `patterns/work/globe`, `patterns/footer/product-pile` | three; planck for the pile | Only these patterns may use three |
 | Icons | (every component) | lucide-react | Don't add a second icon set |
 | Joining class names | `cn` | Own code (a one-line join) | Enough for conditional classes; variants belong in WMDS props, so no cva |
