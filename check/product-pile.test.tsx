@@ -1,7 +1,7 @@
 /** Footer — Product Pile: where a card goes beside its object, and what Escape leaves for the keyboard. */
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { cardSpots, placeCardBeside, type Box } from "../patterns/footer/product-pile/FooterProductPile";
+import { cardSpots, placeCardBeside, ringAround, type Box } from "../patterns/footer/product-pile/FooterProductPile";
 import Example from "../patterns/footer/product-pile/example";
 
 const card = { width: 208, height: 140 };
@@ -46,6 +46,14 @@ describe("Footer — Product Pile: a card's place", () => {
   it("gives up its padding, then its top, before its link when the screen is lower than the card", () => {
     expect(put(object, { top: 1000, bottom: 1120 })).toMatchObject({ y: 990, bottom: 1130 });
     expect(put(object, { top: 1000, bottom: 1060 }).bottom).toBe(1076);
+  });
+});
+
+describe("Footer — Product Pile: the ring after Escape", () => {
+  it("goes around its object, and stops short of the section's edges", () => {
+    const middle = { left: 200, top: 900, right: 400, bottom: 1100 };
+    expect(ringAround(middle, section)).toEqual(middle);
+    expect(ringAround({ left: -22, top: -3, right: 772, bottom: 1310 }, section)).toEqual({ left: 4, top: 4, right: 746, bottom: 1296 });
   });
 });
 

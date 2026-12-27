@@ -169,6 +169,8 @@ export interface CardPlace {
 
 /** Between a card and its object, and between a card and the edge. */
 const [cardGap, cardEdge] = [12, 16];
+/** The ring is 2px wide, outside its box. */
+const ringEdge = 4;
 
 /** A card's place on each side of its object: above, right, left, lower right, lower left, over it. */
 export const cardSpots = (box: Box, card: { width: number; height: number }, across: number, { low, high }: Omit<CardPlace, "side">): [x: number, y: number][] => {
@@ -208,6 +210,14 @@ export const placeCardBeside = (box: Box, card: { width: number; height: number 
   const edge = Math.min(cardEdge, spare / 2);
   return best({ low: top + edge, high: bottom - card.height - edge });
 };
+
+/** The focus ring around an object, kept inside the section so all four of its sides show. */
+export const ringAround = (box: Box, section: { width: number; height: number }): Box => ({
+  left: Math.max(ringEdge, box.left),
+  top: Math.max(ringEdge, box.top),
+  right: Math.min(section.width - ringEdge, box.right),
+  bottom: Math.min(section.height - ringEdge, box.bottom),
+});
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Planck is happiest with things between 0.1 and 10 across, so it works in units of 10cm. */
@@ -1180,10 +1190,11 @@ export function FooterProductPile({
     if (openRef.current < 0) {
       const [ring, from] = [item.querySelector<HTMLElement>("[data-slot=ring]"), item.getBoundingClientRect()];
       if (!ring || !box) return;
+      const around = ringAround(box, all);
       ring.style.inset = "0 auto auto 0";
-      ring.style.width = `${Math.round(box.right - box.left)}px`;
-      ring.style.height = `${Math.round(box.bottom - box.top)}px`;
-      ring.style.transform = `translate(${Math.round(box.left + all.left - from.left)}px, ${Math.round(box.top + all.top - from.top)}px)`;
+      ring.style.width = `${Math.round(around.right - around.left)}px`;
+      ring.style.height = `${Math.round(around.bottom - around.top)}px`;
+      ring.style.transform = `translate(${Math.round(around.left + all.left - from.left)}px, ${Math.round(around.top + all.top - from.top)}px)`;
       return;
     }
     if (!box) {
