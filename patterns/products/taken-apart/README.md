@@ -1,6 +1,6 @@
 # Products — Taken Apart
 
-status: draft
+status: approved
 
 After the "How the pieces come together" section on Latente's site (details.so, https://details.so/inspo/latentelight-1147d2): one product standing very large, a short dotted track with a handle beside it, a heading and a few lines at the right. There the handle changes the light; here it does what that heading promises and takes the product apart. Nothing copied but the structure: no code, model, picture, name or copy.
 **File:** `ProductsTakenApart.tsx` (copy it). **Example:** `example.tsx`, a hand coffee grinder by a made-up two-person workshop (Hollin & Reeve), built in code (`example-model.ts`), so there is no download and no licence question. The posters in `gallery/public/examples/taken-apart/` are renders of the same model.
