@@ -851,6 +851,10 @@ export function ProductsTakenApart({
     // Everything is measured before anything is changed.
     const [from, to] = [host.getBoundingClientRect(), lines.getBoundingClientRect()];
     const boxes = Array.from(list.children, (item) => item.getBoundingClientRect());
+    // Browsers paint a hairline on whole device pixels, so the lines that run on into them do too: no step at the join.
+    const dots = window.devicePixelRatio || 1;
+    const snap = (value: number) => Math.round(value * dots) / dots;
+    const hairline = Math.max(1, Math.floor(dots)) / dots;
     spots.forEach((spot, i) => {
       const item = list.children[i];
       const line = lines.children[i] as SVGPathElement | undefined;
@@ -859,11 +863,12 @@ export function ProductsTakenApart({
       line.toggleAttribute("data-clear", spot.clear);
       // From just off the piece to the end of the name's own hairline: down the page (wide), or across it.
       const [px, py] = [spot.x + from.left - to.left + (wide ? 0 : 8), spot.y + from.top - to.top + (wide ? 10 : 0)];
-      const [nx, ny] = [boxes[i].left - to.left + (wide ? 0.5 : 0), boxes[i].top - to.top + (wide ? 0 : 0.5)];
+      const [nx, ny] = [snap(boxes[i].left) - snap(to.left) + (wide ? hairline / 2 : 0), snap(boxes[i].top) - snap(to.top) + (wide ? 0 : hairline / 2)];
       const [run, off] = wide ? [ny - py, nx - px] : [nx - px, ny - py];
       const bend = Math.abs(off) <= spot.slack ? 0 : Math.abs(off);
       const drawn = run > bend + 4;
       line.style.visibility = drawn ? "visible" : "hidden";
+      line.style.strokeWidth = `${hairline}px`;
       if (!drawn) return;
       // Straight when the name lies under (or beside) the piece's middle; otherwise one 45° bend, near the name.
       const straight = Math.max(2, run - bend - 12);
