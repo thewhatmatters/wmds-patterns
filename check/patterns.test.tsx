@@ -60,15 +60,20 @@ describe.each(folders)("patterns/%s", (folder) => {
     for (const file of files.filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(join(dir, file), "utf8");
       // three (MIT) only where the 3D is the point (Products — Turntable, 2026-12-16; Work — Globe, 2026-12-17;
-      // Locations — Neighbourhood Model, 2026-12-23; Products — Taken Apart, 2026-12-25), and only as types or behind a dynamic import, so it is never in a
+      // Locations — Neighbourhood Model, 2026-12-23; Products — Taken Apart, 2026-12-25;
+      // Footer — Product Pile, 2026-12-26), and only as types or behind a dynamic import, so it is never in a
       // page's first bundle.
-      const threeAllowed = ["products/turntable", "products/taken-apart", "work/globe", "locations/neighbourhood-model"].includes(folder);
+      const threeAllowed = ["products/turntable", "products/taken-apart", "work/globe", "locations/neighbourhood-model", "footer/product-pile"].includes(folder);
+      // planck (MIT, Box2D) only where things have weight: the same rule, types or a dynamic import.
+      const planckAllowed = folder === "footer/product-pile";
       for (const [statement, from] of source.matchAll(/^import\s[^;]*?from "([^"]+)"/gm)) {
         if (from === "three" && threeAllowed && (/^import type\s/.test(statement) || file.startsWith("example-"))) continue;
+        if (from === "planck" && planckAllowed && /^import type\s/.test(statement)) continue;
         // Motion (motion.dev) is a WMDS peer, so patterns may use it for motion (Randy, 2026-10-29).
         expect(from, `${folder}/${file}`).toMatch(/^(@thewhatmatters\/wmds|react|motion\/react$|\.\/)/);
       }
       if (!threeAllowed) expect(source, `${folder}/${file}: three`).not.toMatch(/import\("three"\)/);
+      if (!planckAllowed) expect(source, `${folder}/${file}: planck`).not.toMatch(/import\("planck"\)/);
     }
   });
 
@@ -116,6 +121,18 @@ describe.each(folders)("patterns/%s", (folder) => {
       // A footer is the page's contentinfo landmark and never holds the page's h1.
       expect(html).toMatch(/<footer[\s>]/);
       expect(html).not.toMatch(/<h1[\s>]/);
+      if (/data-pattern="footer-product-pile"/.test(html)) {
+        // The server's page already holds everything: each product's name and link, a decorative poster per width, and a
+        // stage hidden from screen readers. The canvas itself only ever comes with the script.
+        const names = [...html.matchAll(/type-heading-4">([^<]+)</g)].map((match) => match[1]);
+        expect(names.length).toBeGreaterThanOrEqual(8);
+        const plain = html.slice(html.lastIndexOf("<noscript"));
+        for (const name of names) expect(plain, name).toContain(name);
+        expect(html).toMatch(/<img[^>]*alt=""/);
+        expect(html.match(/<source /g)).toHaveLength(2);
+        expect(html).toMatch(/aria-hidden="true"[^>]*data-slot="stage"/);
+        expect(html).not.toMatch(/<canvas/);
+      }
     } else if (mod.meta.type === "Statement") {
       // A statement is a section with one heading (h2 by default, h1 when used as the hero) and no nav.
       expect(html).toMatch(/<section[\s>]/);
