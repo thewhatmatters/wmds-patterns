@@ -139,7 +139,9 @@ const legalRowClasses = "relative col-span-full flex flex-col gap-2 pb-6 text-mu
 const plainClasses = "col-span-full flex flex-col gap-1 pb-6 md:flex-row md:flex-wrap md:items-baseline md:gap-x-6";
 /** The canvas lies over the words and never takes a press. */
 const stageClasses = "pointer-events-none absolute inset-0 z-10 overflow-hidden";
-const cardItemClasses = "absolute top-0 left-0 z-20 w-52 max-w-[calc(100cqw-2rem)] md:w-64";
+const cardItemClasses = "group/card absolute top-0 left-0 z-20 w-52 max-w-[calc(100cqw-2rem)] md:w-64";
+/** Shown around the object itself while its link has keyboard focus and its card is put away. */
+const ringClasses = "pointer-events-none absolute inset-0 invisible scroll-m-4 rounded-sm ring-2 ring-focus-ring";
 
 /** Everything above the pile that has to stay readable. The columns' `nav` has no box of its own. */
 const wordParts = "[data-words] > *, [data-words] nav > *";
@@ -148,6 +150,64 @@ const wordParts = "[data-words] > *, [data-words] nav > *";
 
 const clamp = (v: number, low = 0, high = 1) => Math.min(high, Math.max(low, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/* ---- Where a card goes ---- */
+
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Which side of its object a card is on, and how far up and down it may be, from the section's top. */
+export interface CardPlace {
+  side: number;
+  low: number;
+  high: number;
+}
+
+/** Between a card and its object, and between a card and the edge. */
+const [cardGap, cardEdge] = [12, 16];
+
+/** A card's place on each side of its object: above, right, left, lower right, lower left, over it. */
+export const cardSpots = (box: Box, card: { width: number; height: number }, across: number, { low, high }: Omit<CardPlace, "side">): [x: number, y: number][] => {
+  const [middle, centre] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+  const [above, right, left, below] = [box.top - cardGap - card.height, box.right + cardGap, box.left - cardGap - card.width, box.top + cardGap];
+  const inside = (x: number, y: number): [number, number] => [clamp(x, cardEdge, across - card.width - cardEdge), clamp(y, low, high)];
+  return [
+    inside(middle - card.width / 2, above),
+    inside(right, centre - card.height / 2),
+    inside(left, centre - card.height / 2),
+    inside(right, below),
+    inside(left, below),
+    inside(middle - card.width / 2, below),
+  ];
+};
+
+/**
+ * Picks a card's place: above its object if there's room, clear of the words, inside the section. If that would be cut by
+ * the screen, it looks again within the part of the section that is on screen. `seen` is that part, from the section's top.
+ */
+export const placeCardBeside = (box: Box, card: { width: number; height: number }, section: { width: number; height: number }, seen: { top: number; bottom: number }, words: Box[]): CardPlace => {
+  const best = (range: { low: number; high: number }): CardPlace => {
+    const over = (x: number, y: number, r: Box) => Math.max(0, Math.min(x + card.width, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + card.height, r.bottom) - Math.max(y, r.top));
+    const cost = cardSpots(box, card, section.width, range).map(([x, y], i) => i * 40 + words.reduce((sum, r) => sum + 4 * over(x, y, r), 0) + over(x, y, box));
+    return { side: cost.indexOf(Math.min(...cost)), ...range };
+  };
+  const [top, bottom] = [Math.max(0, seen.top), Math.min(section.height, seen.bottom)];
+  const usual = best({ low: cardEdge, high: section.height - card.height - cardEdge });
+  const y = cardSpots(box, card, section.width, usual)[usual.side][1];
+  if (y >= top && y + card.height <= bottom) return { side: usual.side, low: Math.max(usual.low, top), high: Math.min(usual.high, bottom - card.height) };
+  const spare = bottom - top - card.height;
+  // Too little room for the whole card: its padding goes first, at both ends, then its top, so the link stays.
+  if (spare < 0) {
+    const at = bottom - card.height + Math.min(-spare / 2, cardEdge);
+    return best({ low: at, high: at });
+  }
+  const edge = Math.min(cardEdge, spare / 2);
+  return best({ low: top + edge, high: bottom - card.height - edge });
+};
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Planck is happiest with things between 0.1 and 10 across, so it works in units of 10cm. */
@@ -183,13 +243,6 @@ interface Thing {
 }
 
 /** A place in the section, in pixels from its top left corner. */
-interface Box {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
 interface Pile {
   /** Starts the fall, once. */
   drop: () => void;
@@ -202,7 +255,8 @@ interface Pile {
   hop: (index: number) => void;
   /** Brings one product forward, and any other back. -1 for none. */
   show: (index: number) => void;
-  boxOf: (index: number) => Box | null;
+  /** Where a product is on screen, from the section's top left: brought forward (1), at rest in the pile (0), or as it is now. */
+  boxOf: (index: number, forward?: number) => Box | null;
   setVisible: (visible: boolean) => void;
   dispose: () => void;
 }
@@ -990,12 +1044,12 @@ async function createPile(
       stir();
     },
     show,
-    boxOf: (index) => {
+    boxOf: (index, forward) => {
       const thing = find(index);
       if (!thing) return null;
       // Where it is going, not where the spring has got to, so a card is placed once.
       const was = thing.forward;
-      thing.forward = 1;
+      thing.forward = forward ?? was;
       place(resting ? 1 : owed / beat);
       thing.holder.updateWorldMatrix(true, true);
       sizes.setFromObject(thing.lean);
@@ -1110,45 +1164,52 @@ export function FooterProductPile({
   const cardsRef = useRef<HTMLUListElement>(null);
   const pile = useRef<Pile | null>(null);
   const openRef = useRef(-1);
-  /** The side of its object a card is on, kept while it is open so it doesn't jump about. */
-  const side = useRef<number | null>(null);
+  /** The product whose link has focus. */
+  const focusRef = useRef(-1);
+  /** Set when the window itself loses focus: coming back is not a new visit to the link. */
+  const awayRef = useRef<{ card: Element; open: boolean } | null>(null);
+  /** The open card's place, kept while it is open so it doesn't jump about, and scrolls with its object. */
+  const spot = useRef<(CardPlace & { width: number; height: number }) | null>(null);
 
-  /** Sets the open card beside its object: above it if there's room, clear of the words, always inside the section. */
-  const placeCard = () => {
-    const [root, item] = [rootRef.current, cardsRef.current?.children[openRef.current] as HTMLElement | undefined];
+  /** Sets the open card beside its object, or the focus ring around the object if its card is put away. */
+  const placeCard = (resting?: number) => {
+    const [root, item] = [rootRef.current, cardsRef.current?.children[openRef.current < 0 ? focusRef.current : openRef.current] as HTMLElement | undefined];
     if (!root || !item) return;
-    const box = pile.current?.boxOf(openRef.current);
+    const box = pile.current?.boxOf(openRef.current < 0 ? focusRef.current : openRef.current, openRef.current < 0 ? resting : 1);
+    const [all, zone] = [root.getBoundingClientRect(), zoneRef.current!.getBoundingClientRect()];
+    if (openRef.current < 0) {
+      const [ring, from] = [item.querySelector<HTMLElement>("[data-slot=ring]"), item.getBoundingClientRect()];
+      if (!ring || !box) return;
+      ring.style.inset = "0 auto auto 0";
+      ring.style.width = `${Math.round(box.right - box.left)}px`;
+      ring.style.height = `${Math.round(box.bottom - box.top)}px`;
+      ring.style.transform = `translate(${Math.round(box.left + all.left - from.left)}px, ${Math.round(box.top + all.top - from.top)}px)`;
+      return;
+    }
     if (!box) {
       // Reached by keyboard before the pile is there: at the pile's own top corner.
       item.style.transform = "translate(16px, 16px)";
       return;
     }
-    const [all, zone] = [root.getBoundingClientRect(), zoneRef.current!.getBoundingClientRect()];
-    const [w, h, gap, edge] = [item.offsetWidth, item.offsetHeight, 12, 16];
-    const [middle, centre] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
-    const inside = (x: number, y: number) => [clamp(x, edge, all.width - w - edge), clamp(y, edge, all.height - h - edge)];
-    const spots = [
-      inside(middle - w / 2, box.top - gap - h),
-      inside(box.right + gap, centre - h / 2),
-      inside(box.left - gap - w, centre - h / 2),
-      inside(box.right + gap, box.top + gap),
-      inside(box.left - gap - w, box.top + gap),
-      inside(middle - w / 2, box.top + gap),
-    ];
-    if (side.current === null) {
+    const card = { width: item.offsetWidth, height: item.offsetHeight };
+    if (spot.current?.width !== all.width || spot.current.height !== all.height) {
       const words = Array.from(root.querySelectorAll(wordParts), (element) => {
         const r = element.getBoundingClientRect();
-        return { left: r.left - all.left - gap, top: r.top - all.top - gap, right: r.right - all.left + gap, bottom: r.bottom - all.top + gap };
+        return { left: r.left - all.left - cardGap, top: r.top - all.top - cardGap, right: r.right - all.left + cardGap, bottom: r.bottom - all.top + cardGap };
       });
-      const over = (x: number, y: number, r: Box) => Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top));
-      const cost = spots.map(([x, y], i) => i * 40 + words.reduce((sum, r) => sum + 4 * over(x, y, r), 0) + over(x, y, box));
-      side.current = cost.indexOf(Math.min(...cost));
+      // With the keyboard the page scrolls to the card; a press never scrolls, so the card keeps to what is on screen.
+      const seen = focusRef.current === openRef.current ? { top: 0, bottom: all.height } : { top: -all.top, bottom: window.innerHeight - all.top };
+      spot.current = { ...placeCardBeside(box, card, all, seen, words), width: all.width, height: all.height };
     }
-    const [x, y] = spots[side.current];
+    const [x, y] = cardSpots(box, card, all.width, spot.current)[spot.current.side];
     const top = zone.top - all.top;
     item.style.transform = `translate(${Math.round(x)}px, ${Math.round(y - top)}px)`;
     // It grows out of its object.
-    item.style.setProperty("--card-from", `${Math.round(clamp(middle - x, 0, w))}px ${Math.round(clamp(centre - y, 0, h))}px`);
+    item.style.setProperty("--card-from", `${Math.round(clamp((box.left + box.right) / 2 - x, 0, card.width))}px ${Math.round(clamp((box.top + box.bottom) / 2 - y, 0, card.height))}px`);
+    // Scrolled to, it brings its object along if the screen is tall enough for both.
+    const [up, down] = [Math.max(0, y - box.top), Math.max(0, box.bottom - y - card.height)];
+    const both = up + card.height + down + 2 * cardEdge <= window.innerHeight;
+    item.style.scrollMarginBlock = `${Math.round(cardEdge + (both ? up : 0))}px ${Math.round(cardEdge + (both ? down : 0))}px`;
   };
   const placeCardRef = useRef(placeCard);
   placeCardRef.current = placeCard;
@@ -1156,13 +1217,15 @@ export function FooterProductPile({
   const choose = (index: number) => {
     if (openRef.current === index) return;
     openRef.current = index;
-    side.current = null;
+    spot.current = null;
     if (index >= 0) placeCardRef.current();
     pile.current?.show(index);
     setOpen(index);
   };
   const chooseRef = useRef(choose);
   chooseRef.current = choose;
+  /** The browser scrolls to a focused link where it was, before its card has moved beside its object. */
+  const reveal = () => cardsRef.current?.children[openRef.current]?.scrollIntoView({ block: "nearest", inline: "nearest" });
 
   /* Load three, planck and the models when the section is near the screen; move and draw only while it's on screen. */
   useEffect(() => {
@@ -1189,14 +1252,18 @@ export function FooterProductPile({
             chooseRef.current(-1);
             setStatus("poster");
           },
-          onFrame: () => openRef.current >= 0 && placeCardRef.current(),
+          onFrame: () => (openRef.current >= 0 || focusRef.current >= 0) && placeCardRef.current(),
         });
         if (cancelled) return created.dispose();
         pile.current = created;
         if (seenPoster || calm.matches) created.settle();
         else if (zoneSeen) created.drop();
         created.setVisible(onScreen);
-        if (openRef.current >= 0) created.show(openRef.current);
+        if (openRef.current >= 0) {
+          created.show(openRef.current);
+          placeCardRef.current();
+          reveal();
+        }
       } catch {
         // No WebGL, or a model failed: the poster, with the products as plain links.
         if (!cancelled) setStatus("flat");
@@ -1283,8 +1350,12 @@ export function FooterProductPile({
     };
     const escape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape" || openRef.current < 0) return;
-      if (cardsRef.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       chooseRef.current(-1);
+      // Focus stays on the link, so the next Tab goes on from here; the ring moves to the object.
+      if (focusRef.current < 0) return;
+      // Around where the object is going back to, so the scroll ends on it.
+      placeCardRef.current(0);
+      cardsRef.current?.children[focusRef.current]?.querySelector("[data-slot=ring]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
     };
     root.addEventListener("pointerdown", down);
     root.addEventListener("pointermove", move);
@@ -1317,7 +1388,20 @@ export function FooterProductPile({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const onCardFocus = (event: FocusEvent, index: number) => {
+    const away = awayRef.current;
+    awayRef.current = null;
+    focusRef.current = index;
+    const back = away?.card === event.currentTarget;
+    if (openRef.current === index || (back && !away?.open)) return;
+    // Someone tabbing through doesn't wait for the fall.
+    pile.current?.settle();
+    choose(index);
+    if (!back) reveal();
+  };
   const onCardBlur = (event: FocusEvent) => {
+    awayRef.current = document.activeElement === event.target ? { card: event.currentTarget, open: openRef.current === focusRef.current } : null;
+    focusRef.current = -1;
     if (!cardsRef.current?.contains(event.relatedTarget)) choose(-1);
   };
 
@@ -1417,11 +1501,7 @@ export function FooterProductPile({
                   key={product.id}
                   className={cn(cardItemClasses, inTiers(arrangements, product.id), open === i ? undefined : "pointer-events-none")}
                   data-open={open === i ? "" : undefined}
-                  onFocus={() => {
-                    // Someone tabbing through doesn't wait for the fall.
-                    pile.current?.settle();
-                    choose(i);
-                  }}
+                  onFocus={(event) => onCardFocus(event, i)}
                   onBlur={onCardBlur}
                 >
                   <motion.div className="origin-(--card-from)" initial={false} animate={open === i ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }} transition={reduce ? { duration: 0 } : { duration: open === i ? 0.18 : 0.12, ease: [0.23, 1, 0.32, 1] }}>
@@ -1435,6 +1515,7 @@ export function FooterProductPile({
                       </p>
                     </Card>
                   </motion.div>
+                  <span aria-hidden="true" className={cn(ringClasses, open === i ? undefined : "group-has-[a:focus-visible]/card:visible")} data-slot="ring" />
                 </li>
               ))}
             </ul>

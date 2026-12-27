@@ -99,8 +99,8 @@ Each arrangement: `across` (centimetres the width holds; smaller makes everythin
 - **Picking up:** drag any object. It hangs from where it was grabbed, lags the hand by its weight, and leaves the hand with the speed it had. Nothing gets out through the sides, the floor or the top.
 - **Clear of the words:** objects pass in front of the words in the air. If one comes to rest up among them it slides off, or hops to an emptier place.
 - **Links always win.** The canvas takes no press. A link behind a flying cheese still works.
-- **Naming:** press without dragging. One card at a time; Escape or a press elsewhere puts it away.
-- **Keyboard:** each product's link is a Tab stop. Focus brings the object forward and shows its card.
+- **Naming:** press without dragging. One card at a time; Escape or a press elsewhere puts it away. The card stays on the part of the section that is on screen, also on a phone held sideways, and a press never scrolls the page.
+- **Keyboard:** each product's link is a Tab stop. Focus brings the object forward, shows its card and scrolls just far enough to show it. Escape puts the card away and keeps the place: a ring marks the object, and Tab goes on to the next one.
 - **Screen readers:** the products are a labelled list with name, line and link; the canvas and poster are hidden.
 - **Touch:** up and down always scrolls, from an object too. A tap names it and it gives a small hop; a sideways drag picks it up.
 - **Narrower window:** the walls move in and anything outside comes back. Crossing 768 or 1024 builds that width's own pile, at rest.
