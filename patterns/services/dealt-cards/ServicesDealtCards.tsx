@@ -90,7 +90,8 @@ const introClasses = "col-span-full flex flex-col items-start md:items-center md
 const sentenceClasses = "text-balance type-display-2 leading-[1.375] md:leading-[1.25] transition-colors duration-200 ease-out motion-reduce:transition-none";
 /** The quieter ink: 64% of the section's own, past 4.5:1 on every Band tone but `field` in dark (3.1:1, enough for type this large). */
 const quietClasses = "text-[color-mix(in_srgb,var(--color-text-primary)_64%,var(--color-background-body))]";
-/** A key word is a real button that sits in the line like any other word; an invisible layer makes it 44px tall. */
+/** A key word is a real button that sits in the line like any other word; an invisible layer makes it 44px tall.
+ * WMDS-GAP: no button that takes the type around it (Button and TextLink bring their own). */
 const wordClasses =
   "relative inline cursor-pointer whitespace-normal rounded-sm text-left transition-colors duration-200 ease-out decoration-from-font underline-offset-[0.16em] outline-none focus-visible:outline-hidden " +
   "before:absolute before:-inset-x-1 before:top-1/2 before:h-11 before:-translate-y-1/2 before:content-[''] " +
@@ -111,6 +112,8 @@ const lineClasses =
   "pointer-events-none absolute inset-2.5 rounded-[max(0px,calc(var(--radius-surface)-0.5rem))] border-2 border-[var(--color-brand-surface)] md:inset-3";
 /** Words can be selected with the mouse; the rest of the card is what you take hold of. */
 const selectableClasses = "cursor-text select-text";
+// WMDS-GAP: Card has one face and no raised state, and no token names the white that Card tone="light" keeps in dark mode,
+// so the back, the edge and the shadows are made here.
 const backClasses =
   "absolute inset-0 rounded-[var(--radius-surface)] border border-transparent bg-[white] p-2.5 md:p-3";
 const printClasses = "size-full overflow-hidden rounded-[max(0px,calc(var(--radius-surface)-0.5rem))] [&>*]:size-full";
