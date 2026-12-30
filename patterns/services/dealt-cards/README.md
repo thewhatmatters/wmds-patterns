@@ -75,7 +75,7 @@ All of it is Motion (`motion/react`). One value, `place`, says how far round the
 - **Throwing:** left brings the next card, right the previous, the way you'd turn a page. The throw's own speed goes into the spring, and a card held by its foot twists the other way from one held by its head. A throw is always one card, however hard. A small nudge comes back. The hand is a ring: after the last comes the first, joined out of sight below the section.
 - **Catching:** press a moving card and it stops there. Let go and it carries on.
 - **At rest:** the top card leans up to 3.5° toward a mouse, and lies flat over its words so they're easy to read. A back lifts a little when pointed at. With the pointer still, nothing runs.
-- **Arrival:** once, as the section scrolls in, the hand rises and the first card is dealt.
+- **Arrival:** once, as the section scrolls in, the hand rises and the first card is dealt. If keyboard focus gets there first, as it can in a low window, the card is dealt at once, so Tab finds its button.
 - **Reduced motion:** a 0.2 second cross-fade between faces. No turn, lean, lift or arrival. A sideways swipe still works.
 
 ## Behaviour

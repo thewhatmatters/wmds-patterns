@@ -102,7 +102,7 @@ const wordOffClasses = "underline decoration-1 decoration-[color-mix(in_srgb,cur
 /** The table: the cards share one cell, so all are as tall as the tallest and nothing under the section moves. */
 const tableClasses = "relative col-span-full mt-6 grid justify-items-center md:mt-8";
 const handClasses = "isolate col-start-1 row-start-1 grid w-full max-w-100 pb-26 md:pb-32";
-const slotClasses = "pointer-events-none relative col-start-1 row-start-1 min-w-0 scroll-mt-80 perspective-[1500px]";
+const slotClasses = "pointer-events-none relative col-start-1 row-start-1 min-w-0 scroll-mt-[min(20rem,45svh)] perspective-[1500px]";
 const cardClasses =
   "pointer-events-auto relative h-full min-h-108 cursor-grab touch-pan-y touch-pinch-zoom select-none transform-3d md:min-h-120 active:cursor-grabbing motion-reduce:cursor-auto group-data-[moving]/deal:will-change-transform";
 /** The padding is a share of a narrow screen, so very large text doesn't also mean very large edges. */
@@ -799,12 +799,19 @@ export function ServicesDealtCards({
     animate(raised, 1, { type: "spring", visualDuration: 0.5, bounce: 0.1 });
     animate(hand.up[start], 1, { type: "spring", visualDuration: 0.6, bounce: 0.12, delay: 0.28, restDelta: 0.0005, onComplete: () => setMoving(false) });
   }, [hand, raised, reduce, seen, start]);
+  /** Focus came first (in a low window the words are on screen before the hand is): it's dealt at once, so Tab finds its button. */
+  const onFocus = () => {
+    if (used.current || raised.get() === 1) return;
+    used.current = true;
+    raised.jump(1);
+    hand.up[start].jump(1);
+  };
   useEffect(() => () => going.current?.stop(), []);
 
   const Name = ({ h1: "h2", h2: "h3", h3: "h4" } as const)[Sentence];
 
   return (
-    <div ref={rootRef} className={cn("group/deal relative w-full overflow-clip", className)} data-pattern="services-dealt-cards">
+    <div ref={rootRef} className={cn("group/deal relative w-full overflow-clip", className)} onFocus={onFocus} data-pattern="services-dealt-cards">
       <noscript>
         <style>{plainStyles}</style>
       </noscript>
