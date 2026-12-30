@@ -1,6 +1,6 @@
 # Services — Dealt Cards
 
-status: draft
+status: approved
 
 After the services section on Eduard Bodak's site (details.so, https://www.details.so/inspo/eduardbodak-9b79fe). Nothing copied but the structure and the feel: a big sentence that names the services, over a card that turns in space as the next one arrives.
 **File:** `ServicesDealtCards.tsx` (copy it). **Example:** `example.tsx`, a made-up signwriter (Tansy Lane Signs) and its five services. Its names, times and prices are example data.
