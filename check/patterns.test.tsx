@@ -443,6 +443,23 @@ describe.each(folders)("patterns/%s", (folder) => {
       expect(html.match(/<h2[\s>]/g)).toHaveLength(1);
       expect(html).not.toMatch(/<h1[\s>]/);
       expect(html).not.toMatch(/<nav[\s>]/);
+      // Dealt cards: the h2's key words are buttons and one is pressed; every service is a list item with its h3; the
+      // backs are decoration; the first card is flat; a polite live region is there, empty; no-JS styles are there.
+      if (/data-pattern="services-dealt-cards"/.test(html)) {
+        const words = html.match(/<h2[\s>][\s\S]*?<\/h2>/)![0].match(/<button[^>]*type="button"[^>]*aria-pressed="(?:true|false)"/g)!;
+        const cards = html.match(/<li[^>]*data-slot="service"/g)!;
+        expect(words.length).toBeGreaterThanOrEqual(cards.length);
+        expect(words.filter((word) => /aria-pressed="true"/.test(word))).toHaveLength(1);
+        expect(html).toMatch(/<ul role="list"[^>]*data-slot="services"/);
+        expect(html.match(/<h3[\s>]/g)).toHaveLength(cards.length);
+        expect(html.match(/<div aria-hidden="true"[^>]*data-slot="back"/g)).toHaveLength(cards.length);
+        expect(html.match(/data-face=""/g)).toHaveLength(cards.length);
+        expect(html.match(/data-face="" style="visibility:hidden"/g)).toHaveLength(cards.length - 1);
+        expect(html).toMatch(/data-card="" style="transform:none"/);
+        expect(html).toMatch(/aria-live="polite"><\/p>/);
+        expect(html).toMatch(/<noscript><style>/);
+        expect(html).not.toMatch(/\sinert/);
+      }
     } else {
       // A hero holds the page's one h1, and renders no site nav when `nav` is left out.
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
