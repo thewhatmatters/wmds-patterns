@@ -109,13 +109,13 @@ const cardClasses =
 const faceClasses = "relative flex h-full flex-col p-[min(1.5rem,6.5vw)] md:p-8";
 /** A printed line round the face, as deep in as the white edge round the back: it makes a card of it, not a panel. */
 const lineClasses =
-  "pointer-events-none absolute inset-2.5 rounded-[max(0px,calc(var(--radius-surface)-0.5rem))] border-2 border-[var(--color-brand-surface)] md:inset-3";
+  "pointer-events-none absolute inset-[min(0.625rem,2.7vw)] rounded-[max(0px,calc(var(--radius-surface)-0.5rem))] border-2 border-[var(--color-brand-surface)] md:inset-3";
 /** Words can be selected with the mouse; the rest of the card is what you take hold of. */
 const selectableClasses = "cursor-text select-text";
 // WMDS-GAP: Card has one face and no raised state, and no token names the white that Card tone="light" keeps in dark mode,
 // so the back, the edge and the shadows are made here.
 const backClasses =
-  "absolute inset-0 rounded-[var(--radius-surface)] border border-transparent bg-[white] p-2.5 md:p-3";
+  "absolute inset-0 rounded-[var(--radius-surface)] border border-transparent bg-[white] p-[min(0.625rem,2.7vw)] md:p-3";
 const printClasses = "size-full overflow-hidden rounded-[max(0px,calc(var(--radius-surface)-0.5rem))] [&>*]:size-full";
 const shadeClasses = "pointer-events-none absolute -inset-px rounded-[var(--radius-surface)] bg-[black] opacity-0";
 /** The card's cut edge: two strips as deep as the card is thick, seen only while it is side on. */
