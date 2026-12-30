@@ -100,7 +100,7 @@ const wordOffClasses = "underline decoration-1 decoration-[color-mix(in_srgb,cur
 
 /** The table: the cards share one cell, so all are as tall as the tallest and nothing under the section moves. */
 const tableClasses = "relative col-span-full mt-6 grid justify-items-center md:mt-8";
-const handClasses = "col-start-1 row-start-1 grid w-full max-w-100 pb-26 md:pb-32";
+const handClasses = "isolate col-start-1 row-start-1 grid w-full max-w-100 pb-26 md:pb-32";
 const slotClasses = "pointer-events-none relative col-start-1 row-start-1 min-w-0 scroll-mt-80 perspective-[1500px]";
 const cardClasses =
   "pointer-events-auto relative h-full min-h-108 cursor-grab touch-pan-y touch-pinch-zoom select-none transform-3d md:min-h-120 active:cursor-grabbing motion-reduce:cursor-auto group-data-[moving]/deal:will-change-transform";
@@ -118,13 +118,14 @@ const shadeClasses = "pointer-events-none absolute -inset-px rounded-[var(--radi
 const edgeClasses = "pointer-events-none absolute inset-y-3 w-0.75 bg-[color-mix(in_srgb,white_78%,black)]";
 const contactClasses =
   "pointer-events-none absolute inset-0 rounded-[var(--radius-surface)] shadow-[0_0_0_1px_rgb(0_0_0/0.05),0_2px_4px_rgb(0_0_0/0.10),0_10px_24px_-10px_rgb(0_0_0/0.30)]";
-const liftedClasses =
-  "pointer-events-none absolute inset-0 rounded-[var(--radius-surface)] shadow-[0_24px_64px_0_rgb(0_0_0/0.34)]";
+/** The shadow of a lifted card: soft and wide. The blur is of a plain box that never changes, so it is drawn once. */
+const liftedClasses = "pointer-events-none absolute inset-0 rounded-[var(--radius-surface)] bg-[rgb(0_0_0/0.42)] blur-xl";
+/** The buttons sit in the gap under the card, on a piece of the ground, so a card passing behind them can't hide them. */
 const controlsClasses = "pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center gap-3";
 
 /** Without JavaScript there is no hand to turn: the services are plain cards, side by side. */
 const plainStyles = `
-[data-pattern="services-dealt-cards"] :is([data-slot="controls"],[data-slot="back"],[data-edge],[data-shade],[data-lifted]){display:none!important}
+[data-pattern="services-dealt-cards"] :is([data-slot="controls"],[data-slot="back"],[data-edge],[data-shade],[data-shadow]){display:none!important}
 [data-pattern="services-dealt-cards"] [data-slot="services"]{max-width:none;padding-bottom:0;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
 [data-pattern="services-dealt-cards"] [data-slot="service"]{grid-area:auto!important;z-index:auto!important}
 [data-pattern="services-dealt-cards"] [data-card]{transform:none!important;cursor:auto;min-height:0;user-select:text}
@@ -223,15 +224,21 @@ function through(values: number[], at: number) {
   );
 }
 
+/**
+ * How far out to the side a card swings, `far` from the top. With room beside it, right out; on a phone (`room` 0) only
+ * as far as keeps both cards in sight, side on, while they change places.
+ */
+const outAt = (far: number, room: number) => through(dealt.x, far) - 0.23 * (1 - room) * Math.sin(Math.PI * clamp(far, 0, 1));
+
 /** The pose of a card `from` the top (negative: to the left). `up` is 1 for a card being dealt, 0 for one being passed. */
-function poseAt(from: number, up: number, count: number): Pose {
+function poseAt(from: number, up: number, count: number, room: number): Pose {
   const far = Math.abs(from);
   const side = from < 0 ? -1 : 1;
   const read = (key: keyof Pose) => mix(through(passed[key], far), through(dealt[key], far), up);
   // The far side of the hand sinks out of sight, and that is where its two ends join up.
   const sink = 1.4 * smooth(clamp((far - (count / 2 - 0.5)) / 0.5, 0, 1));
   return {
-    x: side * read("x"),
+    x: side * mix(through(passed.x, far), outAt(far, room), up),
     y: read("y") + sink,
     z: read("z"),
     roll: side * read("roll"),
@@ -249,13 +256,13 @@ const light = { x: -0.28, y: -0.42, z: 0.86 };
 function shadeOf(turn: number, lay: number, side: 1 | -1) {
   const [t, l] = [(turn * Math.PI) / 180, (lay * Math.PI) / 180];
   const facing = side * (Math.sin(t) * light.x + Math.cos(t) * Math.sin(l) * -light.y + Math.cos(t) * Math.cos(l) * light.z);
-  return clamp(0.62 * (1 - facing / light.z), 0, 0.5);
+  return clamp(0.56 * (1 - facing / light.z), 0, 0.42);
 }
 
 /* ---- The motion ---- */
 
 /** About 0.7s to land, with the least settle; a card or two further takes a little longer. */
-const dealSpring = (steps: number) => ({ type: "spring", visualDuration: 0.5 + 0.1 * Math.max(0, steps - 1), bounce: 0.14 }) as const;
+const dealSpring = (steps: number) => ({ type: "spring", visualDuration: 0.62 + 0.1 * Math.max(0, steps - 1), bounce: 0.14 }) as const;
 const settleSpring = { type: "spring", visualDuration: 0.4, bounce: 0.2 } as const;
 /** Degrees a card leans toward a mouse, and how high a back lifts when it's pointed at (in card heights). */
 const lean = 3.5;
@@ -270,6 +277,8 @@ interface Hand {
   place: MotionValue<number>;
   /** 0 while the hand waits under the edge of the section, 1 once it's up. */
   raised: MotionValue<number>;
+  /** 1 when there's room for a card to swing right out beside the top one, 0 when there's none. */
+  room: MotionValue<number>;
   /** Per card: 1 when it's dealt as it comes to the top, 0 when it's only passed over. */
   up: MotionValue<number>[];
   /** Per card: lifted by the pointer over it, 0 to 1. */
@@ -305,10 +314,10 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
   const pose = useTransform(() => {
     const [place, raised, up, nudge] = [hand.place.get(), hand.raised.get(), hand.up[index].get(), hand.nudge[index].get()];
     const [held, lift, pull, twist] = [hand.held.get(), hand.lift.get(), hand.pull.get(), hand.twist.get()];
-    const [leanX, leanY, ghost] = [hand.leanX.get(), hand.leanY.get(), hand.ghost.get()];
+    const [leanX, leanY, ghost, room] = [hand.leanX.get(), hand.leanY.get(), hand.ghost.get(), hand.room.get()];
     const from = ghost === index ? 0 : distance(index, place, count);
     const far = Math.abs(from);
-    const p = poseAt(from, up, count);
+    const p = poseAt(from, up, count, room);
     const near = clamp(1 - far, 0, 1) * up;
     const grip = held === index ? 1 : 0;
     return {
@@ -339,7 +348,9 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
   });
   const faceShade = useTransform(() => shadeOf(pose.get().turn, pose.get().lay, 1));
   // The further down the hand, the more it is in the shade of the others.
-  const backShade = useTransform(() => clamp(shadeOf(pose.get().turn, pose.get().lay, -1) + 0.11 * clamp(pose.get().far, 0, 2), 0, 0.5));
+  const backShade = useTransform(() => clamp(shadeOf(pose.get().turn, pose.get().lay, -1) + 0.11 * clamp(pose.get().far, 0, 2), 0, 0.46));
+  // Side on, a line this thin breaks into dots, so it goes just before.
+  const line = useTransform(() => clamp((74 - Math.abs(pose.get().turn)) / 14, 0, 1));
   const faceSeen = useTransform(() => (Math.abs(pose.get().turn) < 100 ? "visible" : "hidden"));
   const backSeen = useTransform(() => (Math.abs(pose.get().turn) > 80 ? "visible" : "hidden"));
   const edgeSeen = useTransform(() => (Math.abs(Math.abs(pose.get().turn) - 90) < 60 ? "visible" : "hidden"));
@@ -354,8 +365,10 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
 
   return (
     <motion.li id={anchor} className={slotClasses} style={{ zIndex, opacity }} data-slot="service" data-on={on ? "" : undefined}>
-      <motion.span aria-hidden="true" className={contactClasses} style={{ transform: shadow, opacity: contact }} />
-      <motion.span aria-hidden="true" className={liftedClasses} style={{ transform: shadow, opacity: lifted }} data-lifted="" />
+      <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: shadow }} data-shadow="">
+        <motion.span className={contactClasses} style={{ opacity: contact }} />
+        <motion.span className={liftedClasses} style={{ opacity: lifted }} />
+      </motion.span>
       <motion.div
         className={cardClasses}
         style={{ transform }}
@@ -368,7 +381,7 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
         <motion.div className="h-full backface-hidden" style={{ visibility: faceSeen }} data-face="">
           <Card as="article" tone="light" variant="outlined" padding="bare" className="h-full">
             <div className={faceClasses}>
-              <span aria-hidden="true" className={lineClasses} />
+              <motion.span aria-hidden="true" className={lineClasses} style={{ opacity: line }} />
               <div className="flex items-start justify-between gap-4">
                 <Heading className="min-w-0 text-balance type-display-3 text-fg">{service.name}</Heading>
                 <span aria-hidden="true" className="mt-1.5 shrink-0 type-eyebrow tabular-nums text-muted">
@@ -473,6 +486,7 @@ export function ServicesDealtCards({
 
   const place = useMotionValue(start);
   const raised = useMotionValue(1);
+  const room = useMotionValue(1);
   const held = useMotionValue(-1);
   const lift = useMotionValue(0);
   const pull = useMotionValue(0);
@@ -483,11 +497,11 @@ export function ServicesDealtCards({
   const leanY = useSpring(0, { stiffness: 180, damping: 22 });
   const hand = useMemo<Hand>(
     () => ({
-      place, raised, held, lift, pull, twist, ghost, fade, leanX, leanY,
+      place, raised, room, held, lift, pull, twist, ghost, fade, leanX, leanY,
       up: Array.from({ length: count }, () => motionValue(1)),
       nudge: Array.from({ length: count }, () => motionValue(0)),
     }),
-    [count, place, raised, held, lift, pull, twist, ghost, fade, leanX, leanY],
+    [count, place, raised, room, held, lift, pull, twist, ghost, fade, leanX, leanY],
   );
 
   /** The card on show, or on its way. */
@@ -636,7 +650,7 @@ export function ServicesDealtCards({
     }
     if (reduce) return;
     // The card stays under the hand: how far from the top must it be to have moved this far across?
-    const across = (from: number) => Math.sign(from) * (Math.abs(from) <= 0.5 ? through(dealt.x, Math.abs(from)) : dealt.x[1] + (Math.abs(from) - 0.5) * 1.1);
+    const across = (from: number) => Math.sign(from) * (Math.abs(from) <= 0.5 ? outAt(Math.abs(from), room.get()) : outAt(0.5, room.get()) + (Math.abs(from) - 0.5) * 1.1);
     const wanted = across(now.from) + dx / now.wide;
     let [low, high] = [-3, 3];
     for (let i = 0; i < 18; i++) {
@@ -712,6 +726,16 @@ export function ServicesDealtCards({
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
   }, [anchorPrefix, deal, services]);
+
+  // How much room there is beside the card. It only shapes the way there, never where a card ends up.
+  useEffect(() => {
+    const [table, card] = [tableRef.current, tableRef.current?.querySelector<HTMLElement>("[data-card]")];
+    if (!table || !card) return;
+    const observer = new ResizeObserver(() => room.set(clamp((table.offsetWidth - card.offsetWidth) / (0.9 * card.offsetWidth), 0, 1)));
+    observer.observe(table);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [room]);
 
   // Once: a hand still under the edge of the screen waits low and closed, then rises and deals its first card. One that
   // is already on screen when the script starts stays as it is, so nothing jumps.
@@ -805,7 +829,7 @@ export function ServicesDealtCards({
             ))}
           </ul>
           <div className={controlsClasses} onKeyDown={onKeyDown} data-slot="controls">
-            <span className="pointer-events-auto flex gap-3">
+            <span className="pointer-events-auto flex gap-3 rounded-full bg-[var(--color-background-body)] p-1.5">
               <IconButton role="primary" size="lg" aria-label={`Previous: ${services[cardAt(index - 1)].name}`} icon={<Arrow flip />} onClick={() => step(-1)} />
               <IconButton role="primary" size="lg" aria-label={`Next: ${services[cardAt(index + 1)].name}`} icon={<Arrow />} onClick={() => step(1)} />
             </span>
