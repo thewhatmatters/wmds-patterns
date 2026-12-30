@@ -88,14 +88,14 @@ export interface ServicesDealtCardsProps {
 const introClasses = "col-span-full flex flex-col items-start md:items-center md:text-center lg:col-span-10 lg:col-start-2";
 /** 1.375 so two lines of 32px words are 44px apart, and every word is a full-size target. */
 const sentenceClasses = "text-balance type-display-2 leading-[1.375] md:leading-[1.25] transition-colors duration-200 ease-out motion-reduce:transition-none";
-/** The quieter ink: 64% of the section's own, which stays past 4.5:1 on every Band tone. */
+/** The quieter ink: 64% of the section's own, past 4.5:1 on every Band tone but `field` in dark (3.1:1, enough for type this large). */
 const quietClasses = "text-[color-mix(in_srgb,var(--color-text-primary)_64%,var(--color-background-body))]";
 /** A key word is a real button that sits in the line like any other word; an invisible layer makes it 44px tall. */
 const wordClasses =
-  "relative inline cursor-pointer whitespace-normal rounded-sm text-left transition-colors duration-200 ease-out decoration-from-font underline-offset-[0.16em] outline-none " +
+  "relative inline cursor-pointer whitespace-normal rounded-sm text-left transition-colors duration-200 ease-out decoration-from-font underline-offset-[0.16em] outline-none focus-visible:outline-hidden " +
   "before:absolute before:-inset-x-1 before:top-1/2 before:h-11 before:-translate-y-1/2 before:content-[''] " +
   "hover:text-fg focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-background-body)] motion-reduce:transition-none md:text-center";
-const wordOnClasses = "text-fg underline decoration-2 decoration-current";
+const wordOnClasses = "text-fg underline decoration-2 decoration-current forced-colors:decoration-4";
 const wordOffClasses = "underline decoration-1 decoration-[color-mix(in_srgb,currentColor_55%,transparent)] hover:decoration-current";
 
 /** The table: the cards share one cell, so all are as tall as the tallest and nothing under the section moves. */
@@ -237,8 +237,11 @@ function through(track: Track, key: keyof Pose, at: number) {
  */
 const outAt = (far: number, room: number) => through(dealt, "x", far) - 0.23 * (1 - room) * Math.sin(Math.PI * clamp(far, 0, 1));
 
-/** The pose of a card `from` the top (negative: to the left). `up` is 1 for a card being dealt, 0 for one being passed. */
-function poseAt(from: number, up: number, count: number, room: number): Pose {
+/**
+ * The pose of a card `from` the top (negative: to the left). `up` is 1 for a card being dealt, 0 for one being passed.
+ * `way` (1 or -1) is the way a passed card turns over if it is dealt after all: it keeps to it, even over the top.
+ */
+function poseAt(from: number, up: number, count: number, room: number, way: number): Pose {
   const far = Math.abs(from);
   const side = from < 0 ? -1 : 1;
   const read = (key: keyof Pose) => mix(through(passed, key, far), through(dealt, key, far), up);
@@ -250,7 +253,7 @@ function poseAt(from: number, up: number, count: number, room: number): Pose {
     z: read("z"),
     roll: side * read("roll"),
     lay: read("lay"),
-    turn: side * read("turn"),
+    turn: mix(way * 180, side * through(dealt, "turn", far), up),
   };
 }
 
@@ -288,6 +291,8 @@ interface Hand {
   room: MotionValue<number>;
   /** Per card: 1 when it's dealt as it comes to the top, 0 when it's only passed over. */
   up: MotionValue<number>[];
+  /** Per card: which way it turns over on its way out of the pack, 1 or -1. */
+  way: MotionValue<number>[];
   /** Per card: lifted by the pointer over it, 0 to 1. */
   nudge: MotionValue<number>[];
   /** The card in the hand: which, how far it's lifted (0 to 1), pulled up or down (card heights) and twisted (degrees). */
@@ -322,9 +327,10 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
     const [place, raised, up, nudge] = [hand.place.get(), hand.raised.get(), hand.up[index].get(), hand.nudge[index].get()];
     const [held, lift, pull, twist] = [hand.held.get(), hand.lift.get(), hand.pull.get(), hand.twist.get()];
     const [leanX, leanY, ghost, room] = [hand.leanX.get(), hand.leanY.get(), hand.ghost.get(), hand.room.get()];
+    const way = hand.way[index].get();
     const from = ghost === index ? 0 : distance(index, place, count);
     const far = Math.abs(from);
-    const p = poseAt(from, up, count, room);
+    const p = poseAt(from, up, count, room, way);
     const near = clamp(1 - far, 0, 1) * up;
     const grip = held === index ? 1 : 0;
     return {
@@ -391,7 +397,7 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
               <motion.span aria-hidden="true" className={lineClasses} style={{ opacity: line }} data-line="" />
               {/* With very large text the count goes above the name, so the name keeps the whole width. */}
               <div className="flex flex-wrap-reverse items-end justify-between gap-x-4">
-                <Heading className="min-w-0 flex-1 basis-[5.5em] text-balance type-display-3 text-fg">{service.name}</Heading>
+                <Heading className="min-w-0 flex-1 basis-[5.5em] text-balance type-heading-1 text-fg">{service.name}</Heading>
                 <span aria-hidden="true" className="mt-1.5 shrink-0 type-eyebrow tabular-nums text-muted">
                   {index + 1}/{count}
                 </span>
@@ -514,6 +520,7 @@ export function ServicesDealtCards({
     () => ({
       place, raised, room, held, lift, pull, twist, ghost, fade, leanX, leanY,
       up: Array.from({ length: count }, () => motionValue(1)),
+      way: Array.from({ length: count }, () => motionValue(1)),
       nudge: Array.from({ length: count }, () => motionValue(0)),
     }),
     [count, place, raised, room, held, lift, pull, twist, ghost, fade, leanX, leanY],
@@ -529,6 +536,17 @@ export function ServicesDealtCards({
   const used = useRef(false);
   const cardAt = useCallback((at: number) => ((at % count) + count) % count, [count]);
   const setMoving = (moving: boolean) => rootRef.current?.toggleAttribute("data-moving", moving);
+
+  /** Brings a passed card out of the pack, turning it over the nearer way round. */
+  const raise = useCallback(
+    (card: number, away: number) => {
+      const up = hand.up[card];
+      if (up.get() === 1) return;
+      if (up.get() === 0) hand.way[card].jump(away < 0 ? -1 : 1);
+      animate(up, 1, { type: "spring", visualDuration: 0.25, bounce: 0 });
+    },
+    [hand],
+  );
 
   const go = useCallback(
     (to: number, { velocity, quiet = false }: { velocity?: number; quiet?: boolean } = {}) => {
@@ -555,12 +573,13 @@ export function ServicesDealtCards({
         going.current = animate(fade, 1, { duration: 0.2, ease: "easeOut", onComplete: () => { ghost.set(-1); settled(); } });
         return;
       }
-      // Cards that are only passed on the way stay down in the hand; one already on its way up eases back into it.
+      // Cards that are only passed on the way stay down in the hand. From one card down it makes no difference to where a
+      // card is, so that is where it's decided; one that is nearer already is dealt, over the top if need be.
       hand.up.forEach((up, i) => {
         const away = distance(i, from, count);
-        const between = i !== card && Math.abs(away) > 0.5 && Math.abs(to - from) > 1 && Math.sign(away) === Math.sign(to - from) && Math.abs(away) < Math.abs(to - from);
-        if (Math.abs(away) >= 1) up.jump(between ? 0 : 1);
-        else if (up.get() !== (between ? 0 : 1) || up.isAnimating()) animate(up, between ? 0 : 1, { type: "spring", visualDuration: 0.25, bounce: 0 });
+        const between = i !== card && Math.sign(away) === Math.sign(to - from) && Math.abs(away) < Math.abs(to - from);
+        if (Math.abs(away) >= 1 && !up.isAnimating()) up.jump(between ? 0 : 1);
+        else raise(i, away);
       });
       setMoving(true);
       going.current = animate(place, to, {
@@ -571,7 +590,7 @@ export function ServicesDealtCards({
         onComplete: settled,
       });
     },
-    [cardAt, count, fade, ghost, hand, place, raised, reduce, services],
+    [cardAt, count, fade, ghost, hand, place, raise, raised, reduce, services],
   );
 
   const step = (by: 1 | -1) => {
@@ -611,14 +630,16 @@ export function ServicesDealtCards({
 
   const onDown = (card: number, event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || !event.isPrimary) return;
-    if ((event.target as HTMLElement).closest("a, button, input")) return;
     const touch = event.pointerType === "touch";
+    // A mouse press on the button is the button's. A thumb may start a swipe there: a tap still opens it.
+    const control = (event.target as HTMLElement).closest("a, button, input");
+    if (control && !touch) return;
     // Pressing on words with a mouse selects them, unless the card is on the move.
     if (!touch && !place.isAnimating() && (event.target as HTMLElement).closest("[data-words]")) return;
     const element = tableRef.current?.querySelectorAll<HTMLElement>("[data-card]")[card];
     const box = event.currentTarget.getBoundingClientRect();
     // From here on the card hears about this pointer wherever it goes, out of the window too.
-    event.currentTarget.setPointerCapture(event.pointerId);
+    if (!control) event.currentTarget.setPointerCapture(event.pointerId);
     used.current = true;
     const caught = place.isAnimating();
     hold.current = {
@@ -654,9 +675,10 @@ export function ServicesDealtCards({
       now.moved = true;
       now.startX = event.clientX;
       now.startY = event.clientY;
+      if (now.touch) tableRef.current?.querySelectorAll("[data-card]")[now.card]?.setPointerCapture(event.pointerId);
       if (reduce) return;
       setMoving(true);
-      hand.up.forEach((up) => up.get() !== 1 && animate(up, 1, { duration: 0.2 }));
+      hand.up.forEach((_, i) => raise(i, distance(i, place.get(), count)));
       held.set(now.card);
       lift.stop();
       pull.stop();
