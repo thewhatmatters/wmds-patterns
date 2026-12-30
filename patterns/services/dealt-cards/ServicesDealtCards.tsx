@@ -104,7 +104,8 @@ const handClasses = "isolate col-start-1 row-start-1 grid w-full max-w-100 pb-26
 const slotClasses = "pointer-events-none relative col-start-1 row-start-1 min-w-0 scroll-mt-80 perspective-[1500px]";
 const cardClasses =
   "pointer-events-auto relative h-full min-h-108 cursor-grab touch-pan-y touch-pinch-zoom select-none transform-3d md:min-h-120 active:cursor-grabbing motion-reduce:cursor-auto group-data-[moving]/deal:will-change-transform";
-const faceClasses = "relative flex h-full flex-col p-6 md:p-8";
+/** The padding is a share of a narrow screen, so very large text doesn't also mean very large edges. */
+const faceClasses = "relative flex h-full flex-col p-[min(1.5rem,6.5vw)] md:p-8";
 /** A printed line round the face, as deep in as the white edge round the back: it makes a card of it, not a panel. */
 const lineClasses =
   "pointer-events-none absolute inset-2.5 rounded-[max(0px,calc(var(--radius-surface)-0.5rem))] border-2 border-[var(--color-brand-surface)] md:inset-3";
@@ -125,11 +126,12 @@ const controlsClasses = "pointer-events-none absolute inset-x-0 bottom-0 z-20 fl
 
 /** Without JavaScript there is no hand to turn: the services are plain cards, side by side. */
 const plainStyles = `
-[data-pattern="services-dealt-cards"] :is([data-slot="controls"],[data-slot="back"],[data-edge],[data-shade],[data-shadow]){display:none!important}
+[data-pattern="services-dealt-cards"] :is([data-slot="controls"],[data-slot="back"],[data-edge],[data-shade],[data-shadow],[data-name]){display:none!important}
 [data-pattern="services-dealt-cards"] [data-slot="services"]{max-width:none;padding-bottom:0;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
 [data-pattern="services-dealt-cards"] [data-slot="service"]{grid-area:auto!important;z-index:auto!important}
 [data-pattern="services-dealt-cards"] [data-card]{transform:none!important;cursor:auto;min-height:0;user-select:text}
 [data-pattern="services-dealt-cards"] [data-face]{visibility:visible!important}
+[data-pattern="services-dealt-cards"] [data-line]{opacity:1!important}
 [data-pattern="services-dealt-cards"] :is([data-slot="sentence"],[data-word]){color:var(--color-text-primary)!important;cursor:text;text-decoration:none}
 `;
 
@@ -204,16 +206,21 @@ const passed: Track = {
   turn: [180, 180, 180, 180, 180],
 };
 
-/** A smooth line through the stops that never swings past one (monotone cubic), so no card ever backs up on its way. */
-function through(values: number[], at: number) {
+/**
+ * A smooth line through the stops that never swings past one (monotone cubic), so no card ever backs up on its way.
+ * From the first card down both tracks are the same line, slope and all: a card can change track there and not move.
+ */
+function through(track: Track, key: keyof Pose, at: number) {
+  const values = track[key];
   const last = stops.length - 1;
   const i = clamp(stops.findIndex((stop) => stop > at) - 1, 0, last - 1);
   if (at >= stops[last]) return values[last];
-  const rise = (n: number) => (values[n + 1] - values[n]) / (stops[n + 1] - stops[n]);
+  const rise = (n: number, line = values) => (line[n + 1] - line[n]) / (stops[n + 1] - stops[n]);
   const slope = (n: number) => {
-    if (n === 0) return values === dealt.x || values === passed.x || values === dealt.roll || values === passed.roll ? rise(0) : 0;
+    if (n === 0) return key === "x" || key === "roll" ? rise(0) : 0;
     if (n === last) return 0;
-    const [a, b] = [rise(n - 1), rise(n)];
+    const line = n >= 2 ? dealt[key] : values;
+    const [a, b] = [rise(n - 1, line), rise(n, line)];
     return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
   };
   const wide = stops[i + 1] - stops[i];
@@ -228,17 +235,17 @@ function through(values: number[], at: number) {
  * How far out to the side a card swings, `far` from the top. With room beside it, right out; on a phone (`room` 0) only
  * as far as keeps both cards in sight, side on, while they change places.
  */
-const outAt = (far: number, room: number) => through(dealt.x, far) - 0.23 * (1 - room) * Math.sin(Math.PI * clamp(far, 0, 1));
+const outAt = (far: number, room: number) => through(dealt, "x", far) - 0.23 * (1 - room) * Math.sin(Math.PI * clamp(far, 0, 1));
 
 /** The pose of a card `from` the top (negative: to the left). `up` is 1 for a card being dealt, 0 for one being passed. */
 function poseAt(from: number, up: number, count: number, room: number): Pose {
   const far = Math.abs(from);
   const side = from < 0 ? -1 : 1;
-  const read = (key: keyof Pose) => mix(through(passed[key], far), through(dealt[key], far), up);
+  const read = (key: keyof Pose) => mix(through(passed, key, far), through(dealt, key, far), up);
   // The far side of the hand sinks out of sight, and that is where its two ends join up.
   const sink = 1.4 * smooth(clamp((far - (count / 2 - 0.5)) / 0.5, 0, 1));
   return {
-    x: side * mix(through(passed.x, far), outAt(far, room), up),
+    x: side * mix(through(passed, "x", far), outAt(far, room), up),
     y: read("y") + sink,
     z: read("z"),
     roll: side * read("roll"),
@@ -381,9 +388,10 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
         <motion.div className="h-full backface-hidden" style={{ visibility: faceSeen }} data-face="">
           <Card as="article" tone="light" variant="outlined" padding="bare" className="h-full">
             <div className={faceClasses}>
-              <motion.span aria-hidden="true" className={lineClasses} style={{ opacity: line }} />
-              <div className="flex items-start justify-between gap-4">
-                <Heading className="min-w-0 text-balance type-display-3 text-fg">{service.name}</Heading>
+              <motion.span aria-hidden="true" className={lineClasses} style={{ opacity: line }} data-line="" />
+              {/* With very large text the count goes above the name, so the name keeps the whole width. */}
+              <div className="flex flex-wrap-reverse items-end justify-between gap-x-4">
+                <Heading className="min-w-0 flex-1 basis-[5.5em] text-balance type-display-3 text-fg">{service.name}</Heading>
                 <span aria-hidden="true" className="mt-1.5 shrink-0 type-eyebrow tabular-nums text-muted">
                   {index + 1}/{count}
                 </span>
@@ -406,7 +414,7 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
               ) : null}
               <div className="mt-auto flex flex-col gap-5">
                 {service.facts?.length ? (
-                  <dl className="grid auto-cols-fr grid-flow-col gap-4" data-slot="facts" data-slot-optional="">
+                  <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-4" data-slot="facts" data-slot-optional="">
                     {service.facts.map((fact) => (
                       <div key={fact.label} className="min-w-0">
                         <dt className="type-supporting text-muted">{fact.label}</dt>
@@ -420,8 +428,9 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
                   </dl>
                 ) : null}
                 {service.action != null ? (
-                  // Only the card on show can be tabbed to; its word brings any other one up.
-                  <div inert={!on} data-slot="action" data-slot-optional="">
+                  // Only the card on show can be tabbed to: a turned card's whole face is `visibility: hidden`. (Not `inert`,
+                  // which no style can undo, so without JavaScript the other cards' links would be dead.)
+                  <div data-slot="action" data-slot-optional="">
                     {service.action}
                   </div>
                 ) : null}
@@ -430,6 +439,12 @@ function DealtCard({ service, index, count, hand, on, anchor, heading: Heading, 
           </Card>
           <motion.span aria-hidden="true" className={shadeClasses} style={{ opacity: faceShade }} data-shade="" />
         </motion.div>
+        {/* A turned card's face is hidden from everyone, so its place in the list says only what it is. */}
+        {on ? null : (
+          <span className="sr-only" data-name="">
+            {service.name}
+          </span>
+        )}
         <motion.span aria-hidden="true" className={cn(edgeClasses, "left-0 origin-left rotate-y-90")} style={{ visibility: edgeSeen }} data-edge="" />
         <motion.span aria-hidden="true" className={cn(edgeClasses, "right-0 origin-right -rotate-y-90")} style={{ visibility: edgeSeen }} data-edge="" />
         <motion.div
@@ -602,6 +617,8 @@ export function ServicesDealtCards({
     if (!touch && !place.isAnimating() && (event.target as HTMLElement).closest("[data-words]")) return;
     const element = tableRef.current?.querySelectorAll<HTMLElement>("[data-card]")[card];
     const box = event.currentTarget.getBoundingClientRect();
+    // From here on the card hears about this pointer wherever it goes, out of the window too.
+    event.currentTarget.setPointerCapture(event.pointerId);
     used.current = true;
     const caught = place.isAnimating();
     hold.current = {
@@ -637,7 +654,6 @@ export function ServicesDealtCards({
       now.moved = true;
       now.startX = event.clientX;
       now.startY = event.clientY;
-      event.currentTarget.setPointerCapture(event.pointerId);
       if (reduce) return;
       setMoving(true);
       hand.up.forEach((up) => up.get() !== 1 && animate(up, 1, { duration: 0.2 }));
@@ -785,16 +801,16 @@ export function ServicesDealtCards({
               const after = sentence[i + 1];
               return (
                 <span key={i} className="whitespace-nowrap">
-                <button
-                  type="button"
-                  className={cn(wordClasses, showing ? wordOnClasses : wordOffClasses)}
-                  aria-pressed={showing}
-                  onClick={() => card >= 0 && deal(card)}
-                  onKeyDown={onKeyDown}
-                  data-word=""
-                >
-                  {part.word}
-                </button>
+                  <button
+                    type="button"
+                    className={cn(wordClasses, showing ? wordOnClasses : wordOffClasses)}
+                    aria-pressed={showing}
+                    onClick={() => card >= 0 && deal(card)}
+                    onKeyDown={onKeyDown}
+                    data-word=""
+                  >
+                    {part.word}
+                  </button>
                   {typeof after === "string" ? after.match(closing)?.[0] : null}
                 </span>
               );
