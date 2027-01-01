@@ -26,7 +26,7 @@ This repo has no viewer of its own any more: one gallery, the one people see (Ra
 
 Each pattern has two buttons:
 - **Copy code** copies the pattern's `.tsx` file as it is in the repo, under a three-line header: the pattern, `npm i @thewhatmatters/wmds@<pinned>`, and the styles import. It works pasted anywhere (v0, Lovable, a developer).
-- **Copy prompt** copies a short brief for a Cadre teammate or Claude Code, with blanks for the client and page, the copy and the changes. It's generated from the pattern's folder and README, so nobody writes it by hand.
+- **Copy prompt** copies a short brief for a teammate or Claude Code, with blanks for the client and page, the copy and the changes. It's generated from the pattern's folder and README, so nobody writes it by hand.
 
 ## How we add or change a pattern
 
@@ -36,9 +36,9 @@ Patterns are built and reviewed here, not in WMDS's Storybook.
 - **Lead Engineer builds patterns alone**, after loading the house-taste and emil-design-eng skills.
 - **Product Designer comes in only for:**
   - **a new type of pattern** (the first footer, the first content box): one short spec up front on its structure and parts;
-  - **one review pass before Randy sees a new pattern:** break-ui with worst-case content, 390px and accessibility. Fix what it finds, then send Randy the gallery link.
+  - **one review pass before Randy sees a new pattern:** break with worst-case content, 390px and accessibility. Fix what it finds, then send Randy the gallery link.
 - **Skip Product Designer** for small variants and changes to an existing pattern.
-- **Randy gives the design direction** in the gallery. Keep teammate hand-offs to that one review (it stays clear of Cadre's bot-to-bot hop limit).
+- **Randy gives the design direction** in the gallery. Keep teammate hand-offs to that one review.
 
 **The flow**
 1. **Build:** one branch per new pattern or change, named `<type>/<variant>` (e.g. `hero/split-image`). Make `patterns/<type>/<variant>/` with:
